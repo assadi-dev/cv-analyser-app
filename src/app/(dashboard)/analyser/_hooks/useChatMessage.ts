@@ -50,7 +50,15 @@ export const useChatMessage = () => {
     const savedAnalyseId = useAnalyseStore((s) => s.savedAnalyseId)
 
 
+    // A thread needs something to talk about: a running conversation, or a saved
+    // analysis to start one from.
+    const isEnabled = Boolean(conversation_id || savedAnalyseId)
+
     const sendMessage = (question: string) => {
+
+        // Checked before the message is added, so a refused question does not
+        // leave an unanswered bubble behind.
+        if (!isEnabled) throw new Error("Analyse ID is required")
 
         addMessage({
             role: "user",
@@ -58,8 +66,6 @@ export const useChatMessage = () => {
             id: crypto.randomUUID(),
             timestamp: new Date().toISOString(),
         })
-
-        if (!conversation_id && !savedAnalyseId) throw new Error("Analyse ID is required")
 
         start(CHAT_STREAM_ENDPOINT, {
             // Omitted rather than sent as "": the API schema treats
@@ -80,7 +86,7 @@ export const useChatMessage = () => {
 
 
 
-    return { messages, isPending, sendMessage }
+    return { messages, isPending, isEnabled, sendMessage }
 
 
 }
