@@ -4,11 +4,15 @@ import { useRef, useState } from "react"
 import { Maximize2, MessageCircle, Send, X } from "lucide-react"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
+import { useModal } from "@/hooks/useModal"
 import type { Recommendation } from "@/types"
+import { useChatContext } from "../../_hooks/useChatContext"
 import { useChatDictation } from "../../_hooks/useChatDictation"
 import { useChatMessage } from "../../_hooks/useChatMessage"
 import { useChatPanel } from "../../_hooks/useChatPanel"
 import type { AnalyseResult } from "../../_types"
+import { ChatContextModal } from "../modals/ChatContextModal"
+import { ChatContextButton } from "./ChatContextButton"
 import { ChatDictationButton } from "./ChatDictationButton"
 import { ChatDictationWaveform } from "./ChatDictationWaveform"
 import { ChatSuggestions } from "./ChatSuggestions"
@@ -27,6 +31,17 @@ export function ChatPanel(_props: ChatPanelProps) {
     const formRef = useRef<HTMLFormElement>(null)
 
     const dictation = useChatDictation({ draft, onDraftChange: setDraft, enabled: isEnabled })
+
+    const chatContext = useChatContext()
+    const contextModal = useModal()
+
+    function openContext() {
+        contextModal.open()
+        // The figure follows compaction, which finishes after the reply that
+        // started it: opening the details asks again rather than show the one
+        // from the end of the last answer.
+        void chatContext.refetch()
+    }
 
     const canSend = isEnabled && !isPending
     const canSubmit = canSend && draft.trim().length > 0
@@ -52,6 +67,7 @@ export function ChatPanel(_props: ChatPanelProps) {
     // card sized itself on the suggestions row — all five on one line — and grew
     // far wider than the thread it holds.
     return (
+        <>
         <Card className="flex flex-col h-full justify-between w-full lg:w-[calc(18vw+2.5rem)]">
             <CardHeader
                 icon={<MessageCircle size={15} className="text-[var(--color-primary)]" />}
@@ -105,6 +121,11 @@ export function ChatPanel(_props: ChatPanelProps) {
                         <InputGroupAddon align="block-end" className="py-1.5" >
 
                             <div className="ml-auto flex items-center gap-2">
+                                <ChatContextButton
+                                    context={chatContext.context}
+                                    isLoading={chatContext.isLoading}
+                                    onClick={openContext}
+                                />
                                 {dictation.listening && <ChatDictationWaveform speaking={dictation.speaking} />}
                                 {dictation.supported && (
                                     <ChatDictationButton
@@ -124,5 +145,15 @@ export function ChatPanel(_props: ChatPanelProps) {
                 </form>
             </CardFooter>
         </Card>
+
+        {/* Outside the card's input group: its addon focuses the field on any click inside it. */}
+        <ChatContextModal
+            isOpen={contextModal.isOpen}
+            onClose={contextModal.close}
+            context={chatContext.context}
+            isLoading={chatContext.isLoading}
+            isError={chatContext.isError}
+        />
+        </>
     )
 }
