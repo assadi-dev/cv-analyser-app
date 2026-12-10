@@ -16,6 +16,7 @@ interface Message {
     id: string;
     conversation_id: string;
     content: string;
+    reasoning?: string | null;
     role: string;
     created_at: string;
 }

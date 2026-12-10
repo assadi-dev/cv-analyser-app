@@ -28,6 +28,8 @@ export interface MessageApiResponse {
     conversation_id: string;
     content: string;
     role: string;
+    /** What the model thought before answering; null for a model that does not think. */
+    reasoning?: string | null;
     created_at: string;
 }
 

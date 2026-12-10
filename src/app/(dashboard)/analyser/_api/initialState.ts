@@ -35,5 +35,7 @@ export const messagesMapperFromApiResponse = (messages: MessageApiResponse[]): C
         role: message.role as "user" | "assistant",
         content: message.content,
         timestamp: message.created_at,
+        // Left out, not set to null: a message without thinking stays as it was.
+        ...(message.reasoning ? { reasoning: message.reasoning } : {}),
     }))
 }
