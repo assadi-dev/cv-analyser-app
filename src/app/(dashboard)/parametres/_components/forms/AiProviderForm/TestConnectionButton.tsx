@@ -11,6 +11,8 @@ import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
 interface TestConnectionButtonProps {
   onTest: () => void
   isPending: boolean
+  /** The previous test just ended: the button stays locked a moment before it can be used again. */
+  isCoolingDown: boolean
   result: AiProviderTestResult | undefined
 }
 
@@ -22,14 +24,14 @@ function describeResult(result: AiProviderTestResult): string {
   return `Connecté à ${result.model} (${providerLabel})${latency}`
 }
 
-export function TestConnectionButton({ onTest, isPending, result }: TestConnectionButtonProps) {
+export function TestConnectionButton({ onTest, isPending, isCoolingDown, result }: TestConnectionButtonProps) {
   const { formState } = useFormContext<AiProviderFormValues>()
   const disabled = formState.isDirty
 
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-3">
-        <Button variant="secondary" type="button" onClick={onTest} loading={isPending} disabled={disabled}>
+        <Button variant="secondary" type="button" onClick={onTest} loading={isPending} disabled={disabled || isCoolingDown}>
           <Zap size={14} /> Tester la connexion
         </Button>
         {result && (

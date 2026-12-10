@@ -82,6 +82,7 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
           <TestConnectionButton
             onTest={() => testMutation.mutate()}
             isPending={testMutation.isPending}
+            isCoolingDown={testMutation.isCoolingDown}
             result={testMutation.data}
           />
 
