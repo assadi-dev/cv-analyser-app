@@ -24,7 +24,7 @@ export function useChatDictation({ draft, onDraftChange, enabled }: UseChatDicta
   // this, rather than being added to the field.
   const baseRef = useRef("")
 
-  const { supported, listening, toggle, abort } = useSpeechRecognition({
+  const { supported, listening, speaking, toggle, abort } = useSpeechRecognition({
     onTranscript: (transcript) => onDraftChange(appendDictation(baseRef.current, transcript)),
     onError: toast.error,
   })
@@ -43,5 +43,5 @@ export function useChatDictation({ draft, onDraftChange, enabled }: UseChatDicta
     if (!enabled) abort()
   }, [enabled, abort])
 
-  return { supported, listening, toggleDictation, cancel: abort, cancelOnEdit }
+  return { supported, listening, speaking, toggleDictation, cancel: abort, cancelOnEdit }
 }

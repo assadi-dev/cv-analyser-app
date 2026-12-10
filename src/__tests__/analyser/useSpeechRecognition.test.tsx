@@ -46,7 +46,7 @@ describe("useSpeechRecognition", () => {
   })
 
   describe("a session", () => {
-    it("listens in French for one utterance, showing words as they come", () => {
+    it("listens in French, and a pause in the speech does not end it", () => {
       const { result } = setup()
 
       act(() => result.current.start())
@@ -55,7 +55,7 @@ describe("useSpeechRecognition", () => {
       expect(recognition.start).toHaveBeenCalledOnce()
       expect(recognition.lang).toBe("fr-FR")
       expect(recognition.interimResults).toBe(true)
-      expect(recognition.continuous).toBe(false)
+      expect(recognition.continuous).toBe(true)
     })
 
     it("is listening once the microphone is open, not when it was only asked for", () => {
@@ -68,11 +68,12 @@ describe("useSpeechRecognition", () => {
       expect(result.current.listening).toBe(true)
     })
 
-    it("stops listening when the session ends, and can start another", () => {
+    it("stops listening once it is stopped and the browser has closed the session, and can start another", () => {
       const { result } = setup()
       act(() => result.current.start())
       act(() => FakeSpeechRecognition.last().begin())
 
+      act(() => result.current.stop())
       act(() => FakeSpeechRecognition.last().finish())
       expect(result.current.listening).toBe(false)
 
@@ -159,6 +160,238 @@ describe("useSpeechRecognition", () => {
 
       expect(first).not.toHaveBeenCalled()
       expect(second).toHaveBeenCalledWith("bonjour")
+    })
+  })
+
+  describe("a dictation that lasts until the person stops it", () => {
+    function startOpened() {
+      const hook = setup()
+      act(() => hook.result.current.start())
+      const recognition = FakeSpeechRecognition.last()
+      act(() => recognition.begin())
+      return { ...hook, recognition }
+    }
+
+    it("is picked up again when the browser closes its session by itself", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => recognition.finish())
+
+      expect(recognition.start).toHaveBeenCalledTimes(2)
+      expect(FakeSpeechRecognition.instances).toHaveLength(1)
+      expect(result.current.listening).toBe(true)
+    })
+
+    it("carries what was heard over to the next session, whose own results start from zero", () => {
+      const { result, recognition, onTranscript } = startOpened()
+      act(() => recognition.hear("bonjour"))
+      act(() => recognition.finish())
+      act(() => recognition.begin())
+
+      act(() => recognition.hear("tout le"))
+      act(() => recognition.hear("tout le monde"))
+
+      expect(onTranscript.mock.calls.map(([text]) => text)).toEqual([
+        "bonjour",
+        "bonjour tout le",
+        "bonjour tout le monde",
+      ])
+      expect(result.current.listening).toBe(true)
+    })
+
+    it("carries nothing over from a session that heard nothing", () => {
+      const { recognition, onTranscript } = startOpened()
+      act(() => recognition.finish())
+      act(() => recognition.begin())
+
+      act(() => recognition.hear("bonjour"))
+
+      expect(onTranscript).toHaveBeenLastCalledWith("bonjour")
+    })
+
+    it("starts from nothing on a new dictation, not from the previous one", () => {
+      const { result, recognition, onTranscript } = startOpened()
+      act(() => recognition.hear("bonjour"))
+      act(() => recognition.finish())
+      act(() => recognition.begin())
+      act(() => recognition.hear("ça va"))
+      act(() => result.current.stop())
+      act(() => recognition.finish())
+
+      act(() => result.current.start())
+      act(() => FakeSpeechRecognition.last().begin())
+      act(() => FakeSpeechRecognition.last().hear("salut"))
+
+      expect(onTranscript).toHaveBeenLastCalledWith("salut")
+    })
+
+    it("ends for good when the person stops it, and is not picked up again", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => result.current.stop())
+      act(() => recognition.finish())
+
+      expect(recognition.start).toHaveBeenCalledOnce()
+      expect(result.current.listening).toBe(false)
+    })
+
+    it("goes on through a silence: nobody talking is not a reason to stop", () => {
+      const { result, recognition, onError } = startOpened()
+
+      act(() => recognition.fail("no-speech"))
+      act(() => recognition.finish())
+
+      expect(recognition.start).toHaveBeenCalledTimes(2)
+      expect(result.current.listening).toBe(true)
+      expect(onError).not.toHaveBeenCalled()
+    })
+
+    it.each([["not-allowed"], ["audio-capture"], ["network"]])(
+      "ends on %s, which opening a new session would only repeat",
+      (code) => {
+        const { result, recognition, onError } = startOpened()
+
+        act(() => recognition.fail(code))
+        act(() => recognition.finish())
+
+        expect(recognition.start).toHaveBeenCalledOnce()
+        expect(result.current.listening).toBe(false)
+        expect(onError).toHaveBeenCalledOnce()
+      },
+    )
+
+    it("does not retry a session that never managed to open, which would loop", () => {
+      const { result } = setup()
+      act(() => result.current.start())
+      const recognition = FakeSpeechRecognition.last()
+
+      act(() => recognition.finish())
+
+      expect(recognition.start).toHaveBeenCalledOnce()
+      expect(result.current.listening).toBe(false)
+    })
+
+    it("ends when the next session cannot be opened, and can be started again", () => {
+      const { result, recognition } = startOpened()
+      FakeSpeechRecognition.startError = new DOMException("busy", "InvalidStateError")
+
+      act(() => recognition.finish())
+      expect(result.current.listening).toBe(false)
+
+      FakeSpeechRecognition.startError = null
+      act(() => result.current.start())
+      expect(FakeSpeechRecognition.instances).toHaveLength(2)
+    })
+
+    it("can be cancelled between two sessions", () => {
+      const { result, recognition, onTranscript } = startOpened()
+      act(() => recognition.hear("bonjour"))
+      act(() => recognition.finish())
+
+      act(() => result.current.abort())
+      act(() => recognition.hear("trop tard"))
+
+      expect(onTranscript).toHaveBeenCalledTimes(1)
+      expect(result.current.listening).toBe(false)
+    })
+  })
+
+  describe("speaking", () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    function startOpened() {
+      const hook = setup()
+      act(() => hook.result.current.start())
+      const recognition = FakeSpeechRecognition.last()
+      act(() => recognition.begin())
+      return { ...hook, recognition }
+    }
+
+    it("is off until someone is heard", () => {
+      expect(startOpened().result.current.speaking).toBe(false)
+    })
+
+    it("is on while words come in, and off a moment after the last ones", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => recognition.hear("bonjour"))
+      expect(result.current.speaking).toBe(true)
+
+      act(() => vi.advanceTimersByTime(700))
+      expect(result.current.speaking).toBe(true)
+
+      act(() => vi.advanceTimersByTime(200))
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("stays on as long as the words keep coming", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => recognition.hear("bonjour"))
+      act(() => vi.advanceTimersByTime(500))
+      act(() => recognition.hear("bonjour à"))
+      act(() => vi.advanceTimersByTime(500))
+      expect(result.current.speaking).toBe(true)
+
+      act(() => vi.advanceTimersByTime(400))
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("is not turned on by a result with no words in it", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => recognition.hear("  "))
+
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("follows the browser's own sense of when the person starts and stops", () => {
+      const { result, recognition } = startOpened()
+
+      act(() => recognition.speechStart())
+      expect(result.current.speaking).toBe(true)
+
+      act(() => recognition.speechEnd())
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("goes off when the dictation is stopped, cancelled or ended", () => {
+      const { result, recognition } = startOpened()
+      act(() => recognition.hear("bonjour"))
+      act(() => result.current.stop())
+      act(() => recognition.finish())
+      expect(result.current.speaking).toBe(false)
+
+      act(() => result.current.start())
+      act(() => FakeSpeechRecognition.last().begin())
+      act(() => FakeSpeechRecognition.last().hear("salut"))
+      expect(result.current.speaking).toBe(true)
+      act(() => result.current.abort())
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("is not turned on by a session that was cancelled", () => {
+      const { result, recognition } = startOpened()
+      act(() => result.current.abort())
+
+      act(() => recognition.speechStart())
+
+      expect(result.current.speaking).toBe(false)
+    })
+
+    it("does not fall off in the gap while the next session opens", () => {
+      const { result, recognition } = startOpened()
+      act(() => recognition.hear("bonjour"))
+
+      act(() => recognition.finish())
+
+      expect(result.current.speaking).toBe(true)
     })
   })
 

@@ -227,6 +227,7 @@ describe("ChatPanel", () => {
       await startDictation()
 
       act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+      await userEvent.click(screen.getByRole("button", { name: stopLabel }))
       act(() => FakeSpeechRecognition.last().finish())
       expect(field).toHaveValue("Bonjour quel est mon score")
 
@@ -235,11 +236,30 @@ describe("ChatPanel", () => {
       expect(field).toHaveValue("Bonjour quel est mon score et mes points faibles")
     })
 
+    it("keeps listening through the browser closing its own session: only the person stops it", async () => {
+      renderPanel()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      await startDictation()
+      const recognition = FakeSpeechRecognition.last()
+      act(() => recognition.hear("quel est mon score"))
+
+      act(() => recognition.finish())
+      act(() => recognition.begin())
+
+      expect(screen.getByRole("button", { name: stopLabel })).toBeInTheDocument()
+      act(() => recognition.hear("et mes points faibles"))
+      expect(field).toHaveValue("quel est mon score et mes points faibles")
+
+      await userEvent.click(screen.getByRole("button", { name: stopLabel }))
+      expect(recognition.stop).toHaveBeenCalledOnce()
+    })
+
     it("leaves the question to be read and sent by the user", async () => {
       renderPanel()
       await startDictation()
 
       act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+      await userEvent.click(screen.getByRole("button", { name: stopLabel }))
       act(() => FakeSpeechRecognition.last().finish())
 
       expect(sendMessage).not.toHaveBeenCalled()

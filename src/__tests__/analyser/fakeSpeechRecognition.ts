@@ -20,6 +20,8 @@ export class FakeSpeechRecognition {
   continuous = true
   interimResults = false
   onstart: (() => void) | null = null
+  onspeechstart: (() => void) | null = null
+  onspeechend: (() => void) | null = null
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null = null
   onerror: ((event: { error: string }) => void) | null = null
   onend: (() => void) | null = null
@@ -36,6 +38,16 @@ export class FakeSpeechRecognition {
   /** The microphone is open. */
   begin() {
     this.onstart?.()
+  }
+
+  /** The browser detected someone talking. */
+  speechStart() {
+    this.onspeechstart?.()
+  }
+
+  /** The browser detected the talking stopped. */
+  speechEnd() {
+    this.onspeechend?.()
   }
 
   /** Each argument is one result, as the browser splits the speech. */
