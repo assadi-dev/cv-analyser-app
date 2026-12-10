@@ -19,6 +19,11 @@ export const candidatureSchema = z.object({
   contacts:        z.array(contactSchema).default([]),
   job_description: z.string().optional().default(""),
   cv_id:           z.string().optional().default(""),
+  /**
+   * The analysis the candidature is created from, when there is one. Carried by
+   * the form but never shown: it is not something the user edits.
+   */
+  analyse_id:      z.string().optional().default(""),
   notes:           z.string().optional().default(""),
 })
 
@@ -45,5 +50,6 @@ export const CANDIDATURE_FORM_DEFAULTS: CandidatureFormValues = {
   contacts:        [],
   job_description: "",
   cv_id:           "",
+  analyse_id:      "",
   notes:           "",
 }

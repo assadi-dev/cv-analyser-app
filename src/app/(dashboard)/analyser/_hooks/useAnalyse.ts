@@ -5,6 +5,7 @@ import { useSSE } from "@/hooks/useSSE"
 import { useToast } from "@/hooks/useToast"
 import { logError } from "@/lib/logger"
 import { useAnalyseStore } from "@/store/analyse.store"
+import { useMessagesStore } from "@/store/useMessagesStore"
 import type { SSEEvent, SSEResultEvent } from "@/types"
 import { ANALYSE_STREAM_ENDPOINT } from "../_api/analyse.api"
 import { CV_TEXT_UNREADABLE, describeAnalyseError } from "../_lib/analyse-errors"
@@ -34,6 +35,7 @@ export function useAnalyse({ cvFile, jobDescription, candidatureId, linkedCvId }
   const setLiveResult = useAnalyseStore((s) => s.setLiveResult)
   const setSavedAnalyseId = useAnalyseStore((s) => s.setSavedAnalyseId)
   const resetAnalyseStore = useAnalyseStore((s) => s.reset)
+  const resetMessages = useMessagesStore((s) => s.reset)
 
   // The stored CV the last request went out with — `undefined` when a file was
   // sent. Tells an error about "the linked CV" from one about "this PDF".
@@ -77,6 +79,9 @@ export function useAnalyse({ cvFile, jobDescription, candidatureId, linkedCvId }
     if (!canAnalyse) return
 
     resetAnalyseStore()
+    // The conversation belongs to the analysis it was started on: left in place,
+    // the chat would go on answering about the previous one.
+    resetMessages()
     resetStream()
     sentStoredCvRef.current = cvFile ? undefined : linkedCvId
 

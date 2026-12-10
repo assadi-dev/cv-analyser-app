@@ -3,13 +3,16 @@
 import { useCallback, useEffect, useRef } from "react"
 import { useAnalyse } from "../_hooks/useAnalyse"
 import { useAnalyseStore } from "@/store/analyse.store"
+import { useMessagesStore } from "@/store/useMessagesStore"
 import { AddCandidatureModal } from "@/app/(dashboard)/candidatures/_components/modals/AddCandidatureModal"
 import { useAddToCandidatures } from "../_hooks/useAddToCandidatures"
 import { useAnalyseCandidature } from "../_hooks/useAnalyseCandidature"
 import { useChatPanel } from "../_hooks/useChatPanel"
 import { useCvUpload } from "../_hooks/useCvUpload"
+import { useHydrateAnalyse } from "../_hooks/useHydrateAnalyse"
 import { useJobDescription } from "../_hooks/useJobDescription"
 import { useStoredCvSelection } from "../_hooks/useStoredCvSelection"
+import { buildAnalyseNotes } from "../_lib/analyse-notes"
 import { ChatBot } from "./ChatBot/ChatBot"
 import { ChatPanel } from "./ChatBot/ChatPanel"
 
@@ -73,13 +76,31 @@ export function AnalyserClient({ candidatureId }: AnalyserClientProps) {
   })
   const { isOpen, toggle, close } = useChatPanel()
 
+  // Opened from a candidature: start from a clean slate, so an analysis left in
+  // the stores by another page does not show up on this one...
+  const resetAnalyseStore = useAnalyseStore((s) => s.reset)
+  const resetMessages = useMessagesStore((s) => s.reset)
+  useEffect(() => {
+    if (!candidatureId) return
+    resetAnalyseStore()
+    resetMessages()
+  }, [candidatureId, resetAnalyseStore, resetMessages])
+  // ...then bring back what the candidature kept: results, recommendations and chat.
+  useHydrateAnalyse({ analyseId: candidature?.analyse_id })
+
   // The CV the analysis ran on: the stored one picked (or linked to the
   // candidature), or the one saved with an analysis that was reopened. An
   // uploaded file has no stored id to carry over.
   const analysedCvId = useAnalyseStore((s) => s.currentAnalyse?.cv_id)
+  const analyseId = result?.analyse_id ?? undefined
+  // A written record of the analysis, to start the candidature's notes from.
+  const analyseNotes = result && analyseId ? buildAnalyseNotes(result) : ""
   const addToCandidatures = useAddToCandidatures({
     jobDescription,
     cvId: (cvFile ? undefined : selectedCvId) ?? analysedCvId,
+    // The candidature gets its own copy: recommendations and conversation included.
+    analyseId,
+    notes: analyseNotes,
   })
 
   return (
