@@ -12,6 +12,8 @@ import {
   type AiProviderFormValues,
 } from "../../../_lib/ai-provider.schema"
 import { useTestAiProvider } from "../../../_hooks/useTestAiProvider"
+import { useAiModels } from "../../../_hooks/useAiModels"
+import { summarizeModels } from "../../../_lib/summarize-models"
 import { ProviderList } from "../../Ai/ProviderList"
 import { ProviderBadge } from "../../Ai/ProviderBadge"
 import { ProviderStatusBadge } from "../../Ai/ProviderStatusBadge"
@@ -47,6 +49,12 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
 
   const providerId = form.watch("ai_provider")
   const provider = getAIProvider(providerId)
+  const models = useAiModels({
+    provider: providerId,
+    apiKey: form.watch("ai_api_key"),
+    baseUrl: form.watch("ai_base_url"),
+    savedProvider: profil?.ai_provider,
+  })
 
   function handleSelectProvider(id: AIProvider) {
     const next = getAIProvider(id)
@@ -67,7 +75,7 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
             <div>
               <p className="text-[16px] font-bold" style={{ color: "var(--color-text-primary)" }}>{provider.label}</p>
               <p className="text-[12px]" style={{ color: "var(--color-text-muted)" }}>
-                {provider.models.join(" · ")}
+                {summarizeModels(models.models)}
               </p>
             </div>
             <ProviderStatusBadge result={testMutation.data} />
@@ -77,11 +85,12 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
 
           {provider.local && <BaseUrlField />}
           <ApiKeyField />
-          <ModelSelectField />
+          <ModelSelectField models={models} providerLabel={provider.label} />
 
           <TestConnectionButton
             onTest={() => testMutation.mutate()}
             isPending={testMutation.isPending}
+            isCoolingDown={testMutation.isCoolingDown}
             result={testMutation.data}
           />
 

@@ -242,7 +242,7 @@ export async function apiExternalFetchStream(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const api = {
-  get: <T>(path: string) => apiFetch<T>(path),
+  get: <T>(path: string, options?: FetchOptions) => apiFetch<T>(path, options),
 
   post: <T>(path: string, body: unknown) =>
     apiFetch<T>(path, { method: "POST", body: JSON.stringify(body) }),
