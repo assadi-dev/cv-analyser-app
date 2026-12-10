@@ -17,4 +17,9 @@ export type ChatMessageItem = {
   role: ChatMessageRole
   content: string
   timestamp: string
+  /**
+   * What the model thought before answering, when it sends it. The chat stream
+   * does not carry it yet, so today only the "thinking" indicator shows.
+   */
+  reasoning?: string
 }

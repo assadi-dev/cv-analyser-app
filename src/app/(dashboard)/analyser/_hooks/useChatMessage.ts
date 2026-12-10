@@ -14,6 +14,10 @@ export const CHAT_STREAM_ENDPOINT = "/api/ia/chat/stream"
 
 export const useChatMessage = () => {
     const [isPending, setIsPending] = useState<boolean>(false)
+    // The thinking of the answer on its way, and whether the answer itself has
+    // started — the point where the model is done thinking.
+    const [reasoning, setReasoning] = useState("")
+    const [isAnswering, setIsAnswering] = useState(false)
     const toast = useToast()
     const { conversation_id, messages, addMessage, setConversationId } = useMessagesStore()
 
@@ -25,21 +29,36 @@ export const useChatMessage = () => {
                 setConversationId(event.conversation_id)
             }
             setIsPending(true)
+            setReasoning("")
+            setIsAnswering(false)
 
 
+        } else if (event.type === "reasoning") {
+            // data.reasoning is the thinking so far: it wins over adding up the
+            // chunks, so a frame that never arrived leaves no hole in the text.
+            setReasoning((current) => event.data?.reasoning ?? current + (event.data?.chunk ?? ""))
+        } else if (event.type === "token") {
+            setIsAnswering(true)
         } else if (event.type === "complete") {
             setIsPending(false)
+            setReasoning("")
+            setIsAnswering(false)
+            const thought = event.data?.reasoning
             const message: ChatMessageItem = {
                 id: event.data?.id ?? crypto.randomUUID(),
                 role: event.data?.role ?? "assistant",
                 content: String(event.data?.content),
                 timestamp: event.data?.timestamp ?? new Date().toISOString(),
+                // Left out for a model that does not think.
+                ...(thought ? { reasoning: thought } : {}),
             }
             addMessage(message)
         } else if (event.type === "error") {
             logError(event.message, "useChatMessage")
             toast.error("L'agent n'est pas disponible", "Veuillez réessayer plus tard")
             setIsPending(false)
+            setReasoning("")
+            setIsAnswering(false)
         }
     }
 
@@ -50,7 +69,15 @@ export const useChatMessage = () => {
     const savedAnalyseId = useAnalyseStore((s) => s.savedAnalyseId)
 
 
+    // A thread needs something to talk about: a running conversation, or a saved
+    // analysis to start one from.
+    const isEnabled = Boolean(conversation_id || savedAnalyseId)
+
     const sendMessage = (question: string) => {
+
+        // Checked before the message is added, so a refused question does not
+        // leave an unanswered bubble behind.
+        if (!isEnabled) throw new Error("Analyse ID is required")
 
         addMessage({
             role: "user",
@@ -58,8 +85,6 @@ export const useChatMessage = () => {
             id: crypto.randomUUID(),
             timestamp: new Date().toISOString(),
         })
-
-        if (!conversation_id && !savedAnalyseId) throw new Error("Analyse ID is required")
 
         start(CHAT_STREAM_ENDPOINT, {
             // Omitted rather than sent as "": the API schema treats
@@ -80,7 +105,11 @@ export const useChatMessage = () => {
 
 
 
-    return { messages, isPending, sendMessage }
+    // Still thinking until the answer starts. A model that sends no thinking is
+    // never "done thinking": the wait stays one single step for it.
+    const isReasoning = isPending && !(isAnswering && reasoning.length > 0)
+
+    return { messages, isPending, isEnabled, reasoning, isReasoning, sendMessage }
 
 
 }

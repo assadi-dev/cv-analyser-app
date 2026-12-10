@@ -1,193 +1,128 @@
+"use client"
 
-import { Button } from "@/components/ui/Button"
-import { useChatPanel } from "../../_hooks/useChatPanel"
-import { useAnalyseChat } from "../../_hooks/useAnalyseChat"
-import { ArrowUpIcon, Bot, Maximize2, MessageCircle, MessageCircleDashedIcon, Minimize, Minimize2, Send, X } from "lucide-react"
+import { useRef, useState } from "react"
+import { Maximize2, MessageCircle, Send, X } from "lucide-react"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
-import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
-import { motion } from "motion/react"
-import { Message, MessageContent } from "@/components/ui/message"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import MarkdownContent from "@/components/ui/MarkdownContent"
-import { ChatMessageItem, AnalyseResult } from "../../_types"
-import { Marker, MarkerContent } from "@/components/ui/marker"
-import { PulsatingDots } from "@/components/loading-ui/pulsating-dots"
-import { Recommendation } from "@/types"
+import type { Recommendation } from "@/types"
+import { useChatDictation } from "../../_hooks/useChatDictation"
 import { useChatMessage } from "../../_hooks/useChatMessage"
-
-
+import { useChatPanel } from "../../_hooks/useChatPanel"
+import type { AnalyseResult } from "../../_types"
+import { ChatDictationButton } from "./ChatDictationButton"
+import { ChatDictationWaveform } from "./ChatDictationWaveform"
+import { ChatSuggestions } from "./ChatSuggestions"
+import { ChatEmpty, ChatThread } from "./ChatThread"
 
 interface ChatPanelProps {
     result: AnalyseResult | null
     recommendations: Recommendation[]
 }
-export function ChatPanel({ result }: ChatPanelProps) {
 
-    const { isOpen, toggle, close } = useChatPanel()
-    const { isPending: isAnalysePending, isEnabled } = useAnalyseChat()
-    const { sendMessage, messages, isPending: isChatPending } = useChatMessage()
+export function ChatPanel(_props: ChatPanelProps) {
 
-    const isLoading = isAnalysePending || isChatPending
+    const { close } = useChatPanel()
+    const { sendMessage, messages, isPending, isEnabled, reasoning, isReasoning } = useChatMessage()
+    const [draft, setDraft] = useState("")
+    const formRef = useRef<HTMLFormElement>(null)
 
+    const dictation = useChatDictation({ draft, onDraftChange: setDraft, enabled: isEnabled })
 
+    const canSend = isEnabled && !isPending
+    const canSubmit = canSend && draft.trim().length > 0
+
+    function ask(question: string) {
+        if (!canSend) return
+        // Whatever the microphone still had to say belongs to a question that is
+        // gone: it would refill the field right after it was cleared.
+        dictation.cancel()
+        sendMessage(question.trim())
+    }
+
+    function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        if (!canSubmit) return
+
+        ask(draft)
+        setDraft("")
+    }
+
+    // The card owns the width (18vw of content + its 2.5rem of padding) and
+    // everything inside fills it. With the width on the message area alone, the
+    // card sized itself on the suggestions row — all five on one line — and grew
+    // far wider than the thread it holds.
     return (
-        <MessageScrollerProvider>
-            <Card className="flex flex-col h-full justify-between">
-                <CardHeader
-                    icon={<MessageCircle size={15} className="text-[var(--color-primary)]" />}
-                    title="Assistant IA"
-                    subtitle={isEnabled ? "À propos de votre analyse" : "Analyse requise"}
-                    action={
-                        <div className="flex gap-4">
+        <Card className="flex flex-col h-full justify-between w-full lg:w-[calc(18vw+2.5rem)]">
+            <CardHeader
+                icon={<MessageCircle size={15} className="text-[var(--color-primary)]" />}
+                title="Assistant IA"
+                subtitle={isEnabled ? "À propos de votre analyse" : "Analyse requise"}
+                action={
+                    <div className="flex gap-4">
 
-                            <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Agrandir">
-                                <Maximize2 size={14} />
-                            </button>
+                        <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Agrandir">
+                            <Maximize2 size={14} />
+                        </button>
 
-                            <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Fermer la discussion">
-                                <X size={14} />
-                            </button>
-
-
-                        </div>
-                    }
-                />
-
-                <CardContent className="w-[18vw] overflow-hidden py-3 relative  flex flex-col gap-4 flex-1" >
-                    {messages.length > 0 ? <MessageList messages={messages} isLoading={isLoading} /> : <EmptyMessage />}
-                </CardContent>
-                <CardFooter className="flex-col gap-2 border-0">
-                    <form onSubmit={(e) => {
-                        e.preventDefault()
-                        const questions = e.currentTarget["input"].value;
-                        if (!questions) return;
-                        sendMessage(questions)
-                        e.currentTarget.reset();
-
-                    }}
-                        className="w-full"  >
-
-                        <InputGroup className="py-1.5">
-
-                            <InputGroupTextarea name="input" placeholder="Posez une question..." />
-                            <InputGroupAddon align="block-end" className="py-1.5" >
-
-                                <InputGroupButton type="submit" variant="primary" size="sm" className="ml-auto rounded-full p-1.5! size-6.5">
-                                    <Send className="size-5" />
-                                    <span className="sr-only">Send Message</span>
-                                </InputGroupButton>
-                            </InputGroupAddon>
-
-                        </InputGroup>
-                    </form>
-                </CardFooter>
-            </Card>
-        </MessageScrollerProvider>
-    )
-}
+                        <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Fermer la discussion">
+                            <X size={14} />
+                        </button>
 
 
-
-const EmptyMessage = () => (
-    <Empty className="h-full">
-        <EmptyHeader>
-            <EmptyMedia variant="icon">
-                <MessageCircleDashedIcon />
-            </EmptyMedia>
-            <EmptyTitle>Aucune question</EmptyTitle>
-            <EmptyDescription>
-                Posez une question sur votre analyse et l'assistant IA vous répondra.
-            </EmptyDescription>
-        </EmptyHeader>
-    </Empty>
-)
-
-type MessageListProps = {
-    messages: ChatMessageItem[]
-    isEnabled?: boolean
-    isLoading?: boolean
-}
-export const MessageList = ({ messages, isEnabled, isLoading }: MessageListProps) => {
-
-
-
-
-
-
-
-    return (<MessageScroller>
-        <MessageScrollerViewport className="px-1">
-            <MessageScrollerContent
-                aria-busy={isEnabled}
-                className="px-1"
-            >
-                {messages.map((message) => (
-                    <MotionMessageContent key={message.id} message={message} />
-                ))}
-
-                {isLoading && <Marker role="status">
-                    <MarkerContent className="shimmer">
-                        <PulsatingDots className="size-8" />
-
-                    </MarkerContent>
-                </Marker>}
-
-            </MessageScrollerContent>
-
-
-        </MessageScrollerViewport>
-    </MessageScroller>
-    )
-}
-
-
-
-
-const MotionMessageScrollerItem = motion.create(MessageScrollerItem)
-
-
-
-type MotionMessageContentProps = {
-    message: ChatMessageItem
-}
-const MotionMessageContent = ({ message }: MotionMessageContentProps) => {
-
-    const isUser = message.role === "user"
-
-    return (
-        <MotionMessageScrollerItem
-            animate={{ opacity: 1, transform: "translateY(0)" }}
-            initial={{ opacity: 0, transform: "translateY(20px)" }}
-            exit={{ opacity: 0, transform: "translateY(20px)" }}
-            transition={{ duration: 0.3 }}
-            messageId={message.id}
-            scrollAnchor={isUser}
-        >
-            <Message align={isUser ? "end" : "start"}>
-                {
-                    isUser ? (
-                        <MessageContent className="w-full">
-                            <Bubble variant={isUser ? "default" : "muted"}>
-                                <BubbleContent className="whitespace-pre-wrap" >{message.content}</BubbleContent>
-                            </Bubble>
-                        </MessageContent>
-                    ) : (
-
-                        <MessageContent className="w-full">
-                            <div className="w-full p-3 text-left">
-                                <MarkdownContent content={message.content} />
-                            </div>
-                        </MessageContent>
-
-                    )
+                    </div>
                 }
+            />
 
+            <CardContent className="w-full min-w-0 overflow-hidden py-3 relative  flex flex-col gap-4 flex-1" >
+                {messages.length > 0 ? <ChatThread messages={messages} isThinking={isPending} reasoning={reasoning} isReasoning={isReasoning} /> : <ChatEmpty />}
+            </CardContent>
+            <CardFooter className="flex-col gap-2 border-0">
+                <ChatSuggestions onSelect={ask} disabled={!canSend} />
 
-            </Message>
-        </MotionMessageScrollerItem>
+                <form ref={formRef} onSubmit={onSubmit} className="w-full">
+
+                    <InputGroup className="py-1.5">
+
+                        <InputGroupTextarea
+                            name="input"
+                            value={draft}
+                            onChange={(event) => {
+                                dictation.cancelOnEdit()
+                                setDraft(event.target.value)
+                            }}
+                            disabled={!isEnabled}
+                            aria-label="Votre question"
+                            placeholder={isEnabled ? "Posez une question..." : "Lancez une analyse pour discuter"}
+                            onKeyDown={(event) => {
+                                // Enter sends, Shift+Enter adds a line. Not while an
+                                // IME is composing: Enter then confirms the word.
+                                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                                    event.preventDefault()
+                                    formRef.current?.requestSubmit()
+                                }
+                            }}
+                        />
+                        <InputGroupAddon align="block-end" className="py-1.5" >
+
+                            <div className="ml-auto flex items-center gap-2">
+                                {dictation.listening && <ChatDictationWaveform speaking={dictation.speaking} />}
+                                {dictation.supported && (
+                                    <ChatDictationButton
+                                        listening={dictation.listening}
+                                        onToggle={dictation.toggleDictation}
+                                        disabled={!isEnabled}
+                                    />
+                                )}
+                                <InputGroupButton type="submit" variant="primary" size="sm" disabled={!canSubmit} className="rounded-full p-1.5! size-6.5">
+                                    <Send className="size-5" />
+                                    <span className="sr-only">Envoyer</span>
+                                </InputGroupButton>
+                            </div>
+                        </InputGroupAddon>
+
+                    </InputGroup>
+                </form>
+            </CardFooter>
+        </Card>
     )
 }
-
-

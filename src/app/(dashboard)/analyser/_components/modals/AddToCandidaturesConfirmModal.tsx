@@ -23,6 +23,7 @@ export function AddToCandidaturesConfirmModal({
       title="Ajouter à mes candidatures"
       icon={<Save size={15} className="text-primary" />}
       size="md"
+      lockBackdrop
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose}>

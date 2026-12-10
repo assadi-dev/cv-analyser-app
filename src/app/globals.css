@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Utilitaires shadcn : shimmer, scroll-fade, accordion-*, variantes data-open/closed (Trace, CodeBlock). */
+@import "shadcn/tailwind.css";
 
 /* -------------------------------------------------------------------------
  * Dark variant — déclenché par une classe, jamais par le système
@@ -18,6 +20,15 @@
  * où un thème sombre arrivera, il suffira de poser la classe sur `<html>`.
  * ----------------------------------------------------------------------- */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* shadcn/tailwind.css ships the accordion keyframes but not the utilities that
+ * play them; without these, TraceCollapsible opens and closes without easing.
+ * Kept after the dark variant above, which must come before any theme block. */
+@theme inline {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-dictation-wave: dictation-wave 1s ease-in-out infinite;
+}
 
 @theme {
   /* -----------------------------------------------------------------------
@@ -190,4 +201,20 @@ body {
 
 .animate-pulse-soft {
   animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+/* -------------------------------------------------------------------------
+ * Dictation waveform: each bar of ChatDictationWaveform plays this, offset
+ * from its neighbours by a negative delay so they never move together.
+ * ----------------------------------------------------------------------- */
+@keyframes dictation-wave {
+
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
 }

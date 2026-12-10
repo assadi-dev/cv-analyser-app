@@ -209,7 +209,8 @@ export interface SSEDoneEvent {
 }
 
 export interface ChatMessageSSEStepEvent {
-  type: "start" | "token" | "complete" | "error"
+  // "reasoning" only comes from a model that thinks: start → reasoning* → token* → complete.
+  type: "start" | "reasoning" | "token" | "complete" | "error"
   conversation_id: string
   message: string | null
   error?: string
@@ -217,6 +218,11 @@ export interface ChatMessageSSEStepEvent {
     id: string
     chunk: string | null
     content: string
+    /**
+     * The thinking so far, on "reasoning" frames, and whole on "complete".
+     * Absent for a model that does not think, and on "token" frames.
+     */
+    reasoning?: string
     role: ChatMessage['role']
     timestamp: string
   }

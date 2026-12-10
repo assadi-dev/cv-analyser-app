@@ -13,6 +13,12 @@ interface ModalProps {
   footer?: ReactNode
   size?: "md" | "lg" | "xl"
   className?: string
+  /**
+   * Ignore clicks on the dimmed area around the modal, so a stray click cannot
+   * discard what the user is filling in. The close button, Escape and the
+   * footer actions still close it.
+   */
+  lockBackdrop?: boolean
 }
 
 const SIZES = {
@@ -21,7 +27,17 @@ const SIZES = {
   xl:  "max-w-[1100px]",
 }
 
-export function Modal({ open, onClose, title, icon, children, footer, size = "lg", className }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  icon,
+  children,
+  footer,
+  size = "lg",
+  className,
+  lockBackdrop = false,
+}: ModalProps) {
   // Close on Escape
   useEffect(() => {
     if (!open) return
@@ -44,7 +60,7 @@ export function Modal({ open, onClose, title, icon, children, footer, size = "lg
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "rgba(15,23,42,0.6)" }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      onClick={(e) => { if (!lockBackdrop && e.target === e.currentTarget) onClose() }}
     >
       <div
         className={cn(
