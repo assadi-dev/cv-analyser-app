@@ -1,15 +1,19 @@
 "use client"
 
-import { useFormContext, useWatch } from "react-hook-form"
+import { useFormContext } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { Combobox } from "@/components/ui/combobox"
-import { getAIProvider } from "../../../_lib/ai-providers.config"
+import type { UseAiModelsResult } from "../../../_hooks/useAiModels"
 import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
+import { ModelsStatusHint } from "./ModelsStatusHint"
 
-export function ModelSelectField() {
+interface ModelSelectFieldProps {
+  models: UseAiModelsResult
+  providerLabel: string
+}
+
+export function ModelSelectField({ models, providerLabel }: ModelSelectFieldProps) {
   const form = useFormContext<AiProviderFormValues>()
-  const providerId = useWatch({ control: form.control, name: "ai_provider" })
-  const models = getAIProvider(providerId).models
 
   return (
     <FormField
@@ -24,12 +28,13 @@ export function ModelSelectField() {
             <Combobox
               value={field.value}
               onChange={field.onChange}
-              options={models}
+              options={models.models}
               placeholder="Sélectionner un modèle"
               searchPlaceholder="Rechercher ou saisir un modèle..."
               emptyText="Aucun modèle correspondant — vous pouvez saisir le vôtre."
             />
           </FormControl>
+          <ModelsStatusHint models={models} providerLabel={providerLabel} currentModel={field.value} />
           <FormMessage className="text-[11px]" />
         </FormItem>
       )}
