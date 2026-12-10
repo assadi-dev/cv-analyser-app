@@ -6,6 +6,7 @@ export const ANALYSE_STREAM_ENDPOINT = "/api/ia/analyse-stream"
 // endpoint api rest
 export const ANALYSE_DETAILS_ENDPOINT = "/api/analyse"
 export const ANALYSE_CHAT_HISTORY_ENDPOINT = "/api/chat/history"
+export const ANALYSE_CHAT_CONTEXT_ENDPOINT = "/api/chat/context"
 
 export const ANALYSE_CHAT_MUTATION_KEY = "analyse-chat"
 

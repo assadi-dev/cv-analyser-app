@@ -39,3 +39,18 @@ export interface ChatHistoryApiResponse {
     messages: MessageApiResponse[];
 }
 
+
+
+/** Modèle d'une discussion, taille de sa fenêtre de contexte et part utilisée. */
+export interface ChatContextApiResponse {
+    /** null avant le premier message : la discussion n'existe pas encore. */
+    conversation_id: string | null;
+    provider: string;
+    model: string;
+    /** En tokens ; null quand le fournisseur ne la publie pas (OpenAI) ou ne répond pas. */
+    context_window: number | null;
+    /** Estimation de la taille du prochain prompt, pas un décompte du fournisseur. */
+    used_tokens: number;
+    /** Part de la fenêtre utilisée ; null quand la fenêtre est inconnue. */
+    usage_percent: number | null;
+}
