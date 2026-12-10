@@ -20,6 +20,8 @@ export interface CreateCandidaturePayload {
   status: CandidatureStatus
   notes?: string | null
   cv_id?: string | null
+  /** Analysis to copy onto the candidature (scores, recommendations, chat). Never shared. */
+  analyse_id?: string | null
   /** Required: it is what the candidature's analyses are pre-filled from. */
   job_description: string
   contacts?: { name: string; contact_type: ContactType; value: string }[]

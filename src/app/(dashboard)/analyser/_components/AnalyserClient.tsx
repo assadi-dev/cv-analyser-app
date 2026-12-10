@@ -10,6 +10,7 @@ import { useChatPanel } from "../_hooks/useChatPanel"
 import { useCvUpload } from "../_hooks/useCvUpload"
 import { useJobDescription } from "../_hooks/useJobDescription"
 import { useStoredCvSelection } from "../_hooks/useStoredCvSelection"
+import { buildAnalyseNotes } from "../_lib/analyse-notes"
 import { ChatBot } from "./ChatBot/ChatBot"
 import { ChatPanel } from "./ChatBot/ChatPanel"
 
@@ -77,9 +78,15 @@ export function AnalyserClient({ candidatureId }: AnalyserClientProps) {
   // candidature), or the one saved with an analysis that was reopened. An
   // uploaded file has no stored id to carry over.
   const analysedCvId = useAnalyseStore((s) => s.currentAnalyse?.cv_id)
+  const analyseId = result?.analyse_id ?? undefined
+  // A written record of the analysis, to start the candidature's notes from.
+  const analyseNotes = result && analyseId ? buildAnalyseNotes(result) : ""
   const addToCandidatures = useAddToCandidatures({
     jobDescription,
     cvId: (cvFile ? undefined : selectedCvId) ?? analysedCvId,
+    // The candidature gets its own copy: recommendations and conversation included.
+    analyseId,
+    notes: analyseNotes,
   })
 
   return (

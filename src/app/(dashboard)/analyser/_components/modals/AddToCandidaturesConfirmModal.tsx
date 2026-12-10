@@ -37,9 +37,13 @@ export function AddToCandidaturesConfirmModal({
     >
       <div className="px-6 py-5">
         <p className="text-[14px] text-text-secondary">
-          Voulez-vous ajouter cette offre à vos candidatures ? La fiche de poste
-          et le CV utilisés pour l&apos;analyse seront pré-remplis dans le
-          formulaire.
+          Voulez-vous ajouter cette offre à vos candidatures ? La fiche de poste,
+          le CV et un résumé de l&apos;analyse (dans les notes) seront pré-remplis
+          dans le formulaire.
+        </p>
+        <p className="mt-2 text-[14px] text-text-secondary">
+          Une copie de l&apos;analyse, avec ses recommandations et la conversation
+          avec l&apos;assistant, sera enregistrée avec cette candidature.
         </p>
       </div>
     </Modal>

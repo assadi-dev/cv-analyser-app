@@ -16,13 +16,26 @@ interface UseAddToCandidaturesParams {
   jobDescription: string
   /** The CV the analysis ran on, when it is a stored one. */
   cvId?: string | null
+  /**
+   * The analysis being saved. The candidature gets its own copy of it — scores,
+   * recommendations and chat conversation as they stand — so the same analysis
+   * can be added again, even for the same offer, without anything being shared.
+   */
+  analyseId?: string | null
+  /** Pre-fills the notes — a written record of the analysis. */
+  notes?: string
 }
 
 /**
  * Turns the current analysis into a candidature in two moves: a confirmation,
  * then the usual "add candidature" form, pre-filled from the analysis.
  */
-export function useAddToCandidatures({ jobDescription, cvId }: UseAddToCandidaturesParams) {
+export function useAddToCandidatures({
+  jobDescription,
+  cvId,
+  analyseId,
+  notes,
+}: UseAddToCandidaturesParams) {
   const [step, setStep] = useState<AddToCandidaturesStep>("closed")
   const { mutate: addCandidature, isPending } = useAddCandidature()
 
@@ -31,8 +44,10 @@ export function useAddToCandidatures({ jobDescription, cvId }: UseAddToCandidatu
       ...CANDIDATURE_FORM_DEFAULTS,
       job_description: jobDescription,
       cv_id: cvId ?? "",
+      analyse_id: analyseId ?? "",
+      notes: notes ?? "",
     }),
-    [jobDescription, cvId]
+    [jobDescription, cvId, analyseId, notes]
   )
 
   const start = useCallback(() => setStep("confirm"), [])
