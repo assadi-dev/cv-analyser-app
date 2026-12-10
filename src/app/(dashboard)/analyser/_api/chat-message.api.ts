@@ -1,7 +1,7 @@
 import { api } from "@/lib/api"
-import { ANALYSE_CHAT_HISTORY_ENDPOINT, ANALYSE_DETAILS_ENDPOINT } from "./analyse.api"
+import { ANALYSE_CHAT_CONTEXT_ENDPOINT, ANALYSE_CHAT_HISTORY_ENDPOINT, ANALYSE_DETAILS_ENDPOINT } from "./analyse.api"
 import { promises } from "dns"
-import { AnalyseDetailsApiResponse, ChatHistoryApiResponse } from "../_types/api"
+import { AnalyseDetailsApiResponse, ChatContextApiResponse, ChatHistoryApiResponse } from "../_types/api"
 
 
 
@@ -26,4 +26,11 @@ export const fetchAnalyseDetails = async (analyseId?: string | null): Promise<An
     }
     const response = await api.get<AnalyseDetailsApiResponse>(`${ANALYSE_DETAILS_ENDPOINT}/${analyseId}`)
     return response
+}
+
+
+/** Sans id, répond pour le modèle qu'utiliserait une nouvelle discussion. */
+export const fetchChatContext = async (conversationId?: string | null): Promise<ChatContextApiResponse> => {
+    const query = conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ""
+    return await api.get<ChatContextApiResponse>(`${ANALYSE_CHAT_CONTEXT_ENDPOINT}${query}`)
 }

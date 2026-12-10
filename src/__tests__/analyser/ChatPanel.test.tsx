@@ -21,6 +21,24 @@ const chat = {
 vi.mock("../../app/(dashboard)/analyser/_hooks/useChatMessage", () => ({
   useChatMessage: () => chat,
 }))
+const refetchContext = vi.fn()
+const chatContext = {
+  context: {
+    conversation_id: "c1",
+    provider: "ollama",
+    model: "gemma4:e4b",
+    context_window: 131_072,
+    used_tokens: 20_971,
+    usage_percent: 16,
+  } as unknown,
+  isLoading: false,
+  isError: false,
+  isFetching: false,
+  refetch: refetchContext,
+}
+vi.mock("../../app/(dashboard)/analyser/_hooks/useChatContext", () => ({
+  useChatContext: () => chatContext,
+}))
 vi.mock("../../app/(dashboard)/analyser/_hooks/useChatPanel", () => ({
   useChatPanel: () => ({ close: vi.fn() }),
 }))
@@ -394,6 +412,52 @@ describe("ChatPanel", () => {
       expect(toastError.mock.calls[0]?.[0]).toBe(
         "Accès au micro refusé. Autorisez-le dans votre navigateur pour dicter.",
       )
+    })
+  })
+
+  describe("context gauge", () => {
+    it("has a ring in the field that says how much of the window is used", () => {
+      renderPanel()
+
+      expect(screen.getByRole("button", { name: "Fenêtre de contexte : 16 % utilisé" })).toBeInTheDocument()
+    })
+
+    it("opens the model details on click, and asks the figure again", async () => {
+      renderPanel()
+      expect(screen.queryByText("Fournisseur")).not.toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole("button", { name: /Fenêtre de contexte/ }))
+
+      expect(screen.getByText("Modèle").nextSibling).toHaveTextContent("gemma4:e4b")
+      expect(screen.getByText("Fournisseur").nextSibling).toHaveTextContent("Ollama")
+      expect(screen.getByText("Contexte").nextSibling).toHaveTextContent("128K")
+      expect(screen.getByText("16 % utilisé")).toBeInTheDocument()
+      expect(refetchContext).toHaveBeenCalledTimes(1)
+    })
+
+    it("closes the details again", async () => {
+      renderPanel()
+      await userEvent.click(screen.getByRole("button", { name: /Fenêtre de contexte/ }))
+
+      await userEvent.keyboard("{Escape}")
+
+      expect(screen.queryByText("Fournisseur")).not.toBeInTheDocument()
+    })
+
+    it("keeps the details outside the field, whose addon would steal the focus on any click", async () => {
+      const { container } = renderPanel()
+      await userEvent.click(screen.getByRole("button", { name: /Fenêtre de contexte/ }))
+
+      expect(container.querySelector("[data-slot=input-group]")).not.toContainElement(screen.getByText("Fournisseur"))
+
+      await userEvent.click(screen.getByText("Fournisseur"))
+      expect(screen.getByRole("textbox", { name: "Votre question" })).not.toHaveFocus()
+    })
+
+    it("does not move the card: it stays the panel's first element", () => {
+      const { container } = renderPanel()
+
+      expect(container.firstElementChild).toHaveClass("lg:w-[calc(18vw+2.5rem)]")
     })
   })
 })
