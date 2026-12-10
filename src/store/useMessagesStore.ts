@@ -22,6 +22,8 @@ interface ChatMessagesStore {
     addMessage: (message: ChatMessageItem) => void
     clearMessages: () => void
     setMessages: (messages: ChatMessageItem[]) => void
+    /** Forgets the whole thread — messages and conversation — e.g. when a new analysis starts. */
+    reset: () => void
 }
 
 export const useMessagesStore = create<ChatMessagesStore>((set) => ({
@@ -38,4 +40,5 @@ export const useMessagesStore = create<ChatMessagesStore>((set) => ({
     setMessages: (messages) => set((state) => {
         return { ...state, messages: [...messages] }
     }),
+    reset: () => set({ conversation_id: null, messages: [] }),
 }))
