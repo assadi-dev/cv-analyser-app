@@ -20,7 +20,7 @@ interface ChatPanelProps {
 export function ChatPanel(_props: ChatPanelProps) {
 
     const { close } = useChatPanel()
-    const { sendMessage, messages, isPending, isEnabled } = useChatMessage()
+    const { sendMessage, messages, isPending, isEnabled, reasoning, isReasoning } = useChatMessage()
     const [draft, setDraft] = useState("")
     const formRef = useRef<HTMLFormElement>(null)
 
@@ -70,7 +70,7 @@ export function ChatPanel(_props: ChatPanelProps) {
                 />
 
                 <CardContent className="w-full min-w-0 overflow-hidden py-3 relative  flex flex-col gap-4 flex-1" >
-                    {messages.length > 0 ? <ChatThread messages={messages} isThinking={isPending} /> : <ChatEmpty />}
+                    {messages.length > 0 ? <ChatThread messages={messages} isThinking={isPending} reasoning={reasoning} isReasoning={isReasoning} /> : <ChatEmpty />}
                 </CardContent>
                 <CardFooter className="flex-col gap-2 border-0">
                     <ChatSuggestions onSelect={ask} disabled={!canSend} />

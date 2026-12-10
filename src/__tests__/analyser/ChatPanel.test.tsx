@@ -7,6 +7,8 @@ const chat = {
   messages: [] as unknown[],
   isPending: false,
   isEnabled: true,
+  reasoning: "",
+  isReasoning: true,
   sendMessage,
 }
 
@@ -29,7 +31,7 @@ function renderPanel() {
 describe("ChatPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    Object.assign(chat, { messages: [], isPending: false, isEnabled: true })
+    Object.assign(chat, { messages: [], isPending: false, isEnabled: true, reasoning: "", isReasoning: true })
   })
 
   it("owns its width on the card, so the thread fills it and the suggestions cannot stretch it", () => {
@@ -98,6 +100,32 @@ describe("ChatPanel", () => {
 
     expect(screen.getByRole("button", { name: "Comment améliorer mon score ATS ?" })).toBeDisabled()
     expect(screen.getByRole("status")).toHaveTextContent("Réflexion en cours")
+  })
+
+  it("shows the thinking as it arrives, open, while the model is still at it", async () => {
+    Object.assign(chat, {
+      isPending: true,
+      reasoning: "Je compare le CV et l'offre.",
+      isReasoning: true,
+      messages: [{ id: "1", role: "user", content: "Bonjour", timestamp: "2026-01-01T00:00:00Z" }],
+    })
+    renderPanel()
+
+    expect(screen.getByRole("status")).toHaveTextContent("Réflexion en cours")
+    expect(screen.getByText("Je compare le CV et l'offre.")).toBeVisible()
+  })
+
+  it("folds the thinking away once the answer has started", () => {
+    Object.assign(chat, {
+      isPending: true,
+      reasoning: "Je compare le CV et l'offre.",
+      isReasoning: false,
+      messages: [{ id: "1", role: "user", content: "Bonjour", timestamp: "2026-01-01T00:00:00Z" }],
+    })
+    renderPanel()
+
+    expect(screen.getByRole("status")).toHaveTextContent("Réflexion terminée")
+    expect(screen.queryByText("Je compare le CV et l'offre.")).not.toBeInTheDocument()
   })
 
   it("shows an answer as markdown, with its reasoning folded away and its code block copyable", () => {

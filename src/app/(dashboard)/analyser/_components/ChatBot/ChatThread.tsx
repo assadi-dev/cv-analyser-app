@@ -35,15 +35,24 @@ export function ChatEmpty() {
 
 interface ChatThreadProps {
   messages: ChatMessageItem[]
-  /** An answer is on its way: the agent is thinking. */
+  /** An answer is on its way. */
   isThinking?: boolean
+  /** What the model has thought so far, for one that sends it. */
+  reasoning?: string
+  /** The model is still thinking; false once its answer has started. */
+  isReasoning?: boolean
 }
 
 /**
  * The thread. The person's message is the scroll anchor, so a new question
  * settles near the top and the answer arrives under it.
  */
-export function ChatThread({ messages, isThinking = false }: ChatThreadProps) {
+export function ChatThread({
+  messages,
+  isThinking = false,
+  reasoning = "",
+  isReasoning = true,
+}: ChatThreadProps) {
   return (
     <MessageScroller>
       <MessageScrollerViewport className="px-1">
@@ -55,7 +64,7 @@ export function ChatThread({ messages, isThinking = false }: ChatThreadProps) {
           {isThinking && (
             <Message role="status">
               <MessageContent className="w-full p-3">
-                <ChatReasoning text="" running />
+                <ChatReasoning text={reasoning} running={isReasoning} />
               </MessageContent>
             </Message>
           )}
