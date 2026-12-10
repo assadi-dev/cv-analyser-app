@@ -108,11 +108,12 @@ const InputFileUpload = ({ cvFile, onSelect }: { cvFile: File | null, onSelect: 
 const FilePreview = ({ cvFile, onClear }: { cvFile: File, onClear: () => void }) => {
   return (
     <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center gap-2">
-        <FileIcon className="w-5 h-5" />
-        <span className="text-sm font-medium truncate">{cvFile.name}</span>
+      {/* min-w-0: a flex item never shrinks below its content, so without it `truncate` on the name does nothing. */}
+      <div className="flex min-w-0 items-center gap-2">
+        <FileIcon className="w-5 h-5 shrink-0" />
+        <span className="text-sm font-medium truncate" title={cvFile.name}>{cvFile.name}</span>
       </div>
-      <Button variant="ghost" size="sm" onClick={onClear} className="hover:text-red-500 transition-colors hover:bg-red-500/20 p-2 rounded-full" >
+      <Button variant="ghost" size="sm" onClick={onClear} className="shrink-0 hover:text-red-500 transition-colors hover:bg-red-500/20 p-2 rounded-full" >
         <X className="w-4 h-4" />
       </Button>
     </div>
