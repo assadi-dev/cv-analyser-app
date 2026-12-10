@@ -27,6 +27,7 @@
 @theme inline {
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-dictation-wave: dictation-wave 1s ease-in-out infinite;
 }
 
 @theme {
@@ -200,4 +201,20 @@ body {
 
 .animate-pulse-soft {
   animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+/* -------------------------------------------------------------------------
+ * Dictation waveform: each bar of ChatDictationWaveform plays this, offset
+ * from its neighbours by a negative delay so they never move together.
+ * ----------------------------------------------------------------------- */
+@keyframes dictation-wave {
+
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
 }

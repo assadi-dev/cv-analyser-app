@@ -10,6 +10,7 @@ import { useChatMessage } from "../../_hooks/useChatMessage"
 import { useChatPanel } from "../../_hooks/useChatPanel"
 import type { AnalyseResult } from "../../_types"
 import { ChatDictationButton } from "./ChatDictationButton"
+import { ChatDictationWaveform } from "./ChatDictationWaveform"
 import { ChatSuggestions } from "./ChatSuggestions"
 import { ChatEmpty, ChatThread } from "./ChatThread"
 
@@ -104,6 +105,7 @@ export function ChatPanel(_props: ChatPanelProps) {
                         <InputGroupAddon align="block-end" className="py-1.5" >
 
                             <div className="ml-auto flex items-center gap-2">
+                                {dictation.listening && <ChatDictationWaveform speaking={dictation.speaking} />}
                                 {dictation.supported && (
                                     <ChatDictationButton
                                         listening={dictation.listening}

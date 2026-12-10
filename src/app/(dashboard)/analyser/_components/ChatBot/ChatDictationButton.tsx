@@ -28,7 +28,7 @@ export function ChatDictationButton({ listening, onToggle, disabled = false }: C
       title={label}
       className={cn(
         "rounded-full p-1.5! size-6.5",
-        listening && "animate-pulse border-transparent! bg-[var(--color-danger-light)]! text-[var(--color-danger-text)]",
+        listening && "border-transparent! bg-[var(--color-primary-light)]! text-[var(--color-primary)]",
       )}
     >
       {listening ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}

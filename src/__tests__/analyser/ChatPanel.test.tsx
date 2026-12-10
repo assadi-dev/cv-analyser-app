@@ -328,6 +328,62 @@ describe("ChatPanel", () => {
       expect(recognition.abort).toHaveBeenCalledOnce()
     })
 
+    describe("waveform", () => {
+      it("is not there while the microphone is off", () => {
+        renderPanel()
+
+        expect(screen.queryByText("Dictée en cours")).not.toBeInTheDocument()
+      })
+
+      it("is not there before the microphone has opened", async () => {
+        renderPanel()
+
+        await userEvent.click(screen.getByRole("button", { name: startLabel }))
+
+        expect(screen.queryByText("Dictée en cours")).not.toBeInTheDocument()
+      })
+
+      it("appears to the left of the microphone once it listens, flat until someone talks", async () => {
+        renderPanel()
+        await startDictation()
+
+        const waveform = screen.getByRole("status")
+        const microphone = screen.getByRole("button", { name: stopLabel })
+        expect(waveform).toHaveTextContent("Dictée en cours")
+        expect(waveform).toHaveAttribute("data-speaking", "false")
+        expect(waveform.compareDocumentPosition(microphone) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      })
+
+      it("comes alive while the person is heard talking", async () => {
+        renderPanel()
+        await startDictation()
+
+        act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+
+        expect(screen.getByRole("status")).toHaveAttribute("data-speaking", "true")
+      })
+
+      it("is in the brand colour, and is left to the screen reader as one announcement", async () => {
+        const { container } = renderPanel()
+        await startDictation()
+
+        const bars = container.querySelectorAll("[aria-hidden=true] > span")
+        expect(bars.length).toBeGreaterThan(1)
+        bars.forEach((bar) => expect(bar.className).toContain("bg-[var(--color-primary)]"))
+      })
+
+      it("goes away when the dictation is stopped", async () => {
+        renderPanel()
+        await startDictation()
+        const recognition = FakeSpeechRecognition.last()
+
+        await userEvent.click(screen.getByRole("button", { name: stopLabel }))
+        act(() => recognition.finish())
+
+        expect(screen.queryByText("Dictée en cours")).not.toBeInTheDocument()
+      })
+    })
+
     it("tells the user when the microphone is refused", async () => {
       renderPanel()
       await userEvent.click(screen.getByRole("button", { name: startLabel }))
