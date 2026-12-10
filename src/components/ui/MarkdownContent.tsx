@@ -1,10 +1,12 @@
-import ReactMarkdown from "react-markdown"
+import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/lib/utils"
 
 interface MarkdownContentProps {
   content: string
   className?: string
+  /** Swap how an element renders, e.g. `pre` for a richer code block. */
+  components?: Components
 }
 
 /**
@@ -15,7 +17,7 @@ interface MarkdownContentProps {
  * plugin, since none is installed — only spacing/weight/size needed for a
  * compact chat bubble, not full prose.
  */
-export default function MarkdownContent({ content, className }: MarkdownContentProps) {
+export default function MarkdownContent({ content, className, components }: MarkdownContentProps) {
   return (
     <div
       className={cn(
@@ -28,7 +30,9 @@ export default function MarkdownContent({ content, className }: MarkdownContentP
         "[&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-0.5",
         "[&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:space-y-0.5",
         "[&_a]:underline [&_a]:underline-offset-2",
-        "[&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[11px]",
+        // Inline code only: the `code` inside a fence belongs to its `pre`, or
+        // to a CodeBlock passed through `components`, which styles it itself.
+        "[&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-black/5 [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[11px]",
         "[&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-black/5 [&_pre]:p-2",
         "[&_blockquote]:border-l-2 [&_blockquote]:pl-2 [&_blockquote]:opacity-80",
         "[&_hr]:border-[var(--color-border)] [&_hr]:my-2",
@@ -38,7 +42,9 @@ export default function MarkdownContent({ content, className }: MarkdownContentP
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {content}
+      </ReactMarkdown>
     </div>
   )
 }
