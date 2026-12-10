@@ -1,14 +1,16 @@
 "use client"
 
-import { MessageCircleDashedIcon } from "lucide-react"
+import { ArrowDownIcon, MessageCircleDashedIcon } from "lucide-react"
 import { motion } from "motion/react"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Message, MessageContent } from "@/components/ui/message"
 import {
   MessageScroller,
+  MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
+  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import type { ChatMessageItem } from "../../_types"
@@ -44,8 +46,14 @@ interface ChatThreadProps {
 }
 
 /**
- * The thread. The person's message is the scroll anchor, so a new question
- * settles near the top and the answer arrives under it.
+ * The thread. It follows the bottom on its own — a new question, the thinking
+ * that grows line by line, the answer — for as long as the reader is at the
+ * bottom. Scrolling up to re-read opts out of it, and the button brings the
+ * reader back to the latest message.
+ *
+ * No message is a scroll anchor: an anchored question is pinned to the top and
+ * the thread stops following the bottom, so a long answer would grow out of
+ * sight.
  */
 export function ChatThread({
   messages,
@@ -54,23 +62,30 @@ export function ChatThread({
   isReasoning = true,
 }: ChatThreadProps) {
   return (
-    <MessageScroller>
-      <MessageScrollerViewport className="px-1">
-        <MessageScrollerContent aria-busy={isThinking} className="px-1">
-          {messages.map((message) => (
-            <ChatThreadItem key={message.id} message={message} />
-          ))}
+    <MessageScrollerProvider autoScroll>
+      <MessageScroller>
+        <MessageScrollerViewport className="px-1">
+          <MessageScrollerContent aria-busy={isThinking} className="px-1">
+            {messages.map((message) => (
+              <ChatThreadItem key={message.id} message={message} />
+            ))}
 
-          {isThinking && (
-            <Message role="status">
-              <MessageContent className="w-full p-3">
-                <ChatReasoning text={reasoning} running={isReasoning} />
-              </MessageContent>
-            </Message>
-          )}
-        </MessageScrollerContent>
-      </MessageScrollerViewport>
-    </MessageScroller>
+            {isThinking && (
+              <Message role="status">
+                <MessageContent className="w-full p-3">
+                  <ChatReasoning text={reasoning} running={isReasoning} />
+                </MessageContent>
+              </Message>
+            )}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+
+        <MessageScrollerButton>
+          <ArrowDownIcon />
+          <span className="sr-only">Aller au dernier message</span>
+        </MessageScrollerButton>
+      </MessageScroller>
+    </MessageScrollerProvider>
   )
 }
 
@@ -84,7 +99,6 @@ function ChatThreadItem({ message }: { message: ChatMessageItem }) {
       exit={{ opacity: 0, transform: "translateY(20px)" }}
       transition={{ duration: 0.3 }}
       messageId={message.id}
-      scrollAnchor={isUser}
     >
       <Message align={isUser ? "end" : "start"}>
         {isUser ? (
