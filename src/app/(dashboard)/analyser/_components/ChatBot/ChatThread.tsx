@@ -16,6 +16,7 @@ import {
 import type { ChatMessageItem } from "../../_types"
 import { ChatMarkdown } from "./ChatMarkdown"
 import { ChatReasoning } from "./ChatReasoning"
+import { ChatScrollOnSend } from "./ChatScrollOnSend"
 
 const MotionMessageScrollerItem = motion.create(MessageScrollerItem)
 
@@ -49,7 +50,7 @@ interface ChatThreadProps {
  * The thread. It follows the bottom on its own — a new question, the thinking
  * that grows line by line, the answer — for as long as the reader is at the
  * bottom. Scrolling up to re-read opts out of it, and the button brings the
- * reader back to the latest message.
+ * reader back to the latest message — as does sending a message of their own.
  *
  * No message is a scroll anchor: an anchored question is pinned to the top and
  * the thread stops following the bottom, so a long answer would grow out of
@@ -63,6 +64,7 @@ export function ChatThread({
 }: ChatThreadProps) {
   return (
     <MessageScrollerProvider autoScroll>
+      <ChatScrollOnSend messages={messages} />
       <MessageScroller>
         <MessageScrollerViewport className="px-1">
           <MessageScrollerContent aria-busy={isThinking} className="px-1">
