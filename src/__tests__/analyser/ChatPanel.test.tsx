@@ -32,6 +32,17 @@ describe("ChatPanel", () => {
     Object.assign(chat, { messages: [], isPending: false, isEnabled: true })
   })
 
+  it("owns its width on the card, so the thread fills it and the suggestions cannot stretch it", () => {
+    // The card used to size itself on its content: the suggestions row (all of
+    // them on one line) made it far wider than the thread, which kept a fixed
+    // 18vw. jsdom has no layout, so the guard is on where the width lives.
+    const { container } = renderPanel()
+
+    expect(container.firstElementChild).toHaveClass("lg:w-[calc(18vw+2.5rem)]")
+    expect(container.querySelector("[data-slot=card-content]")).toHaveClass("w-full")
+    expect(container.querySelector("[data-slot=card-content]")?.className).not.toContain("18vw")
+  })
+
   it("sends a suggestion as the question, in one click", async () => {
     renderPanel()
 

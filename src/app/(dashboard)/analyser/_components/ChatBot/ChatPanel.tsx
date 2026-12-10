@@ -42,7 +42,13 @@ export function ChatPanel(_props: ChatPanelProps) {
 
     return (
         <MessageScrollerProvider>
-            <Card className="flex flex-col h-full justify-between">
+            {/*
+              * The card owns the width (18vw of content + its 2.5rem of padding) and
+              * everything inside fills it. With the width on the message area alone,
+              * the card sized itself on the suggestions row — all five on one line —
+              * and grew far wider than the thread it holds.
+              */}
+            <Card className="flex flex-col h-full justify-between w-full lg:w-[calc(18vw+2.5rem)]">
                 <CardHeader
                     icon={<MessageCircle size={15} className="text-[var(--color-primary)]" />}
                     title="Assistant IA"
@@ -63,7 +69,7 @@ export function ChatPanel(_props: ChatPanelProps) {
                     }
                 />
 
-                <CardContent className="w-[18vw] overflow-hidden py-3 relative  flex flex-col gap-4 flex-1" >
+                <CardContent className="w-full min-w-0 overflow-hidden py-3 relative  flex flex-col gap-4 flex-1" >
                     {messages.length > 0 ? <ChatThread messages={messages} isThinking={isPending} /> : <ChatEmpty />}
                 </CardContent>
                 <CardFooter className="flex-col gap-2 border-0">
