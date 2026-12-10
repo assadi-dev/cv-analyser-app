@@ -5,9 +5,11 @@ import { Maximize2, MessageCircle, Send, X } from "lucide-react"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
 import type { Recommendation } from "@/types"
+import { useChatDictation } from "../../_hooks/useChatDictation"
 import { useChatMessage } from "../../_hooks/useChatMessage"
 import { useChatPanel } from "../../_hooks/useChatPanel"
 import type { AnalyseResult } from "../../_types"
+import { ChatDictationButton } from "./ChatDictationButton"
 import { ChatSuggestions } from "./ChatSuggestions"
 import { ChatEmpty, ChatThread } from "./ChatThread"
 
@@ -23,11 +25,16 @@ export function ChatPanel(_props: ChatPanelProps) {
     const [draft, setDraft] = useState("")
     const formRef = useRef<HTMLFormElement>(null)
 
+    const dictation = useChatDictation({ draft, onDraftChange: setDraft, enabled: isEnabled })
+
     const canSend = isEnabled && !isPending
     const canSubmit = canSend && draft.trim().length > 0
 
     function ask(question: string) {
         if (!canSend) return
+        // Whatever the microphone still had to say belongs to a question that is
+        // gone: it would refill the field right after it was cleared.
+        dictation.cancel()
         sendMessage(question.trim())
     }
 
@@ -78,7 +85,10 @@ export function ChatPanel(_props: ChatPanelProps) {
                         <InputGroupTextarea
                             name="input"
                             value={draft}
-                            onChange={(event) => setDraft(event.target.value)}
+                            onChange={(event) => {
+                                dictation.cancelOnEdit()
+                                setDraft(event.target.value)
+                            }}
                             disabled={!isEnabled}
                             aria-label="Votre question"
                             placeholder={isEnabled ? "Posez une question..." : "Lancez une analyse pour discuter"}
@@ -93,10 +103,19 @@ export function ChatPanel(_props: ChatPanelProps) {
                         />
                         <InputGroupAddon align="block-end" className="py-1.5" >
 
-                            <InputGroupButton type="submit" variant="primary" size="sm" disabled={!canSubmit} className="ml-auto rounded-full p-1.5! size-6.5">
-                                <Send className="size-5" />
-                                <span className="sr-only">Envoyer</span>
-                            </InputGroupButton>
+                            <div className="ml-auto flex items-center gap-2">
+                                {dictation.supported && (
+                                    <ChatDictationButton
+                                        listening={dictation.listening}
+                                        onToggle={dictation.toggleDictation}
+                                        disabled={!isEnabled}
+                                    />
+                                )}
+                                <InputGroupButton type="submit" variant="primary" size="sm" disabled={!canSubmit} className="rounded-full p-1.5! size-6.5">
+                                    <Send className="size-5" />
+                                    <span className="sr-only">Envoyer</span>
+                                </InputGroupButton>
+                            </div>
                         </InputGroupAddon>
 
                     </InputGroup>

@@ -1,6 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { FakeSpeechRecognition, installFakeSpeechRecognition } from "./fakeSpeechRecognition"
+
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }))
+vi.mock("sonner", () => ({
+  toast: { error: toastError, success: vi.fn(), info: vi.fn(), warning: vi.fn(), loading: vi.fn(), dismiss: vi.fn() },
+}))
 
 const sendMessage = vi.fn()
 const chat = {
@@ -148,5 +154,170 @@ describe("ChatPanel", () => {
     expect(screen.getByRole("button", { name: "Copier" })).toBeInTheDocument()
     expect(screen.getByText("Réflexion terminée")).toBeInTheDocument()
     expect(screen.queryByText("Je cherche un exemple court.")).not.toBeInTheDocument()
+  })
+
+  describe("dictation", () => {
+    const startLabel = "Dicter votre question"
+    const stopLabel = "Arrêter la dictée"
+
+    beforeEach(() => {
+      installFakeSpeechRecognition()
+    })
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    async function startDictation() {
+      await userEvent.click(screen.getByRole("button", { name: startLabel }))
+      act(() => FakeSpeechRecognition.last().begin())
+    }
+
+    it("has no microphone on a browser without speech recognition", () => {
+      vi.unstubAllGlobals()
+      renderPanel()
+
+      expect(screen.queryByRole("button", { name: startLabel })).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Envoyer" })).toBeInTheDocument()
+    })
+
+    it("offers the microphone next to the send button, and it is not a way to send", async () => {
+      renderPanel()
+
+      const microphone = screen.getByRole("button", { name: startLabel })
+      expect(microphone).toHaveAttribute("type", "button")
+      expect(microphone.parentElement).toContainElement(screen.getByRole("button", { name: "Envoyer" }))
+
+      await userEvent.click(microphone)
+      expect(sendMessage).not.toHaveBeenCalled()
+    })
+
+    it("locks the microphone with the field, until there is an analysis to talk about", () => {
+      chat.isEnabled = false
+      renderPanel()
+
+      expect(screen.getByRole("button", { name: startLabel })).toBeDisabled()
+    })
+
+    it("turns into a stop button while it listens", async () => {
+      renderPanel()
+
+      await startDictation()
+
+      expect(screen.getByRole("button", { name: stopLabel })).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: startLabel })).not.toBeInTheDocument()
+    })
+
+    it("writes what is heard into the field as it comes, replacing the words the browser revises", async () => {
+      renderPanel()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      await startDictation()
+
+      act(() => FakeSpeechRecognition.last().hear("quel est mon sc"))
+      expect(field).toHaveValue("quel est mon sc")
+
+      act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+      expect(field).toHaveValue("quel est mon score")
+    })
+
+    it("adds the dictation after what was typed, and keeps it for the next dictation", async () => {
+      renderPanel()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      await userEvent.type(field, "Bonjour")
+      await startDictation()
+
+      act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+      act(() => FakeSpeechRecognition.last().finish())
+      expect(field).toHaveValue("Bonjour quel est mon score")
+
+      await startDictation()
+      act(() => FakeSpeechRecognition.last().hear("et mes points faibles"))
+      expect(field).toHaveValue("Bonjour quel est mon score et mes points faibles")
+    })
+
+    it("leaves the question to be read and sent by the user", async () => {
+      renderPanel()
+      await startDictation()
+
+      act(() => FakeSpeechRecognition.last().hear("quel est mon score"))
+      act(() => FakeSpeechRecognition.last().finish())
+
+      expect(sendMessage).not.toHaveBeenCalled()
+      expect(screen.getByRole("button", { name: "Envoyer" })).toBeEnabled()
+    })
+
+    it("sends the dictated question, and what the microphone says afterwards does not refill the field", async () => {
+      renderPanel()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      await startDictation()
+      const recognition = FakeSpeechRecognition.last()
+      act(() => recognition.hear("quel est mon score"))
+
+      await userEvent.type(field, "{Enter}")
+
+      expect(sendMessage).toHaveBeenCalledWith("quel est mon score")
+      expect(field).toHaveValue("")
+      expect(recognition.abort).toHaveBeenCalledOnce()
+
+      act(() => recognition.hear("quel est mon score et"))
+      expect(field).toHaveValue("")
+    })
+
+    it("cuts the dictation when a suggestion is sent, for the same reason", async () => {
+      renderPanel()
+      await startDictation()
+      const recognition = FakeSpeechRecognition.last()
+
+      await userEvent.click(screen.getByRole("button", { name: "Comment améliorer mon score ATS ?" }))
+
+      expect(recognition.abort).toHaveBeenCalledOnce()
+    })
+
+    it("gives way to the keyboard: typing over a dictation cancels it, and the typed text stays", async () => {
+      renderPanel()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      await startDictation()
+      const recognition = FakeSpeechRecognition.last()
+      act(() => recognition.hear("mon score"))
+
+      await userEvent.type(field, "?")
+
+      expect(recognition.abort).toHaveBeenCalledOnce()
+      expect(field).toHaveValue("mon score?")
+
+      act(() => recognition.hear("mon score est"))
+      expect(field).toHaveValue("mon score?")
+    })
+
+    it("does not cancel anything when typing with the microphone off", async () => {
+      renderPanel()
+
+      await userEvent.type(screen.getByRole("textbox", { name: "Votre question" }), "Bonjour")
+
+      expect(FakeSpeechRecognition.instances).toHaveLength(0)
+    })
+
+    it("cuts the dictation when the field gets locked", async () => {
+      const { rerender } = renderPanel()
+      await startDictation()
+      const recognition = FakeSpeechRecognition.last()
+
+      chat.isEnabled = false
+      rerender(<ChatPanel result={null} recommendations={[]} />)
+
+      expect(recognition.abort).toHaveBeenCalledOnce()
+    })
+
+    it("tells the user when the microphone is refused", async () => {
+      renderPanel()
+      await userEvent.click(screen.getByRole("button", { name: startLabel }))
+
+      act(() => FakeSpeechRecognition.last().fail("not-allowed"))
+
+      expect(toastError).toHaveBeenCalledTimes(1)
+      expect(toastError.mock.calls[0]?.[0]).toBe(
+        "Accès au micro refusé. Autorisez-le dans votre navigateur pour dicter.",
+      )
+    })
   })
 })
