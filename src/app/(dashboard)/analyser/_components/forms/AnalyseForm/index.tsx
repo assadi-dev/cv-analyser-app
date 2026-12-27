@@ -1,7 +1,7 @@
 "use client"
 
 import { Zap } from "lucide-react"
-import { useCvs } from "@/app/(dashboard)/parametres/_hooks/useCvs"
+import { useCvs } from "@/hooks/useCvs"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { Form } from "@/components/ui/form"

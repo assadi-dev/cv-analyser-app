@@ -15,7 +15,7 @@ const test = vi.mocked(testAiProviderDraft)
 const save = vi.mocked(updateAiProvider)
 const listModels = vi.mocked(fetchAiModels)
 
-const OK = { success: true, provider: "ollama", model: "m", message: "ok", latency_ms: 640, error_code: null }
+const OK = { success: true, provider: "ollama" as const, model: "m", message: "ok", latency_ms: 640, error_code: null }
 const refused = (error_code: "key_rejected" | "unreachable" | "endpoint_refused") => ({ ...OK, success: false, error_code })
 
 function show(allowLocal = true) {

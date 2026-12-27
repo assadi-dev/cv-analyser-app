@@ -1,35 +1,38 @@
-"use client"
-
 import { cn } from "@/lib/utils"
-import { SETTINGS_NAV } from "../_lib/settings-nav.config"
-import type { SettingsSectionId } from "../_types"
+import { SETTINGS_SECTIONS } from "../_lib/sections"
+import type { SettingsSectionId, UnsavedSections } from "../_types"
 
 interface SettingsNavProps {
-  active: SettingsSectionId
-  onChange: (id: SettingsSectionId) => void
+  current: SettingsSectionId
+  onChange: (section: SettingsSectionId) => void
+  unsaved: UnsavedSections
 }
 
-export function SettingsNav({ active, onChange }: SettingsNavProps) {
+/** A column on a wide screen, a row of tabs under it. */
+export function SettingsNav({ current, onChange, unsaved }: SettingsNavProps) {
   return (
     <nav
       aria-label="Rubriques des paramètres"
-      className="flex w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-card p-2 ring-1 ring-foreground/10 lg:sticky lg:top-20 lg:w-[240px] lg:flex-col"
+      className="flex gap-1 overflow-x-auto rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
     >
-      {SETTINGS_NAV.map(({ id, label, icon: Icon }) => (
+      {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           type="button"
-          aria-current={active === id ? "true" : undefined}
-          onClick={() => onChange(id)}
+          aria-current={id === current ? "true" : undefined}
+          onClick={() => id !== current && onChange(id)}
           className={cn(
-            "flex items-center gap-2.5 h-[38px] doigt:h-11 rounded-[10px] px-3 text-sm text-left transition-colors whitespace-nowrap shrink-0",
-            active === id
-              ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold"
-              : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+            "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-[14px] px-2.5 font-bold whitespace-nowrap text-text-secondary transition-colors -outline-offset-2 hover:bg-card/70 max-lg:grow max-[380px]:px-1.5 max-[380px]:text-sm sm:px-3.5 lg:w-full lg:justify-start",
+            "aria-[current=true]:bg-card aria-[current=true]:text-secondary-foreground aria-[current=true]:shadow-sm",
           )}
         >
-          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          <Icon className="size-4.5 shrink-0 max-md:hidden" aria-hidden="true" />
           {label}
+          {unsaved[id] && (
+            <span className="size-2 shrink-0 rounded-full bg-primary lg:ml-auto">
+              <span className="sr-only">, modifications non enregistrées</span>
+            </span>
+          )}
         </button>
       ))}
     </nav>

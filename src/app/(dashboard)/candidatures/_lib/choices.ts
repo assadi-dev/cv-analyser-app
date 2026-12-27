@@ -9,15 +9,4 @@ export const WORK_MODES: (SelectOption<WorkMode> & { label: string })[] = [
   { value: "on-site", label: "Présentiel" },
 ]
 
-export const PLATFORMS = [
-  "LinkedIn",
-  "Indeed",
-  "France Travail",
-  "Collective",
-  "Welcome to the Jungle",
-  "Monster",
-  "JobTeaser",
-  "Autre",
-]
-
 export const workModeLabel = (mode: WorkMode | null) => WORK_MODES.find((option) => option.value === mode)?.label ?? null

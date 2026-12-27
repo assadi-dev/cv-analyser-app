@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { CV_FILE_QUERY_KEY, fetchCvFile } from "@/app/(dashboard)/parametres/_api/cvs.api"
+import { CV_FILE_QUERY_KEY, fetchCvFile } from "@/api/cvs.api"
 
 /** The file of a CV as an address the page can show, and whether the browser can show it. */
 export function useCvPreview(cvId: string) {

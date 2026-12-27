@@ -9,12 +9,12 @@ import { Card } from "@/components/ui/Card"
 import { readGoalProgress } from "@/lib/goal/goal-progress"
 import { counted, plural } from "@/lib/plural"
 import { cn } from "@/lib/utils"
-import { useRetry } from "../_hooks/useRetry"
+import { useRetry } from "@/hooks/useRetry"
 import { toGoalContext } from "../_lib/goal-context"
 import { buildSetupSteps } from "../_lib/setup-steps"
 import type { GoalQuery } from "../_types"
 import { SectionCard } from "@/components/layout/SectionCard"
-import { LoadError } from "./LoadError"
+import { LoadError } from "@/components/layout/LoadError"
 
 const COMING = [
   { icon: TrendingUp, text: "Vos scores, dès la première analyse" },

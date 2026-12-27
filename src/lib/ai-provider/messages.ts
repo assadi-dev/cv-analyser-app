@@ -50,6 +50,22 @@ export function describeFailure(
   }
 }
 
+/** The same failure, for settings already saved: the key is then replaced, not typed again. */
+export function describeSavedFailure(result: AiProviderTestResult, provider: AIProvider, hasKey: boolean, isJustSaved: boolean): string {
+  let { message } = describeFailure(result.error_code, provider, result.model)
+  if (result.error_code === "key_rejected" && hasKey) message = message.replace("puis réessayez", "puis remplacez-la")
+  if (!isJustSaved) return message
+  // The name of a service keeps its capital.
+  const isName = message.startsWith(getAIProvider(provider).label)
+  return `Enregistré, mais ${isName ? message : message[0]!.toLowerCase() + message.slice(1)}`
+}
+
+/** What is lost when another service takes the place of the saved one. */
+export function describeReplacement(from: AIProvider, to: AIProvider, hasKey: boolean): string {
+  const previous = from === "custom" ? "votre service personnalisé" : getAIProvider(from).label
+  return `${serviceName(to)} remplacera ${previous}${hasKey ? ", dont la clé sera effacée" : ""}.`
+}
+
 interface ModelHintParams {
   provider: AIProvider
   model: string

@@ -11,8 +11,7 @@ export interface AiServiceFormValues {
   ai_base_url: string
 }
 
-/** The settings of a service entered in full: no key is already saved. */
-export const aiServiceSchema = z
+const fields = z
   .object({
     ai_provider: z.enum(AI_PROVIDERS.map(({ id }) => id) as [AIProvider, ...AIProvider[]], {
       errorMap: () => ({ message: "Choisissez un service." }),
@@ -21,9 +20,14 @@ export const aiServiceSchema = z
     ai_api_key: z.string().trim(),
     ai_base_url: z.string().trim(),
   })
-  .superRefine((values, context) => {
+
+export type AiServiceSettings = z.output<typeof fields>
+
+/** `isKeyKept`: the key already saved goes with these settings, none has to be typed. */
+export const aiServiceSchemaWith = (isKeyKept: (settings: AiServiceSettings) => boolean) =>
+  fields.superRefine((values, context) => {
     const provider = getAIProvider(values.ai_provider)
-    if (!provider.isKeyOptional && values.ai_api_key === "") {
+    if (!provider.isKeyOptional && values.ai_api_key === "" && !isKeyKept(values)) {
       context.addIssue({ code: "custom", path: ["ai_api_key"], message: "Collez votre clé API." })
     }
     if (provider.hasAddress && !isValidAddress(provider.id, values.ai_base_url)) {
@@ -31,7 +35,8 @@ export const aiServiceSchema = z
     }
   })
 
-export type AiServiceSettings = z.output<typeof aiServiceSchema>
+/** The settings of a service entered in full. */
+export const aiServiceSchema = aiServiceSchemaWith(() => false)
 
 /** What the fields become when a service is chosen. The key never follows. */
 export function serviceDefaults(id: AIProvider | ""): AiServiceFormValues {

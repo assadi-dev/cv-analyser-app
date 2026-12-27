@@ -335,7 +335,7 @@ Cinq rubriques, une à la fois : Profil, CV, IA, Candidatures, Compte. Menu à g
 - **Candidatures** : plateformes favorites et son de réussite, enregistrés au clic.
 - **Compte** : adresse et mode de connexion, déconnexion, effacement des candidatures, suppression du compte en écrivant SUPPRIMER.
 
-La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre. Depuis TASK-4, elle est dans la rubrique « Données & Confidentialité », en attendant la rubrique Compte.
+La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre. Depuis TASK-9, elle est dans la rubrique Compte.
 
 Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo », export JSON et CSV, « Supprimer toutes les analyses », « Réinitialiser l'application ».
 
@@ -415,17 +415,17 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, l
 | Score dans la liste des candidatures | Fait dans TASK-7 : `GET /kanban` renvoie toutes les candidatures avec leur score et leur date d'envoi |
 | Contrat et mode « À préciser » | Fait dans TASK-7 : `contract_type` et `work_mode` acceptent `null` |
 | Recherche sur toutes les candidatures | Fait dans TASK-7 : les deux affichages lisent `GET /kanban` et filtrent sur place |
-| Changer de modèle sans ressaisir la clé | `PUT /preferences/ai-provider` exige la clé à chaque enregistrement |
-| Plateformes favorites, son de réussite | Rien n'est enregistré. Le stockage du navigateur peut suffire |
-| CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
+| Changer de modèle sans ressaisir la clé | Fait dans TASK-9. `PUT /preferences/ai-provider` accepte `keep_ai_key`, refusé pour un autre service ou une autre adresse. L'API ne renvoie plus la clé, même chiffrée, seulement `has_ai_key` |
+| Plateformes favorites, son de réussite | Fait dans TASK-9, gardés dans le navigateur (`src/store/candidatureSettings.store.ts`). Ils ne suivent pas l'utilisateur d'un appareil à l'autre |
+| CV par défaut après suppression de l'ancien | Fait dans TASK-9, côté API : le CV le plus récent prend sa place |
 | Aperçu du CV dans la fiche | Fait dans TASK-7 : `GET /cvs/{id}/file`, réservé au propriétaire du CV |
 | Cause d'une analyse interrompue | Fait dans TASK-8 : l'événement `error` donne `error_code`, `cause`, `provider` et `step`. Une panne du service d'IA arrête l'analyse, qui n'est pas enregistrée. Avant, elle affichait des scores et des conseils inventés |
 | Conseil pour chaque demande | L'API n'en donne pas. L'application reprend la recommandation IA qui cite le mot, sinon un texte neutre. Un vrai conseil par mot demanderait de changer la consigne donnée à l'IA |
 | Réponses aux demandes (ajoutée, pas pratiqué) | Gardées dans le navigateur depuis TASK-8, pour les 50 dernières analyses. Elles ne suivent pas sur un autre appareil |
 | Première utilisation | Fait dans TASK-6 : `GET /stats/setup` dit si un service d'IA a été réglé, si un CV et une analyse existent |
-| Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reste à refaire dans TASK-9 avec les champs de `src/components/ai-provider` |
-| Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |
-| Environnement connu de l'interface | L'API a `environment`, l'application doit le connaître pour présélectionner Ollama |
+| Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reprend les mêmes champs (`src/components/ai-provider`) depuis TASK-9 |
+| Protection de l'adresse saisie | Fait dans TASK-5 : en production, l'API refuse les adresses privées et locales, à l'enregistrement comme à l'appel (`app/core/endpoint_guard.py`) |
+| Environnement connu de l'interface | Fait : les pages lisent `NODE_ENV` et ne proposent Ollama qu'en développement (`allowLocal`) |
 
 L'historique des statuts existe depuis TASK-6. Les changements antérieurs ne sont pas récupérables : un entretien passé, suivi d'un refus, n'apparaît pas dans le parcours.
 

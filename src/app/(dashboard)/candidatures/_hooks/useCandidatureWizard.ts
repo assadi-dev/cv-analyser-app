@@ -11,7 +11,7 @@ import {
   type CandidatureFormValues,
 } from "../_lib/candidature.schema"
 import { CANDIDATURE_STEPS, stepIndexOf, type CandidatureMode, type CandidatureStepId } from "../_lib/candidature-steps"
-import { useCvImport } from "./useCvImport"
+import { useCvImport } from "@/hooks/useCvImport"
 
 export interface CandidatureWizardOptions {
   mode: CandidatureMode

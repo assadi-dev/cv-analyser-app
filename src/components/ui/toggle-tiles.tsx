@@ -1,7 +1,7 @@
 "use client"
 
 import { Toggle } from "@base-ui/react/toggle"
-import { Check } from "lucide-react"
+import { ChoiceCheck } from "@/components/ui/choice-check"
 import { ChoiceGroup, type ChoiceGroupProps } from "@/components/ui/choice-group"
 import { cn } from "@/lib/utils"
 
@@ -22,18 +22,13 @@ export function ToggleTile({ value, label, detail, className }: ToggleTileProps)
     <Toggle
       value={value}
       className={cn(
-        "group/tile flex min-h-16 cursor-pointer items-center gap-2.5 rounded-[18px] border-2 border-contour bg-card px-3 py-2.5 text-left font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-100 max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-sm",
+        "group/choice flex min-h-16 cursor-pointer items-center gap-2.5 rounded-[18px] border-2 border-contour bg-card px-3 py-2.5 text-left font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-100 max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-sm",
         "hover:bg-muted active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50",
         "data-pressed:translate-y-[3px] data-pressed:border-primary data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:shadow-none",
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-6 shrink-0 max-[380px]:size-5 items-center justify-center rounded-full border-2 border-dashed border-contour text-transparent group-data-pressed/tile:border-solid group-data-pressed/tile:border-primary group-data-pressed/tile:bg-primary group-data-pressed/tile:text-primary-foreground"
-      >
-        <Check className="size-3.5" strokeWidth={3.5} />
-      </span>
+      <ChoiceCheck className="max-[380px]:size-5" />
       <span className="flex min-w-0 flex-col leading-snug">
         {label}
         {detail && <span className="text-sm font-semibold text-muted-foreground">{detail}</span>}

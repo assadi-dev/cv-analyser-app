@@ -1,8 +1,10 @@
 "use client"
 
 import { useFormContext, useWatch } from "react-hook-form"
+import { platformChoices } from "@/lib/platforms"
+import { useCandidatureSettingsStore } from "@/store/candidatureSettings.store"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
-import { CONTRACTS, PLATFORMS, WORK_MODES } from "../../../_lib/choices"
+import { CONTRACTS, WORK_MODES } from "../../../_lib/choices"
 import { UNKNOWN } from "../../../_lib/describe-card"
 import { STATUSES } from "../../../_lib/statuses"
 import { ChoiceField } from "./ChoiceField"
@@ -14,8 +16,10 @@ const CONTRACT_OPTIONS = CONTRACTS.map(toOption)
 export function CompanyStep() {
   const { control } = useFormContext<CandidatureFormValues>()
   const platform = useWatch({ control, name: "source_platform" })
+  const favorites = useCandidatureSettingsStore((state) => state.favoritePlatforms)
+  const choices = platformChoices(favorites)
   // An older candidature can hold a platform that is not in the list.
-  const platforms = !platform || PLATFORMS.includes(platform) ? PLATFORMS : [platform, ...PLATFORMS]
+  const platforms = !platform || choices.includes(platform) ? choices : [platform, ...choices]
 
   return (
     <div className="grid items-start gap-5 sm:grid-cols-2">

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useCvs } from "@/app/(dashboard)/parametres/_hooks/useCvs"
+import { useCvs } from "@/hooks/useCvs"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { findVisible } from "@/lib/focus"
 import type { BoardCard, CandidatureStatus } from "@/types"

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { FileText } from "lucide-react"
 import { useFormContext } from "react-hook-form"
-import { checkCvFile } from "@/app/(dashboard)/candidatures/_lib/cv-file"
+import { checkCvFile } from "@/lib/cv-file"
 import { cvOptions } from "@/components/cv/cv-options"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"

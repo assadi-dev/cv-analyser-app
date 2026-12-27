@@ -2,16 +2,14 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
+import { useToast } from "@/hooks/useToast"
 import { authClient } from "@/lib/auth-client"
 import { logError } from "@/lib/logger"
-import { useToast } from "@/hooks/useToast"
-import { ME_QUERY_KEY, updateProfil, type UpdateProfilResponse } from "../_api/profil.api"
 import type { User } from "@/types"
-import type { ProfilFormValues } from "../_lib/profil.schema"
+import { ME_QUERY_KEY, updateProfil, type UpdateProfilResponse } from "../_api/profil.api"
 
-// The session (topbar/sidebar) is sourced from better-auth's own `user.name`,
-// a separate store from the FastAPI profile this mutation updates — push the
-// new name there too so it doesn't go stale after a profile edit.
+// The welcome and the session use better-auth's own `user.name`, kept apart
+// from the profile of the API: without this, it would keep the old name.
 async function syncSessionName(updated: UpdateProfilResponse) {
   const name = [updated.first_name, updated.last_name].filter(Boolean).join(" ")
   if (!name) return
@@ -28,18 +26,16 @@ export function useUpdateProfil() {
   const toast = useToast()
 
   return useMutation({
-    mutationFn: (values: ProfilFormValues) => updateProfil(values),
-    onSuccess: async (updated) => {
-      queryClient.setQueryData<User>([ME_QUERY_KEY], (old) =>
-        old ? { ...old, ...updated } : old
-      )
-      await syncSessionName(updated)
+    mutationFn: updateProfil,
+    onSuccess: async ({ first_name, last_name, professional_title }) => {
+      queryClient.setQueryData<User>([ME_QUERY_KEY], (old) => old && { ...old, first_name, last_name, professional_title })
+      toast.success("Profil enregistré")
+      await syncSessionName({ first_name, last_name, professional_title })
       router.refresh()
-      toast.success("Profil mis à jour")
     },
     onError: (error) => {
       logError(error, "useUpdateProfil")
-      toast.error("Impossible de mettre à jour le profil")
+      toast.error("Votre profil n'a pas été enregistré", "Réessayez dans un instant.")
     },
   })
 }

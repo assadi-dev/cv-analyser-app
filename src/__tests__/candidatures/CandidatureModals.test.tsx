@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
-vi.mock("@/app/(dashboard)/parametres/_api/cvs.api", async (original) => ({
+vi.mock("@/api/cvs.api", async (original) => ({
   ...(await original<object>()),
   fetchCvs: vi.fn(async () => [{ id: "cv-1", name: "CV backend.pdf", is_default: true }]),
   uploadCv: vi.fn(async () => ({ id: "cv-2", name: "nouveau.pdf" })),
@@ -13,7 +13,7 @@ vi.mock("@/lib/logger", () => ({ logError: vi.fn() }))
 import { AddToCandidaturesConfirmModal } from "@/app/(dashboard)/analyser/_components/modals/AddToCandidaturesConfirmModal"
 import { AddCandidatureModal } from "@/app/(dashboard)/candidatures/_components/modals/AddCandidatureModal"
 import { CANDIDATURE_FORM_DEFAULTS, type CandidatureFormValues } from "@/app/(dashboard)/candidatures/_lib/candidature.schema"
-import { uploadCv } from "@/app/(dashboard)/parametres/_api/cvs.api"
+import { uploadCv } from "@/api/cvs.api"
 
 const onClose = vi.fn()
 const onSubmit = vi.fn()

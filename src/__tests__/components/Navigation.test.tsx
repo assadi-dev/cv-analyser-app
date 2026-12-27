@@ -1,27 +1,20 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
+import { beforeEach, describe, it, expect, vi } from "vitest"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import NotFound from "@/app/not-found"
 import RootError from "@/app/error"
-import { DataSection } from "@/app/(dashboard)/parametres/_components/DataSection"
 import { AppShell } from "@/components/layout/AppShell"
 
-const { push, signOut, toastError, route } = vi.hoisted(() => ({
+const { push, route } = vi.hoisted(() => ({
   push: vi.fn(),
-  signOut: vi.fn(),
-  toastError: vi.fn(),
   route: { pathname: "/candidatures" },
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => route.pathname }))
-vi.mock("@/lib/auth-client", () => ({ signOut }))
-vi.mock("sonner", () => ({ toast: { error: toastError } }))
 
 beforeEach(() => {
   route.pathname = "/candidatures"
   push.mockReset()
-  toastError.mockReset()
-  signOut.mockReset().mockResolvedValue({ error: null })
 })
 
 const links = (nav: HTMLElement) => within(nav).getAllByRole("link").map((link) => link.getAttribute("href"))
@@ -102,29 +95,5 @@ describe("ways out", () => {
     expect(screen.getByRole("button", { name: "Recharger la page" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Aller au dashboard" })).toHaveAttribute("href", "/dashboard")
     expect(screen.queryByText(/secret interne/)).not.toBeInTheDocument()
-  })
-})
-
-describe("signing out, from the settings", () => {
-  const assign = vi.fn()
-  beforeEach(() => {
-    assign.mockClear()
-    vi.stubGlobal("location", { assign })
-  })
-  afterEach(() => vi.unstubAllGlobals())
-
-  it("loads the login page afresh", async () => {
-    render(<DataSection onDeleteAccountRequest={vi.fn()} />)
-    await userEvent.click(screen.getByRole("button", { name: "Déconnexion" }))
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login"))
-    expect(signOut).toHaveBeenCalledTimes(1)
-  })
-
-  it("stays on the page and says so when it fails", async () => {
-    signOut.mockResolvedValue({ error: { status: 500 } })
-    render(<DataSection onDeleteAccountRequest={vi.fn()} />)
-    await userEvent.click(screen.getByRole("button", { name: "Déconnexion" }))
-    await waitFor(() => expect(toastError).toHaveBeenCalled())
-    expect(assign).not.toHaveBeenCalled()
   })
 })

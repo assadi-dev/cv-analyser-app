@@ -1,10 +1,10 @@
 "use client"
 
-import { useCvs } from "@/app/(dashboard)/parametres/_hooks/useCvs"
+import { useCvs } from "@/hooks/useCvs"
 import { cvOptions } from "@/components/cv/cv-options"
-import type { CvImport } from "../../../_hooks/useCvImport"
+import type { CvImport } from "@/hooks/useCvImport"
 import { ChoiceField } from "./ChoiceField"
-import { CvDropzone } from "./CvDropzone"
+import { CvDropzone } from "@/components/cv/CvDropzone"
 
 /** A CV already there, or a new one: imported at once, it becomes the one chosen. */
 export function CvStep({ cvImport }: { cvImport: CvImport }) {

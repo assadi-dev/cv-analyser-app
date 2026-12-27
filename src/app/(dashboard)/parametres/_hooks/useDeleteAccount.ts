@@ -37,10 +37,10 @@ export function useDeleteAccount() {
     },
     onError: (error) => {
       logError(error, "useDeleteAccount")
-      const { title, description } = describeDeleteAccountError(
-        error instanceof DeleteAccountError ? error.code : undefined,
-        error.message
-      )
+      const { title, description } =
+        error instanceof DeleteAccountError
+          ? describeDeleteAccountError(error.code, error.message)
+          : describeDeleteAccountError(undefined, "Vérifiez votre connexion, puis réessayez.")
       toast.error(title, description)
     },
   })

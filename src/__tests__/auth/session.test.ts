@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ApiRequestError, api } from "@/lib/api"
 import { headersStructureFromSession } from "@/lib/apiCall"
 import { HOME_PATH, loginUrl, safePath } from "@/lib/login-url"
-import { sessionExpiredResponse } from "@/lib/route-session"
 
 describe("safePath", () => {
   it.each(["/candidatures", "/candidatures?page=2#a", "/parametres?section=ai"])("keeps %s", (path) => {
@@ -64,9 +63,6 @@ describe("a 401 from the API", () => {
 
 describe("the routes of the app", () => {
   it("answer 401, not 500, once the session is over", async () => {
-    expect(sessionExpiredResponse(new ApiRequestError(401, "TOKEN_EXPIRED", "x"))?.status).toBe(401)
-    expect(sessionExpiredResponse(new ApiRequestError(404, "NOT_FOUND", "x"))).toBeNull()
-    expect(sessionExpiredResponse(new Error("x"))).toBeNull()
     await expect(headersStructureFromSession(null)).rejects.toMatchObject({ status: 401 })
   })
 })

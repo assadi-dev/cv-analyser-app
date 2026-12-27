@@ -8,11 +8,11 @@ import { GoalChecks } from "@/components/goal/GoalChecks"
 import { GoalHeading } from "@/components/goal/GoalHeading"
 import { describeDeadline, describeScoreTarget, readGoalProgress } from "@/lib/goal/goal-progress"
 import { plural } from "@/lib/plural"
-import { useRetry } from "../../_hooks/useRetry"
+import { useRetry } from "@/hooks/useRetry"
 import { lastScore, toGoalContext } from "../../_lib/goal-context"
 import type { GoalQuery } from "../../_types"
 import { AnalyseLink } from "../AnalyseLink"
-import { LoadError } from "../LoadError"
+import { LoadError } from "@/components/layout/LoadError"
 
 interface GoalSectionProps {
   applications: ApplicationStats

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightLeft, ExternalLink, FileText, RotateCcw } from "lucide-react"
-import { cvFileUrl } from "@/app/(dashboard)/parametres/_api/cvs.api"
+import { cvFileUrl } from "@/api/cvs.api"
 import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { Skeleton } from "@/components/ui/skeleton"

@@ -102,7 +102,7 @@ export function Modal({
             {icon && (
               <div
                 aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-primary-light"
+                className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-primary-light has-[>.text-danger-text]:bg-danger-light"
               >
                 {icon}
               </div>

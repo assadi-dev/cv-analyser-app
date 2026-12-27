@@ -9,7 +9,7 @@ vi.mock("@/app/(dashboard)/candidatures/_api/candidatures.api", async (original)
   fetchBoard: vi.fn(), fetchCandidature: vi.fn(), moveCandidature: vi.fn(), updateCandidature: vi.fn(), deleteCandidature: vi.fn(),
 }))
 vi.mock("@/app/(dashboard)/candidatures/_lib/celebration", () => ({ celebrate: vi.fn(), prepareCelebration: vi.fn(), stopCelebration: vi.fn() }))
-vi.mock("@/app/(dashboard)/parametres/_api/cvs.api", async (original) => ({ ...(await original<object>()), fetchCvs: vi.fn(async () => []) }))
+vi.mock("@/api/cvs.api", async (original) => ({ ...(await original<object>()), fetchCvs: vi.fn(async () => []) }))
 vi.mock("@/api/stats.api", async (original) => ({ ...(await original<object>()), fetchApplicationStats: vi.fn(async () => applications) }))
 vi.mock("@/api/goal.api", async (original) => ({ ...(await original<object>()), fetchGoal: vi.fn(async () => null) }))
 vi.mock("@/lib/logger", () => ({ logError: vi.fn() }))

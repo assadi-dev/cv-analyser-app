@@ -1,4 +1,5 @@
 import type { CreateTypes, Options } from "canvas-confetti"
+import { useCandidatureSettingsStore } from "@/store/candidatureSettings.store"
 import type { CandidatureStatus } from "@/types"
 
 const SOUND = "/sons/candidature-acceptee.mp3"
@@ -50,21 +51,24 @@ function getSound(): HTMLAudioElement {
   return sound
 }
 
+const hasSound = (status: CandidatureStatus) =>
+  status === "accepted" && useCandidatureSettingsStore.getState().isSoundOn
+
 /** To call from the gesture itself: fetches early what the answer of the server will start. */
 export function prepareCelebration(status: CandidatureStatus) {
   if (status !== "interview" && status !== "accepted") return
   void loadConfetti().catch(() => undefined)
-  if (status === "accepted") getSound().load()
+  if (hasSound(status)) getSound().load()
 }
 
-/** Confetti for an interview or an acceptance, and a sound for the latter. */
+/** Confetti for an interview or an acceptance, and a sound for the latter unless the user turned it off. */
 export async function celebrate(status: CandidatureStatus): Promise<void> {
   stopCelebration()
   const current = run
   const options = burstsFor(status, originOf(status))
   if (options.length === 0) return
 
-  if (status === "accepted") {
+  if (hasSound(status)) {
     const audio = getSound()
     audio.currentTime = 0
     // The browser refuses to play before the first gesture on the page: nothing to do about it.

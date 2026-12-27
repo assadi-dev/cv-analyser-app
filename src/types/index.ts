@@ -14,8 +14,10 @@ export interface User {
   auth_provider: string
   ai_provider: AIProvider
   ai_model: string
-  /** Encrypted at rest — never plaintext. Treat as an opaque "a key is set" flag, never display or resend as-is. */
-  ai_api_key: string | null
+  /** The key itself never comes back. */
+  has_ai_key: boolean
+  /** False while the service is the default one, that nobody chose. */
+  ai_configured: boolean
   ai_base_url: string | null
   preferred_language: "fr" | "en"
   ats_threshold: number

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
 import { testAiProviderDraft, updateAiProvider, type AiProviderTestResult } from "@/api/ai-provider.api"
+import type { ServiceStatus } from "@/components/ai-provider/ServiceStatusLine"
 import { logError } from "@/lib/logger"
 import { describeFailure, describeSuccess } from "@/lib/ai-provider/messages"
 import { aiServiceSchema, serviceDefaults, type AiServiceFormValues, type AiServiceSettings } from "@/lib/ai-provider/schema"
@@ -25,12 +26,6 @@ async function testThenSave(settings: AiServiceSettings): Promise<AiProviderTest
   }
   return result
 }
-
-export type SetupStatus =
-  | { step: "idle" }
-  | { step: "testing" }
-  | { step: "ready"; message: string }
-  | { step: "failed"; message: string }
 
 export function useAiServiceSetup(allowLocal: boolean) {
   const statusRef = useRef<HTMLDivElement>(null)
@@ -57,7 +52,7 @@ export function useAiServiceSetup(allowLocal: boolean) {
     return unsubscribe
   }, [form, forget])
 
-  const status = ((): SetupStatus => {
+  const status = ((): ServiceStatus => {
     if (isPending) return { step: "testing" }
     if (error) return { step: "failed", message: error instanceof NotSavedError ? NOT_SAVED : NOT_TESTED }
     if (!data || !variables) return { step: "idle" }

@@ -9,7 +9,15 @@ import type { AIProviderConfig } from "@/lib/ai-provider/config"
 import { describeModels } from "@/lib/ai-provider/messages"
 import type { AiServiceFormValues } from "@/lib/ai-provider/schema"
 
-export function ModelField({ provider }: { provider: AIProviderConfig }) {
+interface ModelFieldProps {
+  provider: AIProviderConfig
+  /** The saved key can list the models. */
+  isKeyKept: boolean
+  /** The model comes from the saved settings: never replaced by another one. */
+  isSaved: boolean
+}
+
+export function ModelField({ provider, isKeyKept, isSaved }: ModelFieldProps) {
   const { control, setValue, getFieldState, getValues } = useFormContext<AiServiceFormValues>()
   // Not watch(): the React compiler would keep its first result.
   const [apiKey, baseUrl] = useWatch({ control, name: ["ai_api_key", "ai_base_url"] })
@@ -17,16 +25,16 @@ export function ModelField({ provider }: { provider: AIProviderConfig }) {
     provider: provider.id,
     apiKey,
     baseUrl,
-    savedProvider: undefined,
+    savedProvider: isKeyKept ? provider.id : undefined,
   })
 
   // The model proposed first is a guess: Ollama only runs those installed on it.
   useEffect(() => {
     const [first] = models
-    if (!provider.local || !isLive || !first) return
+    if (!provider.local || isSaved || !isLive || !first) return
     if (getFieldState("ai_model").isDirty || models.includes(getValues("ai_model"))) return
     setValue("ai_model", first)
-  }, [provider.local, isLive, models, getFieldState, getValues, setValue])
+  }, [provider.local, isSaved, isLive, models, getFieldState, getValues, setValue])
 
   return (
     <FormField

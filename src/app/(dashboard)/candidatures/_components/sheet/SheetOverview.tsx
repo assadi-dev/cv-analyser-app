@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Pencil, RotateCcw, Trash2 } from "lucide-react"
-import { useCvs } from "@/app/(dashboard)/parametres/_hooks/useCvs"
+import { useCvs } from "@/hooks/useCvs"
 import { Button } from "@/components/ui/Button"
 import { SheetClose, SheetTitle } from "@/components/ui/sheet"
 import type { BoardCard, CandidatureDetail, CandidatureStatus } from "@/types"

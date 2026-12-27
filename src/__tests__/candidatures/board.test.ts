@@ -3,7 +3,7 @@ import { currentPlace, isMove, placeCard, rankOf, withStatus, type BoardColumns 
 import { burstsFor } from "@/app/(dashboard)/candidatures/_lib/celebration"
 import { toCreatePayload, toFormValues, toUpdatePayload } from "@/app/(dashboard)/candidatures/_lib/candidature.mapper"
 import { CANDIDATURE_FORM_DEFAULTS } from "@/app/(dashboard)/candidatures/_lib/candidature.schema"
-import { checkCvFile } from "@/app/(dashboard)/candidatures/_lib/cv-file"
+import { checkCvFile } from "@/lib/cv-file"
 import { findDropTarget } from "@/app/(dashboard)/candidatures/_lib/drop-target"
 import { filterCards, sortCards } from "@/app/(dashboard)/candidatures/_lib/filter-cards"
 import { board, card, detail } from "./cards"

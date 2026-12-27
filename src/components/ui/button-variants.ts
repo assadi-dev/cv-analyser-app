@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority"
 
 /** Out of Button.tsx, a client file: a server page gives a link the look of a button with it. */
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center font-extrabold whitespace-nowrap shadow-[0_var(--tranche)_0_var(--relief)] transition-[translate,box-shadow,background-color] duration-100 select-none active:translate-y-(--tranche) active:shadow-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center font-extrabold whitespace-nowrap shadow-[0_var(--tranche)_0_var(--relief)] transition-[translate,box-shadow,background-color] duration-100 select-none active:translate-y-(--tranche) active:shadow-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

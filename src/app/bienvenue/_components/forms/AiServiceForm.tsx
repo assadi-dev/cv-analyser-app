@@ -3,13 +3,13 @@
 import Link from "next/link"
 import { ArrowRight, Zap } from "lucide-react"
 import { AiServiceFields } from "@/components/ai-provider/AiServiceFields"
+import { ServiceStatusLine } from "@/components/ai-provider/ServiceStatusLine"
 import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { Card } from "@/components/ui/Card"
 import { Form } from "@/components/ui/form"
 import { useAiServiceSetup } from "../../_hooks/useAiServiceSetup"
-import { SetupStatusLine } from "../SetupStatusLine"
 
 export function AiServiceForm({ allowLocal }: { allowLocal: boolean }) {
   const { form, onSubmit, status, statusRef, continueRef } = useAiServiceSetup(allowLocal)
@@ -40,7 +40,7 @@ export function AiServiceForm({ allowLocal }: { allowLocal: boolean }) {
               </>
             )}
             <div className="contents sm:*:order-first">
-              <SetupStatusLine ref={statusRef} status={status} />
+              <ServiceStatusLine ref={statusRef} status={status} />
             </div>
           </div>
         </Card>

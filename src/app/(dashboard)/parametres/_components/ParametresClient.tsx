@@ -1,62 +1,57 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useState } from "react"
+import { RotateCcw, ServerOff } from "lucide-react"
 import { PageHeader } from "@/components/layout/PageHeader"
-import { useModal } from "@/hooks/useModal"
+import { PageMessage } from "@/components/layout/PageMessage"
+import { Button } from "@/components/ui/Button"
 import { useParametresSection } from "../_hooks/useParametresSection"
-import { useDeleteAccount } from "../_hooks/useDeleteAccount"
+import { useProfil } from "../_hooks/useProfil"
+import type { UnsavedSections } from "../_types"
 import { SettingsNav } from "./SettingsNav"
-import { ProfilSection } from "./Profil/ProfilSection"
-import { CvsSection } from "./CvsSection"
-import { AiProvidersSection } from "./Ai/AiProvidersSection"
-import { PlatformsSection } from "./PlatformsSection"
-import { DataSection } from "./DataSection"
-import { DeleteAccountModal } from "./modals/DeleteAccountModal"
+import { SettingsSections } from "./SettingsSections"
+import { SettingsSkeleton } from "./SettingsSkeleton"
 
-export function ParametresClient() {
+export function ParametresClient({ allowLocal }: { allowLocal: boolean }) {
   const { section, setSection } = useParametresSection()
-  const deleteModal = useModal()
-  const { mutate: deleteAccount, isPending: isDeleting } = useDeleteAccount()
+  const { profil, isError, refetch } = useProfil()
+  const [unsaved, setUnsaved] = useState<UnsavedSections>({})
 
-  // Favorite platforms — local preference, no backend field yet.
-  const [favPlatforms, setFavPlatforms] = useState<string[]>(["LinkedIn", "Welcome to the Jungle"])
-
-  const togglePlatform = useCallback((platform: string) => {
-    setFavPlatforms((prev) =>
-      prev.includes(platform) ? prev.filter((p) => p !== platform) : [...prev, platform]
-    )
-  }, [])
-
-  const handleDeleteConfirm = useCallback(() => {
-    deleteAccount(undefined, { onSuccess: deleteModal.close })
-  }, [deleteAccount, deleteModal.close])
+  function retry() {
+    // The button goes away with the message.
+    document.getElementById("contenu")?.focus()
+    void refetch()
+  }
 
   return (
     <>
       <PageHeader title="Paramètres" />
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <SettingsNav active={section} onChange={setSection} />
-
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {section === "profile" && <ProfilSection />}
-          {section === "cvs" && <CvsSection />}
-          {section === "ai" && <AiProvidersSection />}
-          {section === "platforms" && (
-            <PlatformsSection favPlatforms={favPlatforms} onToggle={togglePlatform} />
-          )}
-          {section === "data" && (
-            <DataSection onDeleteAccountRequest={deleteModal.open} />
+      <div className="grid items-start gap-5 *:min-w-0 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8">
+        <SettingsNav current={section} onChange={(next) => void setSection(next)} unsaved={unsaved} />
+        <div className="flex flex-col gap-5">
+          {profil ? (
+            <SettingsSections section={section} profil={profil} allowLocal={allowLocal} onUnsavedChange={setUnsaved} />
+          ) : isError ? (
+            <PageMessage
+              alert
+              heading="h2"
+              className="mt-0 max-w-none md:mt-0"
+              icon={ServerOff}
+              title="Vos paramètres ne se chargent pas"
+              actions={
+                <Button size="lg" onClick={retry}>
+                  <RotateCcw aria-hidden="true" />
+                  Réessayer
+                </Button>
+              }
+            >
+              Le serveur n&apos;a pas répondu. Vos réglages restent enregistrés.
+            </PageMessage>
+          ) : (
+            <SettingsSkeleton />
           )}
         </div>
       </div>
-
-      <DeleteAccountModal
-        isOpen={deleteModal.isOpen}
-        onClose={deleteModal.close}
-        onConfirm={handleDeleteConfirm}
-        isPending={isDeleting}
-      />
     </>
   )
 }

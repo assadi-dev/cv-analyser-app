@@ -1,31 +1,8 @@
-import { NextRequest, NextResponse } from "next/server"
-import { auth } from "@/lib/auth"
+import type { NextRequest } from "next/server"
 import { apiExternal } from "@/lib/api"
-import { sessionExpiredResponse } from "@/lib/route-session"
+import { relay } from "@/lib/relay"
+import type { User } from "@/types"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: NextRequest) {
-    const session = await auth.api.getSession({
-        headers: request.headers,
-    })
-
-
-    const token = session?.user?.api?.token
-    const options = {
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    }
-
-    try {
-        const res = await apiExternal.get<any>(`/api/v1/account/me`, options)
-        return NextResponse.json(res)
-    } catch (error) {
-        const expired = sessionExpiredResponse(error)
-        if (expired) return expired
-        console.error(error)
-        return NextResponse.json({ error: "Failed to fetch user account" }, { status: 500 })
-    }
-
-}
+export const GET = (req: NextRequest) => relay(req, (options) => apiExternal.get<User>("/api/v1/account/me", options))
