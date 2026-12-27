@@ -4,7 +4,7 @@ title: 'Lot 6 : candidatures'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T11:43:23Z'
+updated_date: '2026-12-27T15:38:10Z'
 labels:
   - refonte
 dependencies:
@@ -38,4 +38,6 @@ La page réunit la liste et le kanban, qui était sur le dashboard. L'ajout pass
 - [ ] #7 L'étape CV permet de choisir un CV enregistré ou d'en déposer un nouveau
 - [ ] #8 La fiche permet de voir l'offre, le CV et les notes, ou de les ajouter s'ils manquent
 - [ ] #9 Confettis : un tir vers Entretien, trois tirs et un son de 3 secondes au plus vers Acceptée, aucun si le système réduit les animations
+- [ ] #10 Chargement, erreur et absence de candidature ont chacun leur écran
+- [ ] #11 Un statut non enregistré remet la carte à sa place et propose de réessayer
 <!-- AC:END -->

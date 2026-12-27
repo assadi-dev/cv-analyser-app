@@ -4,7 +4,7 @@ title: 'Lot 5 : dashboard'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T11:43:23Z'
+updated_date: '2026-12-27T15:38:10Z'
 labels:
   - refonte
 dependencies:
@@ -32,4 +32,6 @@ L'API ne fournit aujourd'hui ni statistiques, ni historique des statuts, ni obje
 - [ ] #2 La page reprend les blocs de la vue B : scores, objectif, évolution, rythme, parcours, zone géographique, plateforme, type de contrat
 - [ ] #3 L'objectif se définit dans une modale, avec un nombre saisi par semaine ou par mois
 - [ ] #4 Un échec de chargement n'affiche pas 0
+- [ ] #5 Une panne partielle ne touche que la carte concernée, avec un bouton Réessayer
+- [ ] #6 Le premier jour, trois étapes remplacent les graphiques vides
 <!-- AC:END -->

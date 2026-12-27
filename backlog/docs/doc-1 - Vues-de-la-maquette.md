@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T14:57:36Z'
+updated_date: '2026-12-27T15:38:10Z'
 tags:
   - refonte
   - maquette
@@ -83,9 +83,34 @@ Les deux pages ont été validées le 27 décembre 2026. Tâche : TASK-5.
 | Inscription, mobile | S36 | [inscription-390.png](../../audit/captures/maquette/inscription-390.png) |
 | Inscription, compte existant | S34 | [inscription-compte-existant-1440.png](../../audit/captures/maquette/inscription-compte-existant-1440.png) |
 
-## Vues à faire
+### Chargement, erreurs et premier jour
 
-- États de chargement et d'erreur, et dashboard du premier jour, en version shadcn
+Ces états ont été validés le 27 décembre 2026. Tâches : TASK-4 à TASK-9, selon la page.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| Dashboard, chargement | S37 | [dashboard-chargement-1440.png](../../audit/captures/maquette/dashboard-chargement-1440.png) |
+| Dashboard, erreur | S38 | [dashboard-erreur-1440.png](../../audit/captures/maquette/dashboard-erreur-1440.png) |
+| Dashboard, scores indisponibles | S39 | [dashboard-scores-indisponibles-1440.png](../../audit/captures/maquette/dashboard-scores-indisponibles-1440.png) |
+| Dashboard, premier jour | S40 | [dashboard-premier-jour-1440.png](../../audit/captures/maquette/dashboard-premier-jour-1440.png) |
+| Candidatures, chargement | S41 | [candidatures-chargement-1440.png](../../audit/captures/maquette/candidatures-chargement-1440.png) |
+| Candidatures, erreur | S42 | [candidatures-erreur-1440.png](../../audit/captures/maquette/candidatures-erreur-1440.png) |
+| Candidatures, aucune | S43 | [candidatures-aucune-1440.png](../../audit/captures/maquette/candidatures-aucune-1440.png) |
+| Statut non enregistré | S44 | [candidatures-statut-non-enregistre-1440.png](../../audit/captures/maquette/candidatures-statut-non-enregistre-1440.png) |
+| Analyse interrompue | S45 | [analyser-interrompue-1440.png](../../audit/captures/maquette/analyser-interrompue-1440.png) |
+| Clé d'IA refusée | S46 | [analyser-cle-refusee-1440.png](../../audit/captures/maquette/analyser-cle-refusee-1440.png) |
+| PDF illisible | S47 | [analyser-pdf-illisible-1440.png](../../audit/captures/maquette/analyser-pdf-illisible-1440.png) |
+| Chat, réponse perdue | S48 | [analyser-chat-erreur-1440.png](../../audit/captures/maquette/analyser-chat-erreur-1440.png) |
+| Résultats, chargement | S49 | [analyser-resultats-chargement-1440.png](../../audit/captures/maquette/analyser-resultats-chargement-1440.png) |
+| Paramètres, chargement | S50 | [parametres-chargement-1440.png](../../audit/captures/maquette/parametres-chargement-1440.png) |
+| Paramètres, erreur | S51 | [parametres-erreur-1440.png](../../audit/captures/maquette/parametres-erreur-1440.png) |
+| Session expirée | S52 | [session-expiree-1440.png](../../audit/captures/maquette/session-expiree-1440.png) |
+| Page introuvable | S53 | [page-introuvable-1440.png](../../audit/captures/maquette/page-introuvable-1440.png) |
+| Page en erreur | S54 | [page-en-erreur-1440.png](../../audit/captures/maquette/page-en-erreur-1440.png) |
+| Premier jour sur mobile | S55 | [dashboard-premier-jour-390.png](../../audit/captures/maquette/dashboard-premier-jour-390.png) |
+| Chargement sur mobile | S56 | [dashboard-chargement-390.png](../../audit/captures/maquette/dashboard-chargement-390.png) |
+| Analyse interrompue, mobile | S57 | [analyser-interrompue-390.png](../../audit/captures/maquette/analyser-interrompue-390.png) |
+| Aucune candidature, mobile | S58 | [candidatures-aucune-390.png](../../audit/captures/maquette/candidatures-aucune-390.png) |
 
 ## Vues à ne pas reproduire
 

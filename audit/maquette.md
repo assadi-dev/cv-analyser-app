@@ -16,6 +16,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Candidatures | **Validé** | S11 à S22 |
 | Paramètres | **Validé** | S23 à S30 |
 | Connexion, inscription | **Validé** | S31 à S36 |
+| Chargement, erreurs, premier jour | **Validé** | S37 à S58 |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
 
@@ -314,6 +315,28 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 - **Conditions** : vraie case à cocher et vrais liens. Les deux pages liées restent à écrire.
 - Retirés : le témoignage de « Karim B. », la « note personnelle » et « Mot de passe oublié », qui ne fait rien. Réinitialiser un mot de passe demande un service d'envoi d'e-mails.
 
+### États de chargement, d'erreur et premier jour
+
+Écrans S37 à S58. Règles communes :
+
+- **Chargement** : des blocs `Skeleton` à la place des données seulement. Les titres et l'action principale s'affichent tout de suite. Les colonnes du graphique d'attente ont toutes la même hauteur, pour ne pas ressembler à un résultat. Teinte `--secondary`, car `--muted` ne se voit pas sur une carte blanche. En code, attendre 200 ms avant de les afficher.
+- **Erreur** : composant `Empty` avec une icône, ce qui manque, puis « Réessayer ». Jamais 0 à la place d'un chiffre qui n'a pas pu être chargé.
+- **Erreur partielle** : seule la carte concernée affiche le message. Le chiffre qui en dépend devient un tiret, avec la mention « indisponible ».
+- **Focus** : après « Réessayer », il va au contenu de la page. Il ne doit pas se perdre avec le bouton qui disparaît.
+- **Lecteurs d'écran** : `aria-busy` et un message de statut pendant le chargement, `role="alert"` pour une erreur.
+
+| Cas | Comportement |
+|---|---|
+| Dashboard, premier jour | Trois étapes à cocher : service d'IA, CV, première offre. La suivante a le bouton plein. La carte Objectif est utilisable |
+| Aucune candidature | Une invitation à ajouter la première. Recherche et filtres masqués |
+| Statut non enregistré | La carte reste dans sa colonne d'origine. Le message ne se ferme pas seul et propose « Réessayer ». Les confettis attendent la confirmation du serveur |
+| Analyse interrompue | L'étape en cause est marquée. Le CV et l'offre sont gardés |
+| Clé d'IA refusée | L'action principale mène au réglage de la clé |
+| PDF illisible | Retour au formulaire, erreur sous le champ CV, offre conservée |
+| Réponse du chat perdue | La question reste dans la conversation, « Réessayer » redemande seulement la réponse |
+| Session expirée | Message neutre sur la page de connexion |
+| Page introuvable, page en erreur | `not-found.tsx` et `error.tsx`, absents de l'application aujourd'hui |
+
 ## Éléments natifs de la maquette
 
 La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces éléments y sont refaits à la main. En code, prendre le composant shadcn et ne pas recopier le remplacement.
@@ -347,6 +370,8 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | Plateformes favorites, son de réussite | Rien n'est enregistré. Le stockage du navigateur peut suffire |
 | CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
 | Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
+| Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
+| Première utilisation | Savoir si un service d'IA est réglé et si un CV existe. Le service par défaut est Ollama en local, qui ne répond pas sur un serveur sans Ollama |
 | Tri du tableau | L'API garde un ordre manuel (`position`), la maquette trie automatiquement |
 
 L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.
@@ -373,9 +398,10 @@ La maquette remplace trois choix de l'inspection : la police (Inter), le rayon d
 | Candidatures | TASK-7 |
 | Analyser et chat | TASK-8 |
 | Paramètres | TASK-9 |
+| Chargement, erreurs, premier jour | TASK-5 à TASK-9, selon la page. TASK-4 pour les pages introuvable et en erreur |
 
 ## Limites de la maquette
 
 - Les données sont fictives.
 - Les écrans ont été testés dans Chrome, sur ordinateur, à plusieurs largeurs. Ni téléphone réel ni lecteur d'écran.
-- Les états de chargement et d'erreur ne sont pas redessinés dans la version shadcn, ni le dashboard du premier jour.
+- Les chargements sont simulés : 1,5 seconde après « Réessayer ».

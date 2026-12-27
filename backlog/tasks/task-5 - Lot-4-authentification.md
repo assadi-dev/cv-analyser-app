@@ -4,7 +4,7 @@ title: 'Lot 4 : authentification'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:12Z'
-updated_date: '2026-12-27T14:57:36Z'
+updated_date: '2026-12-27T15:38:09Z'
 labels:
   - refonte
 dependencies:
@@ -35,4 +35,5 @@ Les pages de connexion et d'inscription ne sont pas utilisables au clavier et af
 - [ ] #5 Les erreurs s'affichent sous chaque champ et le focus va au premier champ à corriger
 - [ ] #6 Une adresse déjà utilisée renvoie vers la connexion, et les autres erreurs ne sont pas présentées comme un compte existant
 - [ ] #7 Les conditions d'utilisation et la politique de confidentialité sont de vrais liens
+- [ ] #8 Une session expirée est expliquée sur la page de connexion
 <!-- AC:END -->
