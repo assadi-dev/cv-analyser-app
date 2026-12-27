@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T14:33:03Z'
+updated_date: '2026-12-27T14:57:36Z'
 tags:
   - refonte
   - maquette
@@ -70,9 +70,21 @@ La page a été validée le 27 décembre 2026. Tâche : TASK-9.
 | Compte | S27 | [parametres-compte-1440.png](../../audit/captures/maquette/parametres-compte-1440.png) |
 | Supprimer le compte | S28 | [parametres-compte-supprimer-1440.png](../../audit/captures/maquette/parametres-compte-supprimer-1440.png) |
 
+### Connexion et inscription
+
+Les deux pages ont été validées le 27 décembre 2026. Tâche : TASK-5.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| Connexion | S31 | [connexion-1440.png](../../audit/captures/maquette/connexion-1440.png) |
+| Connexion, mobile | S35 | [connexion-390.png](../../audit/captures/maquette/connexion-390.png) |
+| Connexion refusée | S32 | [connexion-refusee-1440.png](../../audit/captures/maquette/connexion-refusee-1440.png) |
+| Inscription | S33 | [inscription-1440.png](../../audit/captures/maquette/inscription-1440.png) |
+| Inscription, mobile | S36 | [inscription-390.png](../../audit/captures/maquette/inscription-390.png) |
+| Inscription, compte existant | S34 | [inscription-compte-existant-1440.png](../../audit/captures/maquette/inscription-compte-existant-1440.png) |
+
 ## Vues à faire
 
-- Connexion et inscription (TASK-5)
 - États de chargement et d'erreur, et dashboard du premier jour, en version shadcn
 
 ## Vues à ne pas reproduire

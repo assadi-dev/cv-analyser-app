@@ -15,7 +15,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Dashboard | **Validé**, vue B | S9, S10, S6 pour la modale |
 | Candidatures | **Validé** | S11 à S22 |
 | Paramètres | **Validé** | S23 à S30 |
-| Connexion, inscription | À faire | |
+| Connexion, inscription | **Validé** | S31 à S36 |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
 
@@ -301,6 +301,19 @@ La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle
 
 Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo », export JSON et CSV, « Supprimer toutes les analyses », « Réinitialiser l'application ».
 
+### Connexion et inscription
+
+Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat à droite. L'exemple disparaît sous 1024 px. L'en-tête ne montre que le logo.
+
+- **Google ou e-mail**. La connexion par LinkedIn est supprimée, sur demande du propriétaire du projet : retirer aussi le fournisseur dans `lib/auth.ts` et ses variables d'environnement. Prévoir le cas des comptes déjà créés avec LinkedIn.
+- **Connexion** : e-mail, mot de passe, « Rester connecté ». En cas de refus, le message ne dit pas lequel des deux est faux, et l'adresse saisie est conservée.
+- **Inscription** : prénom, nom, e-mail, mot de passe, conditions. La confirmation du mot de passe laisse place au bouton qui l'affiche. Le titre professionnel se remplit dans Paramètres.
+- **Règles du mot de passe** : 8 caractères, une majuscule, un chiffre. Chaque règle se coche pendant la saisie et remplace la barre de force.
+- **Compte existant** : message avec un lien vers la connexion.
+- **Erreurs** : sous chaque champ, après l'envoi. Le focus va au premier champ à corriger.
+- **Conditions** : vraie case à cocher et vrais liens. Les deux pages liées restent à écrire.
+- Retirés : le témoignage de « Karim B. », la « note personnelle » et « Mot de passe oublié », qui ne fait rien. Réinitialiser un mot de passe demande un service d'envoi d'e-mails.
+
 ## Éléments natifs de la maquette
 
 La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces éléments y sont refaits à la main. En code, prendre le composant shadcn et ne pas recopier le remplacement.
@@ -312,6 +325,7 @@ La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces �
 | Fiche latérale, menu mobile | `Sheet` |
 | Curseur du score visé | `Slider` |
 | Interrupteur du son | `Switch` |
+| Rester connecté, conditions | `Checkbox` |
 | Recherche de modèle | `Combobox` |
 | Messages en bas d'écran | `Toast` |
 | Onglets de statut | `ToggleGroup` |
