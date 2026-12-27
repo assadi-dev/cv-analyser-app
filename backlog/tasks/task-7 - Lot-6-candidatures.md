@@ -4,7 +4,7 @@ title: 'Lot 6 : candidatures'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T19:46:39Z'
+updated_date: '2026-12-27T20:33:54Z'
 labels:
   - refonte
 dependencies:
@@ -49,4 +49,6 @@ L'ordre du tableau reste manuel (decision-10). Le son de la colonne Acceptée es
 Reporté de TASK-3 : dans l'ajout, Échap, la croix et Annuler demandent confirmation si une saisie est en cours. Aujourd'hui Échap ne fait rien, la croix et Annuler ferment sans demander.
 
 ContactsSection : l'icône du type de contact ne suit pas le choix (watch() figé par le compilateur React). Utiliser useWatch, puis retirer l'exception de src/__tests__/lib/form-watch.test.ts.
+
+Prêt depuis TASK-6 : les fichiers du tableau (Board, useKanbanBoard, board.ts, kanban.api.ts) sont dans src/app/(dashboard)/candidatures, testés mais pas encore affichés. Réutilisables : Segmented (Liste / Tableau), Pills, Skeleton. Côté API, chaque changement de statut est daté dans candidature_status_events. Après un changement de statut, invalider aussi la requête APPLICATION_STATS_QUERY_KEY si le dashboard est monté.
 <!-- SECTION:NOTES:END -->

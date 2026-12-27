@@ -65,7 +65,7 @@ src/
 │   ├── (auth)/login/      # Login page
 │   ├── (dashboard)/       # Protected pages with sidebar
 │   │   ├── analyser/      # CV analysis + SSE streaming
-│   │   ├── dashboard/     # Kanban board
+│   │   ├── dashboard/     # Statistics and goal
 │   │   ├── candidatures/  # Table view
 │   │   └── parametres/    # Settings
 │   ├── api/auth/          # better-auth handler

@@ -1,72 +1,60 @@
 "use client"
 
-import { useCallback } from "react"
-import { useRouter } from "next/navigation"
-import type { CandidatureMovePayload } from "@/types"
-import { PageHeader } from "@/components/layout/PageHeader"
+import { RotateCcw, ServerOff } from "lucide-react"
+import { PageMessage } from "@/components/layout/PageMessage"
+import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
-import { useKanbanBoard, useMoveCandidature } from "../_hooks/useKanbanBoard"
-import { useDashboardStats } from "../_hooks/useDashboardStats"
-import type { KanbanColumns } from "../_lib/board"
-import { StatsSection } from "./StatsSection/StatsSection"
-import BoardView from "./Board/BoardView"
-import { BoardHeader } from "./Board/BoardHeader"
-import { BoardSkeleton } from "./Board/BoardSkeleton"
+import { readGoalProgress } from "@/lib/goal/goal-progress"
+import { useDashboard } from "../_hooks/useDashboard"
+import { isFirstDay } from "../_lib/setup-steps"
+import { AnalyseLink } from "./AnalyseLink"
+import { DashboardSkeleton } from "./DashboardSkeleton"
+import { DashboardView } from "./DashboardView"
+import { FirstDay } from "./FirstDay"
 
-export function DashboardClient() {
-  const router = useRouter()
-  const { columns, candidatures, isLoading, isError, refetch } = useKanbanBoard()
-  const { mutate: move } = useMoveCandidature()
-  const stats = useDashboardStats(candidatures)
+/** The focus follows: the button pressed disappears with the message. */
+const focusPage = () => document.getElementById("contenu")?.focus()
 
-  const handleMove = useCallback(
-    (id: string, payload: CandidatureMovePayload, board: KanbanColumns) => {
-      move({ id, payload, board })
-    },
-    [move]
-  )
+export function DashboardClient({ firstName }: { firstName: string }) {
+  const { setup, applications, scores, goal, isError, isFirstLoad, retry } = useDashboard()
 
-  const handleNewAnalysis = useCallback(() => router.push("/analyser"), [router])
+  if (isError) {
+    return (
+      <>
+        <WarmBackground level={0.35} />
+        <PageMessage
+          alert
+          icon={ServerOff}
+          title="Vos statistiques ne se chargent pas"
+          actions={
+            <>
+              <Button size="lg" onClick={() => { focusPage(); retry() }}>
+                <RotateCcw aria-hidden="true" />
+                Réessayer
+              </Button>
+              <AnalyseLink variant="outline" />
+            </>
+          }
+        >
+          Le serveur n&apos;a pas répondu. Vos candidatures et vos analyses restent enregistrées.
+        </PageMessage>
+      </>
+    )
+  }
 
-  const handleOpenCard = useCallback((_id: string) => {
-    // TODO: navigate to candidature detail — no such route yet, same gap as
-    // the "voir" action of the /candidatures table.
-  }, [])
+  const progress = goal.data && applications ? readGoalProgress(goal.data, applications) : null
+  const isReady = !isFirstLoad && setup && applications
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Suivi de votre recherche d'emploi." />
-
-      <StatsSection stats={stats} />
-
-      <div className="flex flex-col gap-4">
-        <BoardHeader
-          total={candidatures.length}
-          onNewAnalysis={handleNewAnalysis}
-        />
-
-        {isError ? (
-          // An empty board and an unreachable API look identical once
-          // rendered, so the failure has to say so rather than show five
-          // empty columns.
-          <div className="flex flex-col items-center gap-3 rounded-[12px] border border-dashed border-border px-4 py-12">
-            <p className="text-[13px] text-text-muted">
-              Le tableau n&apos;a pas pu être chargé.
-            </p>
-            <Button size="sm" variant="secondary" onClick={() => refetch()}>
-              Réessayer
-            </Button>
-          </div>
-        ) : isLoading ? (
-          <BoardSkeleton />
-        ) : (
-          <BoardView
-            columns={columns}
-            onMove={handleMove}
-            onOpenCard={handleOpenCard}
-          />
-        )}
-      </div>
+      <WarmBackground level={progress?.isReached ? 1 : 0.7 + 0.2 * (progress?.ratio ?? 0)} />
+      {!isReady ? (
+        <DashboardSkeleton />
+      ) : isFirstDay(setup) ? (
+        <FirstDay firstName={firstName} setup={setup} applications={applications} goal={goal} />
+      ) : (
+        <DashboardView applications={applications} scores={scores} goal={goal} />
+      )}
     </>
   )
 }

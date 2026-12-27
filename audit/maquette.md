@@ -397,9 +397,9 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 
 | Besoin de la maquette | Aujourd'hui |
 |---|---|
-| Statistiques du dashboard | Aucun point d'accès dédié |
-| Date d'envoi et entretiens obtenus | Pas d'historique des statuts : seules la création et la dernière modification sont connues |
-| Objectif de l'utilisateur | N'existe pas |
+| Statistiques du dashboard | Fait dans TASK-6 : `GET /stats/setup`, `/stats/applications`, `/stats/scores` |
+| Date d'envoi et entretiens obtenus | Fait dans TASK-6 : chaque changement de statut est daté. Pour les candidatures d'avant, les dates sont estimées : envoi à la création, statut actuel à la dernière modification |
+| Objectif de l'utilisateur | Fait dans TASK-6 : `GET`, `PUT` et `DELETE /goal` |
 | Score dans la liste des candidatures | Absent du résumé : l'application affiche un tiret |
 | Contrat et mode « À préciser » | `contract_type` et `work_mode` sont obligatoires en base |
 | Recherche sur toutes les candidatures | L'application ne filtre que la page chargée |
@@ -408,12 +408,12 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
 | Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
 | Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
-| Première utilisation | Savoir si un service d'IA est réglé et si un CV existe. Le service par défaut est Ollama en local, qui ne répond pas sur un serveur sans Ollama |
+| Première utilisation | Fait dans TASK-6 : `GET /stats/setup` dit si un service d'IA a été réglé, si un CV et une analyse existent |
 | Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reste à refaire dans TASK-9 avec les champs de `src/components/ai-provider` |
 | Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |
 | Environnement connu de l'interface | L'API a `environment`, l'application doit le connaître pour présélectionner Ollama |
 
-L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.
+L'historique des statuts existe depuis TASK-6. Les changements antérieurs ne sont pas récupérables : un entretien passé, suivi d'un refus, n'apparaît pas dans le parcours.
 
 ## Décisions prises avant de coder
 

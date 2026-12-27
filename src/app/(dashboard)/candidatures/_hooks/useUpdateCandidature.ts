@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { logError } from "@/lib/logger"
 import { useToast } from "@/hooks/useToast"
-import { KANBAN_QUERY_KEY } from "@/app/(dashboard)/dashboard/_api/kanban.api"
+import { KANBAN_QUERY_KEY } from "../_api/kanban.api"
 import {
   CANDIDATURES_QUERY_KEY,
   updateCandidature,

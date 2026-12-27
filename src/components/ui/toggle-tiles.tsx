@@ -1,34 +1,13 @@
 "use client"
 
-import type { ReactNode, Ref } from "react"
 import { Toggle } from "@base-ui/react/toggle"
-import { ToggleGroup } from "@base-ui/react/toggle-group"
 import { Check } from "lucide-react"
+import { ChoiceGroup, type ChoiceGroupProps } from "@/components/ui/choice-group"
 import { cn } from "@/lib/utils"
 
-interface ToggleTilesProps<TValue extends string> {
-  /** Empty while nothing is chosen. */
-  value: TValue | ""
-  onValueChange: (value: TValue) => void
-  children: ReactNode
-  disabled?: boolean
-  className?: string
-  ref?: Ref<HTMLDivElement>
-  "aria-label": string
-  "aria-describedby"?: string
-}
-
 /** A choice of one among a few raised tiles. The arrows move, Space or Enter chooses. */
-export function ToggleTiles<TValue extends string>({ value, onValueChange, className, ...props }: ToggleTilesProps<TValue>) {
-  return (
-    <ToggleGroup
-      value={value ? [value] : []}
-      // Pressing the chosen tile again would leave nothing chosen: ignored.
-      onValueChange={([next]) => next && onValueChange(next as TValue)}
-      className={cn("grid w-full grid-cols-2 items-stretch gap-3 sm:grid-cols-3", className)}
-      {...props}
-    />
-  )
+export function ToggleTiles<TValue extends string>({ className, ...props }: ChoiceGroupProps<TValue>) {
+  return <ChoiceGroup className={cn("grid w-full grid-cols-2 items-stretch gap-3 sm:grid-cols-3", className)} {...props} />
 }
 
 interface ToggleTileProps {
