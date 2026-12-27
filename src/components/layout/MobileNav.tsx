@@ -4,26 +4,23 @@ import { useState } from "react"
 import Link from "next/link"
 import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/Button"
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Logo } from "./Logo"
+import { Sheet, SheetTrigger } from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
+import { FLAT_BUTTON } from "./menu-button"
+import { MobileNavPanel } from "./MobileNavPanel"
 import { NAV_ITEMS, isCurrentPage } from "./nav-items"
 
-/** Below 1024px, the links live in a panel that opens from the left. */
+/** Below 1024px, the links live in a panel that opens from the left. The menu button hides behind the close button that takes its place. */
 export function MobileNav({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" />} aria-label="Ouvrir le menu">
+      <SheetTrigger render={<Button variant="ghost" size="icon" className={cn(FLAT_BUTTON, "ml-auto data-popup-open:opacity-0 lg:hidden")} />} aria-label="Ouvrir le menu">
         <Menu />
       </SheetTrigger>
-      <SheetContent side="left" className="w-3/4 max-w-xs">
-        <div className="flex items-center justify-between p-4">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <Logo />
-          <SheetClose aria-label="Fermer le menu" />
-        </div>
-        <nav aria-label="Navigation principale" className="px-2">
+      <MobileNavPanel>
+        <nav aria-label="Navigation principale" className="px-2 pt-1 pb-4 md:px-5">
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
               <li key={href}>
@@ -40,7 +37,7 @@ export function MobileNav({ pathname }: { pathname: string }) {
             ))}
           </ul>
         </nav>
-      </SheetContent>
+      </MobileNavPanel>
     </Sheet>
   )
 }

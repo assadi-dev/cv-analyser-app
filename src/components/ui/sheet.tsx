@@ -12,6 +12,16 @@ function SheetTrigger(props: SheetPrimitive.Trigger.Props) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
+/** Only for a panel that builds its own popup: SheetContent brings it. */
+function SheetBackdrop() {
+  return (
+    <SheetPrimitive.Backdrop
+      data-slot="sheet-backdrop"
+      className="fixed inset-0 z-50 bg-foreground/20 backdrop-blur-xs transition-opacity duration-240 data-ending-style:opacity-0 data-starting-style:opacity-0"
+    />
+  )
+}
+
 const SIDES = {
   left: "left-0 border-r data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
   right: "right-0 border-l data-ending-style:translate-x-full data-starting-style:translate-x-full",
@@ -24,10 +34,7 @@ function SheetContent({
 }: SheetPrimitive.Popup.Props & { side?: keyof typeof SIDES }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Backdrop
-        data-slot="sheet-backdrop"
-        className="fixed inset-0 z-50 bg-foreground/20 backdrop-blur-xs transition-opacity duration-240 data-ending-style:opacity-0 data-starting-style:opacity-0"
-      />
+      <SheetBackdrop />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
@@ -54,4 +61,4 @@ function SheetClose({ "aria-label": label = "Fermer", ...props }: SheetPrimitive
   )
 }
 
-export { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetClose }
+export { Sheet, SheetTrigger, SheetBackdrop, SheetContent, SheetTitle, SheetClose }

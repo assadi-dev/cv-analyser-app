@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-26T21:19:12Z'
-updated_date: '2026-12-27T19:25:32Z'
+updated_date: '2026-12-27T23:04:47Z'
 labels:
   - refonte
 dependencies:
@@ -53,6 +53,10 @@ Un error.tsx dans (dashboard) provoquait l'erreur React 418 (7 chargements sur 9
 Un lien qui ressemble à un bouton utilise buttonVariants (button-variants.ts), pas Button : Base UI l'annonçait comme un bouton.
 Tests : 445 sur 447, les 2 échecs useSSE existaient avant. Types et construction sans erreur.
 Pas fait ici : le fond chaud qui suit la progression, car sa valeur vient des données de chaque page (TASK-6 à TASK-8).
+
+Ajusté le 27/12/2026 à la demande de l'utilisateur : le bouton du menu reste en place, au-dessus du panneau, et se change en croix pour le refermer. Le panneau n'a plus son propre bouton de fermeture.
+
+Précision du 28/12/2026 : le bouton du menu est tout à droite, sans relief. Le panneau glisse de la gauche vers la droite et la croix prend la place du bouton. Maquette et captures mobiles mises à jour.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

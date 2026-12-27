@@ -3,16 +3,24 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T17:08:19Z'
+updated_date: '2026-12-27T23:04:47Z'
 tags:
   - refonte
   - maquette
 ---
 # Vues de la maquette
 
-État des vues au 27 décembre 2026. Les valeurs, textes et comportements à reproduire sont dans `audit/maquette.md`. La maquette est en ligne : https://claude.ai/artifact/8qZdNzH4trwRVghnuF8gmq (privée, visible par son propriétaire).
+État des vues au 28 décembre 2026. Les valeurs, textes et comportements à reproduire sont dans `audit/maquette.md`. La maquette est en ligne : https://claude.ai/artifact/8qZdNzH4trwRVghnuF8gmq (privée, visible par son propriétaire).
 
 ## Vues validées
+
+### Menu mobile
+
+Demandé et ajusté le 28 décembre 2026. Sous 1 024 px, le logo est à gauche et le bouton du menu tout à droite, sans relief. Le menu glisse de la gauche vers la droite et le bouton devient la croix qui le referme. Tous les écrans de la maquette qui ont la barre du haut suivent, sauf les anciennes propositions non retenues. Tâche : TASK-4.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| Menu ouvert, mobile | S10, après un appui sur le bouton du menu | [menu-390.png](../../audit/captures/maquette/menu-390.png) |
 
 ### Dashboard
 

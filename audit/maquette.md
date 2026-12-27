@@ -203,7 +203,7 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 
 - Barre horizontale en haut : Dashboard, Analyser, Candidatures, Paramètres. Elle remplace la barre latérale actuelle sur ordinateur.
 - Elle reste visible au défilement. Un fond blanc descend derrière elle après 8 px et le logo rétrécit à 94 %.
-- Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre à gauche. Échap, un clic à côté ou un clic sur un lien le ferment.
+- Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre depuis la gauche. Échap, un clic à côté ou un clic sur un lien le ferment. Le bouton du menu reste à sa place, tout à droite et au-dessus du voile : il se change en croix et referme le panneau. Le panneau n'a pas d'autre bouton de fermeture. C'est le seul bouton de l'application sans relief.
 - Dans le code : `AppShell` (barre et contenu), `PageHeader` (titre de page), `PageMessage` (page vide ou en erreur), dans `src/components/layout`. C'est la page qui défile, plus une zone à l'intérieur.
 - Une seule page d'erreur, `src/app/error.tsx`. En ajouter une dans `(dashboard)` casse l'hydratation d'environ un chargement sur dix sans cache (Next 16.1.6).
 

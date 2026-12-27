@@ -56,6 +56,19 @@ describe("AppShell", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })
 
+  it("turns the menu button into the close button, the only one", async () => {
+    render(<AppShell>Contenu</AppShell>)
+    const opener = screen.getByRole("button", { name: "Ouvrir le menu" })
+    await userEvent.click(opener)
+    const menu = await screen.findByRole("dialog", { name: "Menu" })
+    const close = within(menu).getByRole("button")
+    expect(close).toHaveAccessibleName("Fermer le menu")
+    await waitFor(() => expect(close).toHaveFocus())
+    await userEvent.click(close)
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(opener).toHaveFocus()
+  })
+
   it("closes the side menu on Escape and gives the focus back", async () => {
     render(<AppShell>Contenu</AppShell>)
     const opener = screen.getByRole("button", { name: "Ouvrir le menu" })

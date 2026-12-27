@@ -21,7 +21,6 @@ export function MainNav() {
         !scrolled && "before:-translate-y-[calc(100%+2px)]"
       )}
     >
-      <MobileNav pathname={pathname} />
       <Logo className={cn("origin-left transition-transform duration-320 ease-out", scrolled && "scale-94")} />
       <nav aria-label="Navigation principale" className="hidden lg:block">
         <ul className="flex gap-1">
@@ -39,6 +38,7 @@ export function MainNav() {
           ))}
         </ul>
       </nav>
+      <MobileNav pathname={pathname} />
     </header>
   )
 }
