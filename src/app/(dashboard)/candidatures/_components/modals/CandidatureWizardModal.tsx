@@ -48,11 +48,11 @@ export function CandidatureWizardModal({
       title={title}
       icon={icon}
       size="xl"
-      // Several steps of typed text: a click beside the modal must not drop them.
-      lockBackdrop
+      // Several steps of typed text: a click beside the modal or Escape must not drop them.
+      locked
       // A fixed height, not a max: the modal must not grow or shrink as the
       // user moves between steps of different lengths.
-      className="h-[90vh]"
+      className="h-[90dvh]"
       footer={
         <>
           <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>

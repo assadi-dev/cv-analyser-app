@@ -451,7 +451,8 @@ describe("ChatPanel", () => {
       expect(container.querySelector("[data-slot=input-group]")).not.toContainElement(screen.getByText("Fournisseur"))
 
       await userEvent.click(screen.getByText("Fournisseur"))
-      expect(screen.getByRole("textbox", { name: "Votre question" })).not.toHaveFocus()
+      // hidden: the open modal takes the rest of the page out of reach.
+      expect(screen.getByRole("textbox", { name: "Votre question", hidden: true })).not.toHaveFocus()
     })
 
     it("does not move the card: it stays the panel's first element", () => {

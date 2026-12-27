@@ -43,7 +43,7 @@ export function ChatContextModal({ isOpen, onClose, context, isLoading, isError 
       open={isOpen}
       onClose={onClose}
       title="Fenêtre de contexte"
-      icon={<Gauge size={15} className="text-primary" />}
+      icon={<Gauge size={18} className="text-primary" />}
       size="md"
     >
       <div className="px-6 py-5">

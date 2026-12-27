@@ -1,7 +1,11 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
+import { AlertDialog } from "@base-ui/react/alert-dialog"
+import { Dialog } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
+
+import { Button } from "@/components/ui/Button"
 import { cn } from "@/lib/utils"
 
 interface ModalProps {
@@ -14,18 +18,26 @@ interface ModalProps {
   size?: "md" | "lg" | "xl"
   className?: string
   /**
-   * Ignore clicks on the dimmed area around the modal, so a stray click cannot
-   * discard what the user is filling in. The close button, Escape and the
-   * footer actions still close it.
+   * Neither a click beside the modal nor Escape closes it, so a stray gesture
+   * cannot discard what the user is filling in. The close button and the footer
+   * actions still do.
    */
-  lockBackdrop?: boolean
+  locked?: boolean
+  /**
+   * A question the user has to answer (role `alertdialog`): a click beside it
+   * does nothing, Escape means "no".
+   */
+  alert?: boolean
 }
 
 const SIZES = {
-  md:  "max-w-[560px]",
-  lg:  "max-w-[860px]",
-  xl:  "max-w-[1100px]",
+  md: "max-w-[560px]",
+  lg: "max-w-[860px]",
+  xl: "max-w-[1100px]",
 }
+
+const FIRST_FIELD =
+  "input:not([type=hidden], [type=file], [tabindex='-1'], :disabled), textarea:not(:disabled), [role=combobox]:not(:disabled)"
 
 export function Modal({
   open,
@@ -36,78 +48,85 @@ export function Modal({
   footer,
   size = "lg",
   className,
-  lockBackdrop = false,
+  locked = false,
+  alert = false,
 }: ModalProps) {
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const footerRef = useRef<HTMLDivElement>(null)
+  // Both share the same parts: only the root, hence the role, differs.
+  const Root = alert ? AlertDialog.Root : Dialog.Root
+
+  function handleOpenChange(next: boolean, details: Dialog.Root.ChangeEventDetails) {
+    if (next) return
+    const isStray = details.reason !== "close-press"
+    // The toasts live outside the modal: dismissing one is not leaving it.
+    const isToast = details.event.target instanceof Element && details.event.target.closest("[data-sonner-toaster]")
+    if (isStray && (locked || isToast)) {
+      details.cancel()
+      return
     }
-    document.addEventListener("keydown", handler)
-    return () => document.removeEventListener("keydown", handler)
-  }, [open, onClose])
-
-  // Lock body scroll
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : ""
-    return () => { document.body.style.overflow = "" }
-  }, [open])
-
-  if (!open) return null
+    onClose()
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(15,23,42,0.6)" }}
-      onClick={(e) => { if (!lockBackdrop && e.target === e.currentTarget) onClose() }}
-    >
-      <div
-        className={cn(
-          "w-full rounded-[var(--radius-2xl)] bg-white flex flex-col overflow-hidden",
-          "shadow-[var(--shadow-modal)]",
-          SIZES[size],
-          className,
-        )}
-      >
-        {/* Header */}
-        <div
-          className="flex items-center gap-3 px-6 border-b shrink-0"
-          style={{ height: "60px", borderColor: "var(--color-border)" }}
+    <Root open={open} onOpenChange={handleOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop
+          data-slot="modal-backdrop"
+          className="fixed inset-0 isolate z-50 bg-foreground/20 backdrop-blur-xs duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+        />
+        <Dialog.Popup
+          data-slot="modal"
+          // The first field, else the first answer ("Annuler" comes first, so a
+          // reflex Enter never deletes anything). Not under the finger: it would
+          // raise the keyboard over the modal.
+          initialFocus={(openType) =>
+            openType === "touch" ||
+            (bodyRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ??
+              footerRef.current?.querySelector<HTMLElement>("button:not(:disabled)") ??
+              true)
+          }
+          className={cn(
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[var(--shadow-modal)] ring-1 ring-foreground/10 outline-none duration-100",
+            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            SIZES[size],
+            className,
+          )}
         >
-          {icon && (
-            <div
-              className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
-              style={{ background: "var(--color-primary-light)" }}
+          <div className="flex shrink-0 items-center gap-3 border-b px-6 py-3">
+            {icon && (
+              <div
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-primary-light"
+              >
+                {icon}
+              </div>
+            )}
+            <Dialog.Title className="min-w-0 text-lg leading-tight font-bold text-foreground">{title}</Dialog.Title>
+            <Dialog.Close
+              render={<Button variant="ghost" size="icon-sm" className="ml-auto" />}
+              aria-label="Fermer"
             >
-              {icon}
+              <X />
+            </Dialog.Close>
+          </div>
+
+          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto">
+            {children}
+          </div>
+
+          {footer && (
+            <div ref={footerRef} className="flex shrink-0 flex-wrap items-center gap-3 border-t px-6 pt-3 pb-4 max-sm:gap-2 max-sm:px-5">
+              {footer}
             </div>
           )}
-          <span className="text-[15px] font-bold" style={{ color: "var(--color-text-primary)" }}>
-            {title}
-          </span>
-          <button
-            className="ml-auto size-8 doigt:size-11 rounded-[8px] flex items-center justify-center hover:bg-[var(--color-surface-muted)] transition-colors"
-            onClick={onClose}
-            aria-label="Fermer"
-          >
-            <X size={16} style={{ color: "var(--color-text-muted)" }} />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto">{children}</div>
-
-        {/* Footer */}
-        {footer && (
-          <div
-            className="flex items-center gap-3 px-6 border-t shrink-0"
-            style={{ height: "64px", borderColor: "var(--color-border)" }}
-          >
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Root>
   )
+}
+
+/** The sentence a screen reader reads out with the title when the modal opens. */
+export function ModalDescription({ className, ...props }: Omit<Dialog.Description.Props, "className"> & { className?: string }) {
+  return <Dialog.Description className={cn("text-[15px] text-text-secondary", className)} {...props} />
 }

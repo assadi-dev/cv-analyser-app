@@ -5,18 +5,19 @@ import { useState, useCallback } from "react"
 interface ModalState<T = undefined> {
   isOpen: boolean
   props: T | undefined
-  lockBackdrop: boolean
+  locked: boolean
 }
 
 interface UseModalOptions {
-  lockBackdrop?: boolean
+  /** Neither a click outside nor Escape closes the modal. Pass it on to `Modal`. */
+  locked?: boolean
 }
 
 export function useModal<T = undefined>(options: UseModalOptions = {}) {
   const [state, setState] = useState<ModalState<T>>({
     isOpen: false,
     props: undefined,
-    lockBackdrop: options.lockBackdrop ?? false,
+    locked: options.locked ?? false,
   })
 
   const open = useCallback((props?: T) => {
@@ -30,7 +31,7 @@ export function useModal<T = undefined>(options: UseModalOptions = {}) {
   return {
     isOpen: state.isOpen,
     modalProps: state.props,
-    lockBackdrop: state.lockBackdrop,
+    locked: state.locked,
     open,
     close,
   }

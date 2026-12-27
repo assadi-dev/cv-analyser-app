@@ -4,7 +4,10 @@ import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef 
 import { Check, ChevronDown } from "lucide-react"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { fieldSurface } from "@/components/ui/field-surface"
+import { popupItem } from "@/components/ui/popup-surface"
 import { cn } from "@/lib/utils"
+
+const OPTION = "shrink-0 gap-2 hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 
 interface ComboboxProps extends Omit<ComponentPropsWithoutRef<"button">, "value" | "onChange" | "defaultValue"> {
   value: string
@@ -56,30 +59,25 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          ref={ref}
-          type="button"
-          disabled={disabled}
-          className={cn(
-            fieldSurface,
-            "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-left",
-            !value && "text-muted-foreground",
-            className
-          )}
-          {...triggerProps}
-        >
-          <span className="truncate">{value || placeholder}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-        </button>
+      <PopoverTrigger
+        ref={ref}
+        disabled={disabled}
+        className={cn(
+          fieldSurface,
+          "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-left",
+          !value && "text-muted-foreground",
+          className
+        )}
+        {...triggerProps}
+      >
+        <span className="truncate">{value || placeholder}</span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] min-w-[240px] p-1.5 flex flex-col gap-1"
-        onOpenAutoFocus={(e) => {
-          e.preventDefault()
-          inputRef.current?.focus()
-        }}
+        aria-label={searchPlaceholder}
+        initialFocus={inputRef}
+        className="flex w-(--anchor-width) min-w-[240px] flex-col gap-1.5"
       >
         <input
           ref={inputRef}
@@ -92,21 +90,21 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             }
           }}
           placeholder={searchPlaceholder}
-          className="h-8 doigt:h-11 px-2.5 rounded-[6px] text-[12px] doigt:text-base border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none"
+          aria-label={searchPlaceholder}
+          className={cn(fieldSurface, "h-9 w-full rounded-[10px] px-2.5 doigt:h-11")}
         />
         <div className="max-h-[220px] overflow-y-auto flex flex-col gap-0.5">
           {filtered.length === 0 && (
-            <p className="text-[11px] px-2 py-1.5" style={{ color: "var(--color-text-subtle)" }}>{emptyText}</p>
+            <p className="px-2.5 py-1.5 text-sm text-muted-foreground">{emptyText}</p>
           )}
           {filtered.map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => commit(option)}
-              className="flex items-center gap-2 h-8 shrink-0 doigt:h-11 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)]"
-              style={{ color: "var(--color-text-secondary)" }}
+              className={cn(popupItem, OPTION)}
             >
-              <Check size={12} className={option === value ? "opacity-100" : "opacity-0"} style={{ color: "var(--color-primary)" }} />
+              <Check className={cn("size-4 shrink-0 text-primary", option !== value && "opacity-0")} strokeWidth={3} aria-hidden="true" />
               <span className="truncate">{option}</span>
             </button>
           ))}
@@ -114,8 +112,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             <button
               type="button"
               onClick={() => commit(normalizedQuery)}
-              className="flex items-center gap-2 h-8 shrink-0 doigt:h-11 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)] font-medium"
-              style={{ color: "var(--color-primary)" }}
+              className={cn(popupItem, OPTION, "font-semibold text-primary")}
             >
               Utiliser « {normalizedQuery} »
             </button>

@@ -4,7 +4,7 @@ title: 'Lot 8 : paramètres'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:14Z'
-updated_date: '2026-12-27T16:10:43Z'
+updated_date: '2026-12-27T18:55:24Z'
 labels:
   - refonte
 dependencies:
@@ -42,3 +42,9 @@ L'API exige aujourd'hui la clé à chaque enregistrement du service d'IA, même 
 - [ ] #11 Changer l'endpoint demande de ressaisir la clé
 - [ ] #12 En production, l'API refuse un endpoint privé ou local
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Vu pendant TASK-3 : le champ Modèle s'ouvre déjà filtré par la valeur choisie, donc la liste ne montre que ce modèle tant qu'on n'efface pas la recherche.
+<!-- SECTION:NOTES:END -->

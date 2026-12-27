@@ -37,7 +37,7 @@ export function EditCandidatureModal({
       key={candidature.id}
       mode="edit"
       title="Modifier la candidature"
-      icon={<Pencil size={15} className="text-primary" />}
+      icon={<Pencil size={18} className="text-primary" />}
       initialValues={candidatureToFormValues(candidature)}
       onClose={onClose}
       onSubmit={(values) => onSubmit(candidature.id, toUpdatePayload(candidature, values))}

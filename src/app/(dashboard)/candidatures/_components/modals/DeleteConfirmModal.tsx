@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react"
-import { Modal } from "@/components/ui/Modal"
+import { Modal, ModalDescription } from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 
 interface DeleteConfirmModalProps {
@@ -20,8 +20,10 @@ export function DeleteConfirmModal({
       open={isOpen}
       onClose={onClose}
       title="Supprimer la candidature"
-      icon={<Trash2 size={15} style={{ color: "var(--color-danger-text)" }} />}
+      icon={<Trash2 size={18} className="text-danger-text" />}
       size="md"
+      alert
+      locked={isPending}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={isPending}>
@@ -34,9 +36,9 @@ export function DeleteConfirmModal({
       }
     >
       <div className="px-6 py-5">
-        <p className="text-[14px]" style={{ color: "var(--color-text-secondary)" }}>
+        <ModalDescription>
           Cette action est irréversible. La candidature sera définitivement supprimée.
-        </p>
+        </ModalDescription>
       </div>
     </Modal>
   )

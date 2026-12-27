@@ -16,7 +16,7 @@ export function CandidatureModalFallback({ state, onClose }: CandidatureModalFal
       open
       onClose={onClose}
       title="Modifier la candidature"
-      icon={<Pencil size={15} className="text-primary" />}
+      icon={<Pencil size={18} className="text-primary" />}
       size="md"
       footer={
         <>

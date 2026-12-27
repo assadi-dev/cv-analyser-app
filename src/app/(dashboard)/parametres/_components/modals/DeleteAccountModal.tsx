@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Trash2 } from "lucide-react"
-import { Modal } from "@/components/ui/Modal"
+import { Modal, ModalDescription } from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/input"
 
@@ -29,7 +29,9 @@ export function DeleteAccountModal({ isOpen, onClose, onConfirm, isPending }: De
       onClose={handleClose}
       title="Supprimer mon compte"
       size="md"
-      icon={<Trash2 size={15} style={{ color: "var(--color-danger-text)" }} />}
+      alert
+      locked={isPending}
+      icon={<Trash2 size={18} className="text-danger-text" />}
       footer={
         <>
           <Button variant="secondary" onClick={handleClose}>
@@ -52,9 +54,9 @@ export function DeleteAccountModal({ isOpen, onClose, onConfirm, isPending }: De
           <p className="text-[13px] font-semibold" style={{ color: "var(--color-danger-text)" }}>
             Cette action est irréversible
           </p>
-          <p className="text-[12px]" style={{ color: "var(--color-danger-text)" }}>
+          <ModalDescription className="text-[13px] text-danger-text">
             Toutes vos données seront supprimées définitivement : compte et sessions, CV (fichiers compris), analyses, conversations avec l&apos;assistant, candidatures, contacts, tableau Kanban et préférences.
-          </p>
+          </ModalDescription>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="confirm-delete-account" className="text-[12px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>

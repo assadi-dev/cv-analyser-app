@@ -4,7 +4,7 @@ title: 'Lot 6 : candidatures'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T17:08:19Z'
+updated_date: '2026-12-27T18:55:09Z'
 labels:
   - refonte
 dependencies:
@@ -42,3 +42,9 @@ L'ordre du tableau reste manuel (decision-10). Le son de la colonne Acceptée es
 - [ ] #11 Un statut non enregistré remet la carte à sa place et propose de réessayer
 - [ ] #12 L'ordre des cartes d'une colonne se change à la souris, au clavier et au doigt, et il est conservé
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Reporté de TASK-3 : dans l'ajout, Échap, la croix et Annuler demandent confirmation si une saisie est en cours. Aujourd'hui Échap ne fait rien, la croix et Annuler ferment sans demander.
+<!-- SECTION:NOTES:END -->

@@ -35,6 +35,7 @@ export function RowActionButton({
     <button
       type="button"
       aria-label={label}
+      aria-description={hint}
       disabled={disabled}
       onClick={onClick}
       className={cn(
@@ -49,14 +50,12 @@ export function RowActionButton({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        {/*
-          A disabled <button> swallows pointer events, so the tooltip would
-          never open on it. The wrapper receives them instead — which is also
-          what lets the hint explain why the button does nothing.
-        */}
-        {disabled ? <span className="inline-flex">{button}</span> : button}
-      </TooltipTrigger>
+      {/*
+        A disabled <button> swallows pointer events, so the tooltip would never
+        open on it. The wrapper receives them instead, which is also what lets
+        the hint explain why the button does nothing.
+      */}
+      <TooltipTrigger render={disabled ? <span className="inline-flex">{button}</span> : button} />
       <TooltipContent>{hint ?? label}</TooltipContent>
     </Tooltip>
   )

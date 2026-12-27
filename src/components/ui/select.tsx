@@ -5,6 +5,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { fieldSurface } from "@/components/ui/field-surface"
+import { popupItem, popupSurface } from "@/components/ui/popup-surface"
 import { cn } from "@/lib/utils"
 
 /** One choice of a list. Pass the list to `Select` as `items`: the closed field shows its labels. */
@@ -68,7 +69,8 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[15px] border-2 border-contour bg-popover p-1.5 text-popover-foreground shadow-md outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            popupSurface,
+            "relative max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto",
             className
           )}
           {...props}
@@ -97,7 +99,8 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-9 w-full cursor-pointer items-center rounded-[10px] py-1.5 pr-9 pl-2.5 text-[15px] outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground doigt:min-h-11 doigt:text-base",
+        popupItem,
+        "relative pr-9 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         className
       )}
       {...props}

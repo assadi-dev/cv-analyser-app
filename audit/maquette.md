@@ -192,6 +192,7 @@ const buttonVariants = cva(
 | Check circulaire | Plein violet avec `Check` si c'est fait, contour pointillé sinon. Sur Analyser, le pointillé est ambre |
 | Carte | `Card` complet : en-tête, contenu, pied |
 | Modale | `Dialog`. Échap et la croix la ferment, avec confirmation si une saisie est en cours dans l'ajout. Le focus revient au bouton d'origine |
+| Modale dans le code | `Modal` (`src/components/ui/Modal.tsx`). `locked` : ni clic à côté ni Échap. `alert` : question à laquelle il faut répondre, Échap vaut non. La confirmation avant de perdre une saisie arrive avec TASK-7 |
 | Fiche latérale | `Sheet` à droite, pleine largeur sur mobile |
 | Confirmation d'un geste | Message en bas de l'écran, avec « Annuler » quand le geste est réversible |
 | État vide | `Empty`, avec le bouton qui permet d'en sortir |
@@ -429,7 +430,8 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 |---|---|
 | Fondations | TASK-1 |
 | Bouton, champs, cartes | TASK-2 |
-| Modales, menus, fiche latérale | TASK-3 |
+| Modales, menus, infobulles | TASK-3 |
+| `Sheet` (menu mobile, puis fiche latérale) | TASK-4, puis TASK-7 |
 | Navigation | TASK-4 |
 | Connexion, inscription | TASK-5 |
 | Dashboard | TASK-6 |
