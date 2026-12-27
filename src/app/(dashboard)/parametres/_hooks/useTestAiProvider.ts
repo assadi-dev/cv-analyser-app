@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { logError } from "@/lib/logger"
 import { useToast } from "@/hooks/useToast"
-import { testAiProvider } from "../_api/ai-provider.api"
+import { testAiProvider } from "@/api/ai-provider.api"
 
 /** How long the test button stays locked once a test is over — success or failure alike. */
 export const TEST_COOLDOWN_MS = 2000

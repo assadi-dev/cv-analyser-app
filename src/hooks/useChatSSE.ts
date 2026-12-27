@@ -3,6 +3,7 @@
 // React Compiler (Next.js 16) handles memoization automatically.
 // useCallback and useMemo are no longer needed.
 import { useEffect, useRef, useState } from "react"
+import { leaveIfSessionExpired } from "@/lib/session-expired"
 import type { ChatMessage, ChatMessageSSEStepEvent } from "@/types"
 
 export type SSEStatus = "idle" | "connecting" | "streaming" | "done" | "error"
@@ -88,6 +89,7 @@ export function useChatSSE(onEvent?: (event: ChatMessageSSEStepEvent) => void) {
             })
 
             if (!res.ok) {
+                if (res.status === 401) await leaveIfSessionExpired()
                 throw new Error(`HTTP ${res.status}`)
             }
 

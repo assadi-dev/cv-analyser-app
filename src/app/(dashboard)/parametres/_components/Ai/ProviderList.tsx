@@ -1,4 +1,4 @@
-import { AI_PROVIDERS } from "../../_lib/ai-providers.config"
+import { AI_PROVIDERS } from "@/lib/ai-provider/config"
 import { ProviderListItem } from "./ProviderListItem"
 import type { AIProvider } from "@/types"
 

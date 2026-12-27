@@ -3,7 +3,7 @@
 import { useFormContext } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { Combobox } from "@/components/ui/combobox"
-import type { UseAiModelsResult } from "../../../_hooks/useAiModels"
+import type { UseAiModelsResult } from "@/hooks/useAiModels"
 import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
 import { ModelsStatusHint } from "./ModelsStatusHint"
 

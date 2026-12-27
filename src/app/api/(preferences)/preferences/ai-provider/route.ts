@@ -3,6 +3,7 @@ import { apiExternal } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { aiProviderPreferencesValidator } from "./schema";
+import { sessionExpiredResponse } from "@/lib/route-session"
 
 export async function PUT(req: NextRequest) {
     try {
@@ -28,6 +29,8 @@ export async function PUT(req: NextRequest) {
         const res = await apiExternal.put(`/api/v1/preferences/ai-provider`, data, options)
         return NextResponse.json(res);
     } catch (error) {
+        const expired = sessionExpiredResponse(error)
+        if (expired) return expired
         return NextResponse.json({ error: "Failed to update preferences" }, { status: 500 });
     }
 }

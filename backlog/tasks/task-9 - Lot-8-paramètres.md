@@ -4,7 +4,7 @@ title: 'Lot 8 : paramètres'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:14Z'
-updated_date: '2026-12-27T19:14:03Z'
+updated_date: '2026-12-27T19:46:39Z'
 labels:
   - refonte
 dependencies:
@@ -49,4 +49,6 @@ L'API exige aujourd'hui la clé à chaque enregistrement du service d'IA, même 
 Vu pendant TASK-3 : le champ Modèle s'ouvre déjà filtré par la valeur choisie, donc la liste ne montre que ce modèle tant qu'on n'efface pas la recherche.
 
 Reporté de TASK-4 : déplacer la déconnexion de « Données & Confidentialité » vers la rubrique Compte.
+
+Réutiliser src/components/ai-provider (services, adresse, clé, modèle), déjà en place sur /bienvenue. L'API accepte déjà custom et le test d'un réglage non enregistré ; le formulaire actuel des Paramètres n'a reçu qu'une adaptation minimale.
 <!-- SECTION:NOTES:END -->

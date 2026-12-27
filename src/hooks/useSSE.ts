@@ -3,6 +3,7 @@
 // React Compiler (Next.js 16) handles memoization automatically.
 // useCallback and useMemo are no longer needed.
 import { useRef, useState } from "react"
+import { leaveIfSessionExpired } from "@/lib/session-expired"
 import type { AnalyseStep, SSEEvent } from "@/types"
 import { getApiToken } from "@/lib/api"
 
@@ -87,6 +88,7 @@ export function useSSE(onEvent?: (event: SSEEvent) => void) {
       })
 
       if (!res.ok) {
+        if (res.status === 401) await leaveIfSessionExpired()
         throw await readHttpError(res)
       }
 

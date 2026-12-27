@@ -1,6 +1,6 @@
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { AiProviderTestResult } from "../../_api/ai-provider.api"
+import type { AiProviderTestResult } from "@/api/ai-provider.api"
 
 interface ProviderStatusBadgeProps {
   result: AiProviderTestResult | null | undefined

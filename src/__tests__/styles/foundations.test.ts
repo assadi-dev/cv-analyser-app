@@ -5,7 +5,7 @@ import { resolve } from "node:path"
 import postcss from "postcss"
 import tailwind from "@tailwindcss/postcss"
 import { contrastRatio, readableInk } from "@/lib/contrast"
-import { AI_PROVIDERS } from "@/app/(dashboard)/parametres/_lib/ai-providers.config"
+import { AI_PROVIDERS } from "@/lib/ai-provider/config"
 
 /**
  * Checks the compiled stylesheet, not the source: a class that Tailwind does

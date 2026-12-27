@@ -1,8 +1,9 @@
+import { ApiRequestError } from "@/lib/api"
 import { CustomUserSession } from "@/types"
 
 export const headersStructureFromSession = async (session: Partial<CustomUserSession> | null) => {
     if (!session) {
-        throw new Error("No session found")
+        throw new ApiRequestError(401, "UNAUTHORIZED", "Authentication required")
     }
     const token = session?.user?.api?.token
     if (!token) {

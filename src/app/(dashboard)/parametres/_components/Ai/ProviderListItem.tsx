@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { ProviderBadge } from "./ProviderBadge"
-import type { AIProviderConfig } from "../../_lib/ai-providers.config"
+import type { AIProviderConfig } from "@/lib/ai-provider/config"
 
 interface ProviderListItemProps {
   provider: AIProviderConfig

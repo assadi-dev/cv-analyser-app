@@ -4,7 +4,7 @@ title: 'Lot 5 : dashboard'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T16:10:43Z'
+updated_date: '2026-12-27T19:46:39Z'
 labels:
   - refonte
 dependencies:
@@ -36,3 +36,9 @@ L'API ne fournit aujourd'hui ni statistiques, ni historique des statuts, ni obje
 - [ ] #6 Le premier jour, trois étapes remplacent les graphiques vides
 - [ ] #7 L'étape du service d'IA du premier jour ouvre la page de réglage tant qu'aucun service n'est réglé
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Aucun indicateur fiable « service d'IA réglé » : l'API donne Ollama par défaut à chaque nouvel utilisateur. À prévoir pour l'état du premier jour.
+<!-- SECTION:NOTES:END -->

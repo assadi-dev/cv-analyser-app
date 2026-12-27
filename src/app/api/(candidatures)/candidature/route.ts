@@ -2,6 +2,7 @@ import { apiExternal } from "@/lib/api"
 import { auth } from "@/lib/auth"
 import { CandidatureSummary } from "@/types"
 import { NextRequest, NextResponse } from "next/server"
+import { sessionExpiredResponse } from "@/lib/route-session"
 export const dynamic = "force-dynamic"
 
 export async function POST(request: NextRequest) {
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
         const res = await apiExternal.post<CandidatureSummary>(`/api/v1/candidatures`, body, options)
         return NextResponse.json(res)
     } catch (error) {
+        const expired = sessionExpiredResponse(error)
+        if (expired) return expired
         console.error(error)
         return NextResponse.json({ error: "Failed to create candidature" }, { status: 500 })
     }
@@ -56,6 +59,8 @@ export async function DELETE(request: NextRequest) {
         }
         return NextResponse.json({ success: true })
     } catch (error) {
+        const expired = sessionExpiredResponse(error)
+        if (expired) return expired
         console.error(error)
         return NextResponse.json({ error: "Failed to delete candidature" }, { status: 500 })
     }

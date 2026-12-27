@@ -70,6 +70,8 @@
   --contour-danger: #FECACA;
 
   --fond-page: linear-gradient(180deg, #F8F7FF 0%, #EFEBFF 55%, #E3E9FF 100%);
+  /* Monte derrière la page avec la progression : WarmBackground */
+  --fond-chaud: linear-gradient(180deg, rgba(253, 232, 243, 0) 0%, #FDE8F1 34%, #FFE9D9 62%, #FEF3C7 100%);
 }
 
 /* shadcn/tailwind.css ships the accordion keyframes but not the utilities that

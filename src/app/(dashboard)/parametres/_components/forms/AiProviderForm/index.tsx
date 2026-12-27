@@ -5,14 +5,14 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form } from "@/components/ui/form"
 import { Button } from "@/components/ui/Button"
-import { getAIProvider } from "../../../_lib/ai-providers.config"
+import { getAIProvider } from "@/lib/ai-provider/config"
 import {
   aiProviderSchema,
   getAiProviderDefaults,
   type AiProviderFormValues,
 } from "../../../_lib/ai-provider.schema"
 import { useTestAiProvider } from "../../../_hooks/useTestAiProvider"
-import { useAiModels } from "../../../_hooks/useAiModels"
+import { useAiModels } from "@/hooks/useAiModels"
 import { summarizeModels } from "../../../_lib/summarize-models"
 import { ProviderList } from "../../Ai/ProviderList"
 import { ProviderBadge } from "../../Ai/ProviderBadge"
@@ -61,7 +61,7 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
     form.setValue("ai_provider", id, { shouldDirty: true })
     form.setValue("ai_model", next.models[0] ?? "", { shouldDirty: true })
     form.setValue("ai_api_key", "", { shouldDirty: true })
-    form.setValue("ai_base_url", next.local ? next.defaultBaseUrl ?? "" : "", { shouldDirty: true })
+    form.setValue("ai_base_url", next.hasAddress ? next.defaultBaseUrl ?? "" : "", { shouldDirty: true })
   }
 
   return (
@@ -83,7 +83,7 @@ export function AiProviderForm({ profil, onSubmit, isPending }: AiProviderFormPr
 
           <div className="h-px" style={{ background: "var(--color-border)" }} />
 
-          {provider.local && <BaseUrlField />}
+          {provider.hasAddress && <BaseUrlField label={provider.local ? "URL du serveur local" : "Endpoint (adresse de l'API)"} placeholder={provider.defaultBaseUrl ?? "https://api.example.com/v1"} />}
           <ApiKeyField />
           <ModelSelectField models={models} providerLabel={provider.label} />
 

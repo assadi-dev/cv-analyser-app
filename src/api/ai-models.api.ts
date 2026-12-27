@@ -12,7 +12,7 @@ export interface FetchAiModelsParams {
   provider: AIProvider
   /** Key typed in the form but not saved yet. Empty = let the server use the saved one. */
   apiKey: string
-  /** Ollama server URL. Ignored by every other provider. */
+  /** Address of the Ollama server or custom service. Ignored by the others. */
   baseUrl: string
 }
 

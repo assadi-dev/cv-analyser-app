@@ -1,7 +1,7 @@
 "use client"
 
 import { Loader2 } from "lucide-react"
-import type { UseAiModelsResult } from "../../../_hooks/useAiModels"
+import type { UseAiModelsResult } from "@/hooks/useAiModels"
 
 interface ModelsStatusHintProps {
   models: UseAiModelsResult

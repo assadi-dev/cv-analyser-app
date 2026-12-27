@@ -409,7 +409,7 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
 | Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
 | Première utilisation | Savoir si un service d'IA est réglé et si un CV existe. Le service par défaut est Ollama en local, qui ne répond pas sur un serveur sans Ollama |
-| Service d'IA personnalisé | N'existe pas. L'API connaît six services et n'utilise l'adresse que pour Ollama. Ajouter `custom`, avec la lecture des modèles sur `GET /models`. Cette lecture peut échouer : accepter tout nom de modèle saisi |
+| Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reste à refaire dans TASK-9 avec les champs de `src/components/ai-provider` |
 | Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |
 | Environnement connu de l'interface | L'API a `environment`, l'application doit le connaître pour présélectionner Ollama |
 

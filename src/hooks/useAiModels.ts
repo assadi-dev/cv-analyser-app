@@ -4,10 +4,11 @@ import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ApiRequestError } from "@/lib/api"
 import { logError } from "@/lib/logger"
+import { isValidAddress } from "@/lib/ai-provider/address"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import type { AIProvider } from "@/types"
-import { AI_MODELS_QUERY_KEY, fetchAiModels } from "../_api/ai-models.api"
-import { getAIProvider } from "../_lib/ai-providers.config"
+import { AI_MODELS_QUERY_KEY, fetchAiModels } from "@/api/ai-models.api"
+import { getAIProvider } from "@/lib/ai-provider/config"
 
 const TYPING_DEBOUNCE_MS = 600
 const STALE_TIME_MS = 5 * 60 * 1000
@@ -18,7 +19,7 @@ interface UseAiModelsParams {
   provider: AIProvider
   /** Key currently typed in the form (may be empty). */
   apiKey: string
-  /** Base URL currently typed in the form (Ollama only). */
+  /** Address currently typed in the form (Ollama and custom service). */
   baseUrl: string
   /** Provider saved server-side — its stored key can be used when none is typed. */
   savedProvider: AIProvider | undefined
@@ -41,8 +42,14 @@ export function useAiModels({ provider, apiKey, baseUrl, savedProvider }: UseAiM
   const debouncedKey = useDebouncedValue(apiKey.trim(), TYPING_DEBOUNCE_MS)
   const debouncedBaseUrl = useDebouncedValue(baseUrl.trim(), TYPING_DEBOUNCE_MS)
 
-  // A local server needs its URL; the others need a typed key or a key saved for this provider.
-  const canFetch = config.local ? debouncedBaseUrl !== "" : debouncedKey !== "" || savedProvider === provider
+  // Right after another provider is chosen, the delayed values are still those of the
+  // previous one: asking then would send its key to the new provider.
+  const isSettled = debouncedKey === apiKey.trim() && debouncedBaseUrl === baseUrl.trim()
+  // A server of the user's needs a usable address; the others, a typed key or one saved for this provider.
+  const hasCredentials = config.hasAddress
+    ? isValidAddress(provider, debouncedBaseUrl)
+    : debouncedKey !== "" || savedProvider === provider
+  const canFetch = isSettled && hasCredentials
 
   const { data, isFetching, error } = useQuery({
     queryKey: [AI_MODELS_QUERY_KEY, provider, debouncedBaseUrl, debouncedKey],

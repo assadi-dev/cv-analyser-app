@@ -7,6 +7,7 @@
  * 3. All subsequent requests use apiFetch() which injects the token automatically.
  */
 
+import { leaveIfSessionExpired } from "@/lib/session-expired"
 import type { ApiError } from "@/types"
 
 const API_APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
@@ -94,12 +95,9 @@ export async function apiFetch<T>(
       request_id: "",
     }))
 
-    // Token expired — clear it and redirect to login
     if (res.status === 401) {
       clearApiToken()
-      if (typeof window !== "undefined") {
-        window.location.href = "/login"
-      }
+      await leaveIfSessionExpired()
     }
 
     throw new ApiRequestError(
@@ -136,14 +134,6 @@ export async function apiExternalFetch<T>(
       error: { code: "UNKNOWN", message: res.statusText, context: {} },
       request_id: "",
     }))
-
-    // Token expired — clear it and redirect to login
-    /*     if (res.status === 401) {
-          clearApiToken()
-          if (typeof window !== "undefined") {
-            window.location.href = "/login"
-          }
-        } */
 
     throw new ApiRequestError(
       res.status,

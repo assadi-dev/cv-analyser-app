@@ -1,6 +1,7 @@
 import { ApiRequestError, apiExternal } from "@/lib/api"
 import { headersStructureFromSession } from "@/lib/apiCall"
 import { auth } from "@/lib/auth"
+import { sessionExpiredResponse } from "@/lib/route-session"
 import { CVSummary, CV } from "@/types"
 import { NextRequest, NextResponse } from "next/server"
 import { CvSchema } from "./dto/cv.dto"
@@ -22,6 +23,8 @@ export async function GET(request: Request) {
         const cvs: CVSummary[] = res.map((cv: CV) => CvSchema.parse(cv))
         return NextResponse.json(cvs)
     } catch (error) {
+        const expired = sessionExpiredResponse(error)
+        if (expired) return expired
         console.error(error)
         return NextResponse.json([])
     }

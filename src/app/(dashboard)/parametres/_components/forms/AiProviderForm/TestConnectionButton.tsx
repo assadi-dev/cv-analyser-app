@@ -3,9 +3,9 @@
 import { useFormContext } from "react-hook-form"
 import { Zap } from "lucide-react"
 import { Button } from "@/components/ui/Button"
-import { getAIProvider } from "../../../_lib/ai-providers.config"
+import { getAIProvider } from "@/lib/ai-provider/config"
 import type { AIProvider } from "@/types"
-import type { AiProviderTestResult } from "../../../_api/ai-provider.api"
+import type { AiProviderTestResult } from "@/api/ai-provider.api"
 import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
 
 interface TestConnectionButtonProps {

@@ -1,8 +1,10 @@
 import { apiExternal, ApiRequestError } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
+import { aiProviderPreferencesValidator } from "../schema";
 
-// No body: the backend tests whatever provider config is currently saved.
+// With settings in the body, the backend tests them and saves nothing.
+// Without, it tests the settings already saved.
 export async function POST(req: NextRequest) {
     try {
         const session = await auth.api.getSession({
@@ -16,7 +18,14 @@ export async function POST(req: NextRequest) {
             }
         }
 
-        const res = await apiExternal.post(`/api/v1/preferences/ai-provider/test`, {}, options)
+        const body = await req.json().catch(() => null)
+        const isDraft = body !== null && Object.keys(body).length > 0
+        const draft = isDraft ? aiProviderPreferencesValidator.body(body) : null
+        if (draft && !draft.success) {
+            return NextResponse.json({ error: { code: "BAD_REQUEST", message: "Invalid AI settings" } }, { status: 400 })
+        }
+
+        const res = await apiExternal.post(`/api/v1/preferences/ai-provider/test`, draft?.data ?? null, options)
         return NextResponse.json(res);
     } catch (error) {
         // Relay the backend's real status/message instead of a blanket 500 —

@@ -27,7 +27,7 @@ export interface User {
 
 // ─── AI Providers ────────────────────────────────────────────────────────────
 
-export type AIProvider = "openai" | "anthropic" | "groq" | "mistral" | "openrouter" | "ollama"
+export type AIProvider = "openai" | "anthropic" | "groq" | "mistral" | "openrouter" | "ollama" | "custom"
 
 // ─── CV ──────────────────────────────────────────────────────────────────────
 

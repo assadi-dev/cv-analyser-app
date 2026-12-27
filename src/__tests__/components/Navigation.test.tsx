@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect, vi } from "vitest"
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
@@ -106,10 +106,17 @@ describe("ways out", () => {
 })
 
 describe("signing out, from the settings", () => {
-  it("goes to the login page", async () => {
+  const assign = vi.fn()
+  beforeEach(() => {
+    assign.mockClear()
+    vi.stubGlobal("location", { assign })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("loads the login page afresh", async () => {
     render(<DataSection onDeleteAccountRequest={vi.fn()} />)
     await userEvent.click(screen.getByRole("button", { name: "Déconnexion" }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/login"))
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login"))
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 
@@ -118,6 +125,6 @@ describe("signing out, from the settings", () => {
     render(<DataSection onDeleteAccountRequest={vi.fn()} />)
     await userEvent.click(screen.getByRole("button", { name: "Déconnexion" }))
     await waitFor(() => expect(toastError).toHaveBeenCalled())
-    expect(push).not.toHaveBeenCalled()
+    expect(assign).not.toHaveBeenCalled()
   })
 })

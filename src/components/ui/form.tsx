@@ -95,7 +95,8 @@ function FormLabel({ className, ...props }: React.ComponentProps<"label">) {
 
   return (
     <Label
-      className={cn(error && "text-destructive", className)}
+      // A block: an inline label ignores the space that FormItem puts under it.
+      className={cn("block w-fit", error && "text-destructive", className)}
       htmlFor={formItemId}
       {...props}
     />

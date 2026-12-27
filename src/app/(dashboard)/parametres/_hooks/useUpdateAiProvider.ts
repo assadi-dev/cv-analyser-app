@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { logError } from "@/lib/logger"
 import { useToast } from "@/hooks/useToast"
 import { ME_QUERY_KEY } from "../_api/profil.api"
-import { updateAiProvider } from "../_api/ai-provider.api"
+import { updateAiProvider } from "@/api/ai-provider.api"
 import type { User } from "@/types"
 import type { AiProviderFormValues } from "../_lib/ai-provider.schema"
 

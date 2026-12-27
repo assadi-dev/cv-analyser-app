@@ -5,7 +5,9 @@
 
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
+import { getSessionCookie } from "better-auth/cookies"
 import { auth } from "@/lib/auth"
+import { loginUrl } from "@/lib/login-url"
 import { AppShell } from "@/components/layout/AppShell"
 
 export default async function DashboardLayout({
@@ -13,10 +15,12 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const requestHeaders = await headers()
+  const session = await auth.api.getSession({ headers: requestHeaders })
 
   if (!session) {
-    redirect("/login")
+    // A cookie without a session: it has just ended. No cookie: never signed in, or long ago.
+    redirect(loginUrl(getSessionCookie(requestHeaders) ? "expiree" : "requise"))
   }
 
   return <AppShell>{children}</AppShell>

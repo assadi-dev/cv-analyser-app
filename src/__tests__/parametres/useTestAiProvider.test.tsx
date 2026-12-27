@@ -3,14 +3,14 @@ import type { ReactNode } from "react"
 import { renderHook, act } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
-vi.mock("../../app/(dashboard)/parametres/_api/ai-provider.api", () => ({
+vi.mock("@/api/ai-provider.api", () => ({
   testAiProvider: vi.fn(),
 }))
 
 const toast = { error: vi.fn(), success: vi.fn() }
 vi.mock("@/hooks/useToast", () => ({ useToast: () => toast }))
 
-import { testAiProvider } from "../../app/(dashboard)/parametres/_api/ai-provider.api"
+import { testAiProvider } from "@/api/ai-provider.api"
 import {
   TEST_COOLDOWN_MS,
   useTestAiProvider,

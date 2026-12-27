@@ -2,6 +2,7 @@ import { apiExternal } from "@/lib/api";
 import { headersStructureFromSession } from "@/lib/apiCall";
 import { auth } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
+import { sessionExpiredResponse } from "@/lib/route-session"
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,8 @@ export const GET = async (req: NextRequest, { params }: { params: Promise<ChatHi
         const title = `Chat ${id}`
         return NextResponse.json({ conversation_id: id, title: title, messages: messages });
     } catch (error) {
+        const expired = sessionExpiredResponse(error)
+        if (expired) return expired
         return NextResponse.json({ error: "Failed to fetch chat history" }, { status: 500 });
     }
 }

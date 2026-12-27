@@ -66,10 +66,6 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     },
-    linkedin: {
-      clientId: process.env.LINKEDIN_CLIENT_ID!,
-      clientSecret: process.env.LINKEDIN_CLIENT_SECRET!,
-    },
   },
 
   // ── Account deletion ──────────────────────────────────────────────────────
@@ -116,10 +112,11 @@ export const exchangeToken = async (user: any) => {
   // Token exchange with FastAPI — one call, then FastAPI is autonomous
   let token = null
   let expires_at = null
+  const [firstName = "", ...lastName] = (user.name ?? "").trim().split(/\s+/)
   const encryptedData = await sendEncryptedCredentials({
     email: user.email,
-    first_name: user.name?.split(" ")[0] || "",
-    last_name: user.name?.split(" ")[1] || "",
+    first_name: firstName,
+    last_name: lastName.join(" "),
     auth_provider: "email",
   })
 

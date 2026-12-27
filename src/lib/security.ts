@@ -92,7 +92,7 @@ type EncryptedUserData = {
     first_name: string;
     last_name: string;
     professional_title?: string | null;
-    auth_provider: "email" | "google" | "linkedin";
+    auth_provider: "email" | "google";
 }
 export const sendEncryptedCredentials = async (data: EncryptedUserData): Promise<EncryptedData | null | undefined> => {
     const encryptedData = await dataToEncryption(data)

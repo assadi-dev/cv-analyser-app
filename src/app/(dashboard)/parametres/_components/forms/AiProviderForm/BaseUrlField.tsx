@@ -6,7 +6,12 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
 
-export function BaseUrlField() {
+interface BaseUrlFieldProps {
+  label: string
+  placeholder: string
+}
+
+export function BaseUrlField({ label, placeholder }: BaseUrlFieldProps) {
   const form = useFormContext<AiProviderFormValues>()
 
   return (
@@ -16,14 +21,14 @@ export function BaseUrlField() {
       render={({ field }) => (
         <FormItem>
           <FormLabel className="text-[12px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>
-            URL du serveur local
+            {label}
           </FormLabel>
           <InputGroup>
             <InputGroupAddon>
               <Globe />
             </InputGroupAddon>
             <FormControl>
-              <InputGroupInput placeholder="http://localhost:11434" {...field} />
+              <InputGroupInput placeholder={placeholder} {...field} />
             </FormControl>
           </InputGroup>
           <FormMessage className="text-[11px]" />
