@@ -297,7 +297,8 @@ Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4
 - Même effet avec le bouton « Déplacer », pour ne pas réserver la fête à la souris. Aucun effet depuis la vue Liste.
 - « Annuler » arrête les confettis et le son.
 - `disableForReducedMotion: true` coupe les confettis si le système demande moins d'animations.
-- **Son** : fichier fourni par le propriétaire du projet, volume à 60 %, coupé à 3 secondes. Le navigateur peut le bloquer avant la première interaction avec la page : ignorer cette erreur.
+- **Son** : [`sons/candidature-acceptee.mp3`](sons/candidature-acceptee.mp3), 1,8 s, 35 Ko, joué à 60 % du volume. Aucun minuteur : le fichier s'arrête seul. Une nouvelle carte acceptée le reprend au début. Le navigateur peut le bloquer avant la première interaction avec la page : ignorer cette erreur.
+- Ce fichier est celui fourni par le propriétaire du projet (`freesound_community-tada-fanfare-a-6313.mp3`), sans modification.
 
 ### Paramètres
 

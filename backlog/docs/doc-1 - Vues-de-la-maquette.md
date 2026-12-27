@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T16:10:42Z'
+updated_date: '2026-12-27T17:08:19Z'
 tags:
   - refonte
   - maquette
@@ -38,7 +38,7 @@ Le contenu a été validé sur la première maquette. Ces écrans en sont la ver
 
 ### Candidatures
 
-La page a été validée le 27 décembre 2026. Le son de la colonne Acceptée attend son fichier audio. Tâche : TASK-7.
+La page a été validée le 27 décembre 2026. Le son de la colonne Acceptée est dans `audit/sons/candidature-acceptee.mp3`. Tâche : TASK-7.
 
 | Écran | Repère dans la maquette | Capture |
 |---|---|---|

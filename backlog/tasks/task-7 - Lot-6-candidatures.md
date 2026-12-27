@@ -4,7 +4,7 @@ title: 'Lot 6 : candidatures'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T16:45:04Z'
+updated_date: '2026-12-27T17:08:19Z'
 labels:
   - refonte
 dependencies:
@@ -24,7 +24,7 @@ ordinal: 7000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 La page réunit la liste et le kanban, qui était sur le dashboard. L'ajout passe à cinq étapes pour séparer le CV de l'offre et les notes des contacts. La fiche latérale remplace les cinq icônes de chaque ligne.
 
-L'ordre du tableau reste manuel (decision-10). Le son de la colonne Acceptée attend le fichier audio du propriétaire du projet.
+L'ordre du tableau reste manuel (decision-10). Le son de la colonne Acceptée est prêt : audit/sons/candidature-acceptee.mp3.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
