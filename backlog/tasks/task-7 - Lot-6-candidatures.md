@@ -4,7 +4,7 @@ title: 'Lot 6 : candidatures'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T15:38:10Z'
+updated_date: '2026-12-27T16:45:04Z'
 labels:
   - refonte
 dependencies:
@@ -24,7 +24,7 @@ ordinal: 7000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 La page réunit la liste et le kanban, qui était sur le dashboard. L'ajout passe à cinq étapes pour séparer le CV de l'offre et les notes des contacts. La fiche latérale remplace les cinq icônes de chaque ligne.
 
-À trancher avant de coder : ordre manuel ou automatique du tableau. Le son de la colonne Acceptée attend le fichier audio du propriétaire du projet.
+L'ordre du tableau reste manuel (decision-10). Le son de la colonne Acceptée attend le fichier audio du propriétaire du projet.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -40,4 +40,5 @@ La page réunit la liste et le kanban, qui était sur le dashboard. L'ajout pass
 - [ ] #9 Confettis : un tir vers Entretien, trois tirs et un son de 3 secondes au plus vers Acceptée, aucun si le système réduit les animations
 - [ ] #10 Chargement, erreur et absence de candidature ont chacun leur écran
 - [ ] #11 Un statut non enregistré remet la carte à sa place et propose de réessayer
+- [ ] #12 L'ordre des cartes d'une colonne se change à la souris, au clavier et au doigt, et il est conservé
 <!-- AC:END -->

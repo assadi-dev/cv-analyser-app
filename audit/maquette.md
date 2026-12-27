@@ -68,7 +68,8 @@ Une interface chaleureuse et un peu ludique, construite avec les composants shad
   --accent: #EDE9FE;
   --accent-foreground: #5B21B6;
   --border: #E4DFFA;
-  --input: #D5CDF6;
+  --input: #8F80D0;   /* bordure des champs */
+  --contour: #D5CDF6; /* bordure des boutons blancs et des éléments décoratifs */
   --ring: #8B5CF6;
   --destructive: oklch(.577 .245 27.325);
   --warning: #FEF3C7;
@@ -77,6 +78,8 @@ Une interface chaleureuse et un peu ludique, construite avec les composants shad
   --relief-doux: #C4B5FD; /* tranche des boutons blancs */
 }
 ```
+
+`--contour` s'ajoute aux variables shadcn : la déclarer dans `@theme inline` avec `--color-contour: var(--contour)`. `--input` donne 3,4 pour 1 sur blanc, au-dessus du minimum de 3 pour un contrôle.
 
 L'ambre (`--warning`) signale ce qui reste à ajouter au CV. Il ne sert pas de décoration.
 
@@ -116,7 +119,18 @@ La couche chaude monte quand l'utilisateur progresse : demandes couvertes sur An
 
 - Largeur maximale de 1 240 px, marges de 16 px sur mobile et 32 px à partir de 768 px.
 - 16 px entre les cartes.
-- Vérifiée de 390 à 1 440 px, sans défilement horizontal de la page.
+- Vérifiée de 360 à 1 440 px, sans défilement horizontal de la page.
+
+### Taille des contrôles
+
+Sous 1 024 px, ou sur un écran tactile, tout contrôle offre une zone d'au moins 44 sur 44 px. Seuls les liens placés dans une phrase font exception. Sur ordinateur, les tailles ne changent pas.
+
+```css
+@custom-variant doigt { @media (width < 64rem), (pointer: coarse) { @slot; } }
+```
+
+- **Le contrôle grandit** : petits boutons, pastille de statut, onglets, choix segmentés, bouton « Déplacer ».
+- **Seule la zone tactile grandit**, avec un `::after` invisible : nom d'une entreprise, étapes de l'ajout, œil du mot de passe, cases à cocher.
 
 ### Mouvement
 
@@ -136,20 +150,20 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [--relief:var(--relief-fort)] hover:bg-primary-hover",
-        outline: "border-2 border-input bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
-        secondary: "bg-secondary text-secondary-foreground [--relief:var(--relief-doux)] hover:bg-input",
-        ghost: "border-2 border-input bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
+        outline: "border-2 border-contour bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
+        secondary: "bg-secondary text-secondary-foreground [--relief:var(--relief-doux)] hover:bg-contour",
+        ghost: "border-2 border-contour bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
         destructive: "border-2 border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] [--relief:#FCA5A5] hover:bg-[#FEE2E2]",
         link: "text-primary shadow-none underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 gap-2 rounded-[15px] px-4 text-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-4.5",
-        xs: "h-8 gap-1.5 rounded-[11px] px-2.5 text-xs [--tranche:2px] [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-10 gap-1.5 rounded-[14px] px-3.5 text-sm [--tranche:3px] [&_svg:not([class*='size-'])]:size-4",
+        xs: "h-8 gap-1.5 rounded-[11px] px-2.5 text-xs [--tranche:2px] doigt:h-11 doigt:rounded-[14px] doigt:px-3.5 doigt:text-sm doigt:[--tranche:3px] [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-10 doigt:h-11 gap-1.5 rounded-[14px] px-3.5 text-sm [--tranche:3px] [&_svg:not([class*='size-'])]:size-4",
         lg: "h-13 gap-2.5 rounded-[18px] px-5 text-[17px] [--tranche:5px] [&_svg:not([class*='size-'])]:size-5.5",
         icon: "size-11 rounded-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-5",
-        "icon-xs": "size-8 rounded-[11px] [--tranche:2px] [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-10 rounded-[14px] [--tranche:3px] [&_svg:not([class*='size-'])]:size-4.5",
+        "icon-xs": "size-8 doigt:size-11 rounded-[11px] [--tranche:2px] [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-10 doigt:size-11 rounded-[14px] [--tranche:3px] [&_svg:not([class*='size-'])]:size-4.5",
         "icon-lg": "size-11 rounded-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-5",
       },
     },
@@ -167,7 +181,7 @@ const buttonVariants = cva(
 
 | Élément | Règle |
 |---|---|
-| Champs et listes | 44 px de haut, coins de 15 px, bordure de 2 px, texte de 16 px dans Candidatures |
+| Champs et listes | 44 px de haut, coins de 15 px, bordure `--input` de 2 px, texte de 16 px dans Candidatures |
 | Choix segmenté (Liste / Tableau, type de score) | `ToggleGroup` plat sur fond lavande, option active en blanc. Ce n'est pas un bouton d'action, donc pas de relief |
 | Choix en pastilles (échéance, demandes de l'offre) | `ToggleGroup` en relief, enfoncé quand il est actif |
 | Check circulaire | Plein violet avec `Check` si c'est fait, contour pointillé sinon. Sur Analyser, le pointillé est ambre |
@@ -223,9 +237,10 @@ Jusqu'à 8 candidatures, l'objectif s'affiche en checks circulaires. Au-delà, e
 
 ### Candidatures
 
-- **Deux affichages** des mêmes données : Liste (par défaut) et Tableau (kanban). Recherche, contrat et tri s'appliquent aux deux.
+- **Deux affichages** des mêmes données : Liste (par défaut) et Tableau (kanban). La recherche et le contrat s'appliquent aux deux. Le tri n'existe que dans la Liste.
 - **Liste** : entreprise, poste, score, date d'envoi, statut. Le statut se change sur la ligne. Sur mobile, chaque ligne devient un bloc.
-- **Tableau** : cinq colonnes. Une carte se déplace en la glissant ou avec son bouton « Déplacer », utilisable au clavier et au doigt. Sur mobile, les colonnes défilent horizontalement.
+- **Tableau** : cinq colonnes. L'ordre des cartes est manuel. Une carte se glisse vers une autre colonne ou à une autre place, et un trait montre où elle ira. Son bouton « Déplacer », utilisable au clavier et au doigt, propose les statuts, puis « Monter » et « Descendre ». Sur mobile, les colonnes défilent horizontalement.
+- **Place d'une carte** : à l'endroit où on la dépose. Avec le bouton « Déplacer » ou à l'ajout, elle va en fin de colonne, comme le fait déjà l'API. Un changement de place s'annule et ne lance pas de confettis.
 - **Fiche latérale** : ouverte par le nom de l'entreprise. Elle regroupe statut, score, documents, informations, modification et suppression, à la place des cinq icônes de chaque ligne.
 - **Offre sans score** : le bouton « Analyser » prend la place du score.
 - **Objectif de la semaine** repris en haut de page. Il avance quand une candidature passe à « Envoyée ».
@@ -388,20 +403,21 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | Service d'IA personnalisé | N'existe pas. L'API connaît six services et n'utilise l'adresse que pour Ollama. Ajouter `custom`, avec la lecture des modèles sur `GET /models`. Cette lecture peut échouer : accepter tout nom de modèle saisi |
 | Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |
 | Environnement connu de l'interface | L'API a `environment`, l'application doit le connaître pour présélectionner Ollama |
-| Tri du tableau | L'API garde un ordre manuel (`position`), la maquette trie automatiquement |
 
 L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.
 
-## Décisions à prendre avant de coder
+## Décisions prises avant de coder
 
-1. **Base UI dans l'application.** La maquette l'utilise, mais le code repose sur Radix et l'inspection conseillait d'y rester. Migrer, ou garder Radix avec le même style ?
-2. **Ordre du tableau.** Manuel comme aujourd'hui, ou trié ?
-3. **Bordure des champs.** `#D5CDF6` sur blanc donne 1,5 pour 1, sous le minimum de 3 recommandé pour un contrôle. La foncer changerait un peu l'aspect.
-4. **Contrôles de moins de 44 px** au doigt : pastille de statut (36 px), petit bouton « Analyser » (32 px). Les agrandir sur mobile ?
+Validées le 27 décembre 2026.
+
+1. **Base UI dans l'application.** On migre, un composant à la fois. Radix et Base UI cohabitent jusqu'au dernier. Voir decision-11.
+2. **Ordre du tableau.** Manuel, comme aujourd'hui. Voir decision-10.
+3. **Bordure des champs.** `#8F80D0` au lieu de `#D5CDF6`. Voir decision-16.
+4. **Contrôles au doigt.** 44 px au moins sur mobile et tablette. Voir decision-16.
 
 ## Correspondance avec les tâches
 
-La maquette remplace trois choix de l'inspection : la police (Inter), le rayon des boutons et la barre latérale sur ordinateur.
+La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le rayon des boutons et la barre latérale sur ordinateur.
 
 | Partie de ce document | Tâche |
 |---|---|
