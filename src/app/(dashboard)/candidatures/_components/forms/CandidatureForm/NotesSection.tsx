@@ -10,7 +10,7 @@ export function NotesSection() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <p className="text-[12px] font-bold text-[#374151] tracking-[0.3px]">Notes personnelles</p>
+      <p className="text-[12px] font-bold text-text-secondary tracking-[0.3px]">Notes personnelles</p>
       <FormField
         control={form.control}
         name="notes"
@@ -20,7 +20,7 @@ export function NotesSection() {
               <Textarea
                 {...field}
                 placeholder="Remarques, motivations, points à préparer..."
-                className="min-h-[160px] flex-1 rounded-[10px] bg-white border-[#E2E8F0] text-[12px] text-[#374151] placeholder:text-[#94A3B8] focus-visible:ring-1 focus-visible:ring-[#7C3AED]/30 focus-visible:ring-offset-0 resize-none"
+                className="min-h-[160px] flex-1 rounded-[10px] bg-white border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 resize-none"
               />
             </FormControl>
           </FormItem>

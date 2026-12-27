@@ -20,7 +20,7 @@ export function Switch({ checked, onChange, label, disabled, className }: Switch
         onClick={() => onChange(!checked)}
         className={cn(
           "relative w-[38px] h-[22px] rounded-full transition-colors duration-200",
-          checked ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]",
+          checked ? "bg-[var(--color-primary)]" : "bg-input",
         )}
       >
         <span

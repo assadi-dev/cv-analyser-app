@@ -127,7 +127,7 @@ export default function BoardView({
 
                 {cards.length === 0 && (
                   // Keeps the column a visible drop target once it empties out.
-                  <p className="px-1 py-6 text-center text-[11px] text-slate-400">
+                  <p className="px-1 py-6 text-center text-[11px] text-text-secondary">
                     Déposez une candidature ici
                   </p>
                 )}

@@ -15,10 +15,10 @@ export function JobDescriptionSection({ required = true }: JobDescriptionSection
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <p className="text-[12px] font-bold text-[#374151] tracking-[0.3px]">
+      <p className="text-[12px] font-bold text-text-secondary tracking-[0.3px]">
         Fiche de poste
         {required && (
-          <span className="ml-1 text-[#EF4444]" aria-hidden="true">*</span>
+          <span className="ml-1 text-danger-text" aria-hidden="true">*</span>
         )}
       </p>
       <FormField
@@ -31,7 +31,7 @@ export function JobDescriptionSection({ required = true }: JobDescriptionSection
                 {...field}
                 placeholder="Collez la description du poste ici (missions, compétences, expérience requise)..."
                 aria-required={required}
-                className="min-h-[200px] flex-1 rounded-[10px] bg-white border-[#E2E8F0] text-[12px] text-[#374151] placeholder:text-[#94A3B8] focus-visible:ring-1 focus-visible:ring-[#7C3AED]/30 focus-visible:ring-offset-0 resize-none leading-[1.5]"
+                className="min-h-[200px] flex-1 rounded-[10px] bg-white border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 resize-none leading-[1.5]"
               />
             </FormControl>
             <FormMessage className="mt-1 text-[11px]" />

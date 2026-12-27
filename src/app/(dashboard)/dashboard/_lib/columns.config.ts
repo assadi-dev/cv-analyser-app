@@ -16,10 +16,9 @@ import type { CandidatureStatus } from "@/types"
  * Two of these classes exist to disarm defaults the vendored column carries,
  * without editing it:
  *
- *   `border-<tone>-200` — Dice UI ships a bare `border`, and in Tailwind v4
- *   that is a width only: the colour falls through to `currentColor`, drawing
- *   a near-black outline around every column. Each column therefore names its
- *   own border colour, a soft shade of the tone of its dot and badge.
+ *   `border-transparent` — Dice UI ships a bare `border`, which picks up the
+ *   app's default border colour. The columns are told apart by their surface
+ *   alone, without an outline.
  *
  *   `dark:bg-kanban-*` — the same colour repeated under `dark:`, which looks
  *   redundant and is not. Dice UI ships `dark:bg-zinc-900`; declaring our own
@@ -43,41 +42,41 @@ export const BOARD_COLUMNS: BoardColumnConfig[] = [
   {
     status: "to_send",
     label: "À envoyer",
-    surface: "border-slate-200 bg-kanban-to-send dark:bg-kanban-to-send",
-    dot: "bg-slate-500",
-    text: "text-slate-700",
-    badge: "bg-slate-200 text-slate-700",
+    surface: "border-transparent bg-kanban-to-send dark:bg-kanban-to-send",
+    dot: "bg-neutral",
+    text: "text-neutral-text",
+    badge: "bg-card text-neutral-text",
   },
   {
     status: "sent",
     label: "Envoyée",
-    surface: "border-blue-200 bg-kanban-sent dark:bg-kanban-sent",
-    dot: "bg-blue-500",
-    text: "text-blue-700",
-    badge: "bg-blue-200 text-blue-800",
+    surface: "border-transparent bg-kanban-sent dark:bg-kanban-sent",
+    dot: "bg-info",
+    text: "text-info-text",
+    badge: "bg-card text-info-text",
   },
   {
     status: "interview",
     label: "Entretien",
-    surface: "border-violet-200 bg-kanban-interview dark:bg-kanban-interview",
-    dot: "bg-violet-500",
-    text: "text-violet-700",
-    badge: "bg-violet-200 text-violet-800",
+    surface: "border-transparent bg-kanban-interview dark:bg-kanban-interview",
+    dot: "bg-purple",
+    text: "text-purple-text",
+    badge: "bg-card text-purple-text",
   },
   {
     status: "rejected",
     label: "Refusée",
-    surface: "border-red-200 bg-kanban-rejected dark:bg-kanban-rejected",
-    dot: "bg-red-500",
-    text: "text-red-700",
-    badge: "bg-red-200 text-red-800",
+    surface: "border-transparent bg-kanban-rejected dark:bg-kanban-rejected",
+    dot: "bg-danger",
+    text: "text-danger-text",
+    badge: "bg-card text-danger-text",
   },
   {
     status: "accepted",
     label: "Acceptée",
-    surface: "border-emerald-200 bg-kanban-accepted dark:bg-kanban-accepted",
-    dot: "bg-emerald-500",
-    text: "text-emerald-700",
-    badge: "bg-emerald-200 text-emerald-800",
+    surface: "border-transparent bg-kanban-accepted dark:bg-kanban-accepted",
+    dot: "bg-success",
+    text: "text-success-text",
+    badge: "bg-card text-success-text",
   },
 ]

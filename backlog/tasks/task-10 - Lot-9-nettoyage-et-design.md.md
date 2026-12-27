@@ -4,7 +4,7 @@ title: 'Lot 9 : nettoyage et design.md'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:15Z'
-updated_date: '2026-12-27T16:45:04Z'
+updated_date: '2026-12-27T17:48:50Z'
 labels:
   - refonte
 dependencies:
@@ -31,3 +31,9 @@ Composants inutilisés et mise à jour de .claude/design.md.
 - [ ] #2 .claude/design.md décrit le design livré
 - [ ] #3 Aucun paquet Radix ne reste dans les dépendances
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+La suppression des composants inutilisés est validée (decision-17). Refaire la liste au moment de TASK-10.
+<!-- SECTION:NOTES:END -->

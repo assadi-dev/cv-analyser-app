@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
-import { Toaster } from "sonner"
+import { MotionProvider } from "@/components/providers/MotionProvider"
 import { QueryProvider } from "@/components/providers/QueryProvider"
-import "./globals.css"
+import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { fontVariables } from "./fonts"
+import "./globals.css"
 
 export const metadata: Metadata = {
   title: { default: "MatchCV", template: "%s | MatchCV" },
@@ -16,16 +18,18 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={fontVariables}>
       <body>
-        <Toaster richColors position="bottom-right" />
-        <TooltipProvider>
-          <NuqsAdapter>
-            <QueryProvider>
-              {children}
-            </QueryProvider>
-          </NuqsAdapter>
-        </TooltipProvider>
+        <Toaster position="bottom-right" />
+        <MotionProvider>
+          <TooltipProvider>
+            <NuqsAdapter>
+              <QueryProvider>
+                {children}
+              </QueryProvider>
+            </NuqsAdapter>
+          </TooltipProvider>
+        </MotionProvider>
       </body>
     </html>
   )

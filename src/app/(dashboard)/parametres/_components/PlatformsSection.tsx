@@ -26,7 +26,7 @@ export function PlatformsSection({ favPlatforms, onToggle }: PlatformsSectionPro
                 "flex items-center gap-2 h-11 px-3.5 rounded-[10px] text-[13px] transition-all border",
                 active
                   ? "border-[var(--color-info)] bg-[var(--color-info-light)] text-[var(--color-info-text)] font-semibold"
-                  : "border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]"
+                  : "border-contour bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]"
               )}
             >
               <span className="flex-1 text-left truncate">{platform}</span>

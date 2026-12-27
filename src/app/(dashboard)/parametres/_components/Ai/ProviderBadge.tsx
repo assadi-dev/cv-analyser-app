@@ -1,3 +1,5 @@
+import { readableInk } from "@/lib/contrast"
+
 interface ProviderBadgeProps {
   label: string
   color: string
@@ -12,8 +14,8 @@ const SIZES = {
 export function ProviderBadge({ label, color, size = "sm" }: ProviderBadgeProps) {
   return (
     <div
-      className={`${SIZES[size]} flex items-center justify-center shrink-0 font-black text-white`}
-      style={{ background: color }}
+      className={`${SIZES[size]} flex items-center justify-center shrink-0 font-black`}
+      style={{ background: color, color: readableInk(color) }}
     >
       {label.slice(0, 2)}
     </div>

@@ -26,7 +26,7 @@ export function CandidatureStepper({
   return (
     <nav
       aria-label="Progression"
-      className="shrink-0 border-b border-[#F1F5F9] bg-white px-6 py-4"
+      className="shrink-0 border-b border-border-muted bg-white px-6 py-4"
     >
       <ol className="flex items-center">
         {steps.map((step, index) => {
@@ -48,7 +48,7 @@ export function CandidatureStepper({
                       "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-colors duration-200",
                       isCurrent && "bg-gradient-primary text-white ring-4 ring-primary-light",
                       isDone && "bg-primary text-white group-hover:bg-primary-hover",
-                      !isDone && !isCurrent && "bg-[#F1F5F9] text-[#94A3B8]"
+                      !isDone && !isCurrent && "bg-neutral-light text-muted-foreground"
                     )}
                   >
                     {isDone ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : index + 1}
@@ -56,8 +56,8 @@ export function CandidatureStepper({
                   <span
                     className={cn(
                       "text-[12px] font-semibold transition-colors duration-200",
-                      isCurrent ? "text-[#1E293B]" : "text-[#94A3B8]",
-                      isDone && "text-[#475569]",
+                      isCurrent ? "text-foreground" : "text-muted-foreground",
+                      isDone && "text-muted-foreground",
                       // On a phone only the current label fits.
                       !isCurrent && "hidden sm:inline"
                     )}
@@ -70,7 +70,7 @@ export function CandidatureStepper({
               {index < steps.length - 1 && (
                 <li
                   role="presentation"
-                  className="mx-3 h-[2px] flex-1 overflow-hidden rounded-full bg-[#E2E8F0]"
+                  className="mx-3 h-[2px] flex-1 overflow-hidden rounded-full bg-border"
                 >
                   <motion.span
                     className="block h-full origin-left bg-primary"

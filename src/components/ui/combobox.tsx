@@ -61,12 +61,11 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           type="button"
           disabled={disabled}
           className={cn(
-            "h-10 w-full px-3 rounded-[8px] text-[13px] border outline-none flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed",
+            "h-10 w-full px-3 rounded-[8px] text-[13px] border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed",
             className
           )}
           style={{
             background: "var(--color-surface-muted)",
-            borderColor: "var(--color-border)",
             color: value ? "var(--color-text-secondary)" : "var(--color-text-subtle)",
           }}
           {...triggerProps}
@@ -94,8 +93,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             }
           }}
           placeholder={searchPlaceholder}
-          className="h-8 px-2.5 rounded-[6px] text-[12px] border outline-none"
-          style={{ borderColor: "var(--color-border)" }}
+          className="h-8 px-2.5 rounded-[6px] text-[12px] border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none"
         />
         <div className="max-h-[220px] overflow-y-auto flex flex-col gap-0.5">
           {filtered.length === 0 && (

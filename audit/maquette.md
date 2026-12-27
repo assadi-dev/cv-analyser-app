@@ -47,7 +47,10 @@ Une interface chaleureuse et un peu ludique, construite avec les composants shad
 
 ### Couleurs
 
-À placer dans `src/app/globals.css`. Les teintes de marque reprennent celles de l'application.
+En place dans `src/app/globals.css` depuis TASK-1. Les teintes de marque reprennent celles de l'application.
+
+- Les pastilles et colonnes de statut utilisent `neutral`, `info`, `purple`, `danger` et `success`, chacun avec `-light` (pastille) et `-text`.
+- Dans l'application, `bg-warning` est l'ambre vif des points (`#FBBF24`). L'ambre clair de la maquette s'écrit `bg-warning-light text-warning-text`.
 
 ```css
 :root {

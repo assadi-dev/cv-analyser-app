@@ -25,13 +25,13 @@ export function StepLayout({ left, right }: StepLayoutProps) {
       <div
         className={cn(
           "flex flex-col gap-5 bg-white p-6 md:min-h-0 md:overflow-y-auto",
-          right && "md:border-r md:border-[#F1F5F9]"
+          right && "md:border-r md:border-border-muted"
         )}
       >
         {left}
       </div>
       {right && (
-        <div className="flex flex-col gap-5 bg-[#FAFAFA] p-6 md:min-h-0 md:overflow-y-auto">
+        <div className="flex flex-col gap-5 bg-muted p-6 md:min-h-0 md:overflow-y-auto">
           {right}
         </div>
       )}

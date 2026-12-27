@@ -30,7 +30,7 @@ export function JobDescriptionCard({
   return (
     <Card className="flex-1 flex flex-col gap-4 justify-between">
       <CardHeader
-        icon={<Briefcase size={15} className="text-[#8B5CF6]" />}
+        icon={<Briefcase size={15} className="text-purple" />}
         title="Fiche de Poste"
       />
 

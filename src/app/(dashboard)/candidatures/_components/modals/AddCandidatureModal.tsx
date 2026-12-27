@@ -21,7 +21,7 @@ export function AddCandidatureModal({ isOpen, onClose, onSubmit, isPending, init
     <CandidatureWizardModal
       mode="create"
       title="Ajouter une candidature"
-      icon={<Plus size={15} style={{ color: "#7C3AED" }} />}
+      icon={<Plus size={15} className="text-primary" />}
       initialValues={initialValues}
       onClose={onClose}
       onSubmit={onSubmit}

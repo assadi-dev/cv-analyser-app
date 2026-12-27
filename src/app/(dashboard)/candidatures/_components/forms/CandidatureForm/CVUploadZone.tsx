@@ -92,22 +92,22 @@ export function CVUploadZone() {
     <>
       {/* Divider */}
       <div className="flex items-center gap-3">
-        <Separator className="flex-1 bg-[#E2E8F0]" />
-        <span className="text-[11px] text-[#94A3B8] whitespace-nowrap">
+        <Separator className="flex-1 bg-border" />
+        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
           ou importer un nouveau CV
         </span>
-        <Separator className="flex-1 bg-[#E2E8F0]" />
+        <Separator className="flex-1 bg-border" />
       </div>
 
       {isPending ? (
         <div
           role="status"
-          className="flex items-center gap-3 h-[72px] px-4 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]"
+          className="flex items-center gap-3 h-[72px] px-4 rounded-[10px] bg-surface-muted border border-border"
         >
-          <LoaderCircle size={16} className="animate-spin text-[#7C3AED] shrink-0" aria-hidden="true" />
+          <LoaderCircle size={16} className="animate-spin text-primary shrink-0" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-semibold text-[#374151] truncate">{uploadingName}</p>
-            <p className="text-[10px] text-[#94A3B8]">Importation en cours…</p>
+            <p className="text-[12px] font-semibold text-text-secondary truncate">{uploadingName}</p>
+            <p className="text-[10px] text-muted-foreground">Importation en cours…</p>
           </div>
         </div>
       ) : (
@@ -122,8 +122,8 @@ export function CVUploadZone() {
             "flex flex-col items-center justify-center gap-1 h-[72px] rounded-[10px]",
             "border-2 border-dashed cursor-pointer select-none transition-all duration-150",
             isDragging
-              ? "border-[#7C3AED] bg-[#EDE9FE]/40 scale-[0.99]"
-              : "border-[#C7D2FE] bg-[#F8FAFC] hover:border-[#A78BFA] hover:bg-[#EDE9FE]/20"
+              ? "border-primary bg-secondary/40 scale-[0.99]"
+              : "border-input bg-surface-muted hover:border-primary hover:bg-secondary/20"
           )}
         >
           <input
@@ -143,17 +143,17 @@ export function CVUploadZone() {
               size={16}
               className={cn(
                 "transition-colors",
-                isDragging ? "text-[#7C3AED]" : "text-[#A78BFA]"
+                isDragging ? "text-primary" : "text-ring"
               )}
             />
-            <span className="text-[12px] font-medium text-[#7C3AED]">
+            <span className="text-[12px] font-medium text-primary">
               {isDragging
                 ? "Déposer le fichier ici..."
                 : "Glisser, cliquer ou coller un PDF"}
             </span>
           </div>
 
-          <span className="text-[10px] text-[#94A3B8]">
+          <span className="text-[10px] text-muted-foreground">
             PDF uniquement · max {MAX_MB} Mo
           </span>
         </div>

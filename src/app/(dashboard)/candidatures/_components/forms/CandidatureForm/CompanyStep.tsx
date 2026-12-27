@@ -13,7 +13,7 @@ export function CompanyStep({ mode }: CandidatureStepProps) {
       left={
         <>
           <CompanySection />
-          <Separator className="bg-[#E2E8F0]" />
+          <Separator className="bg-border" />
           <JobSection />
         </>
       }
@@ -22,7 +22,7 @@ export function CompanyStep({ mode }: CandidatureStepProps) {
           {/* The API never returns the offer name, so an edit form could only
               show it empty — and invite overwriting it blind. */}
           <SourceSection showOfferName={mode === "create"} />
-          <Separator className="bg-[#E2E8F0]" />
+          <Separator className="bg-border" />
           <StatusSection label={mode === "create" ? "Statut initial" : "Statut"} />
         </>
       }

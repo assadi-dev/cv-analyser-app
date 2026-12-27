@@ -43,7 +43,7 @@ export function CvUploadCardUi({ onSelect, cvFile }: CvUploadCardProps) {
         maxFiles={1}
         multiple={false}
       >
-        <FileUploadDropzone className="border border-slate-300">
+        <FileUploadDropzone className="border border-input">
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center justify-center rounded-full border p-1">
               <Upload className="size-5 text-muted-foreground" />
@@ -79,7 +79,7 @@ const FilePreview = ({ cvFile, onClear }: { cvFile: File, onClear: () => void })
         <FileIcon className="w-5 h-5" />
         <span className="text-sm font-medium truncate">{cvFile.name}</span>
       </div>
-      <Button variant="ghost" size="sm" onClick={onClear} className="hover:text-red-500 transition-colors hover:bg-red-500/20 rounded-full p-2" >
+      <Button variant="ghost" size="sm" onClick={onClear} className="hover:text-danger-text transition-colors hover:bg-danger-light rounded-full p-2" >
         <X className="w-4 h-4" />
       </Button>
     </div>

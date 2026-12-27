@@ -104,7 +104,7 @@ export default function LoginPage() {
             Chaque candidature mérite une préparation sérieuse.
           </h2>
 
-          <p className="text-[14px] leading-relaxed" style={{ color: "#94A3B8" }}>
+          <p className="text-[14px] leading-relaxed" style={{ color: "var(--color-text-on-dark-muted)" }}>
             Analysez vos CV face aux offres qui vous intéressent, identifiez vos points faibles
             et améliorez vos chances avant même d&apos;envoyer votre candidature.
           </p>
@@ -119,7 +119,7 @@ export default function LoginPage() {
                 {i > 0 && <div className="w-px h-10 mx-5" style={{ background: "rgba(255,255,255,0.1)" }} />}
                 <div className="flex flex-col gap-1">
                   <span className="text-[22px] font-black text-white">{stat.value}</span>
-                  <span className="text-[12px]" style={{ color: "#64748B" }}>{stat.label}</span>
+                  <span className="text-[12px]" style={{ color: "var(--color-text-on-dark-muted)" }}>{stat.label}</span>
                 </div>
               </div>
             ))}
@@ -137,7 +137,7 @@ export default function LoginPage() {
             <div className="w-8 h-8 rounded-full bg-gradient-primary-diagonal" />
             <div>
               <div className="text-[12px] font-semibold text-white">Note personnelle</div>
-              <div className="text-[11px]" style={{ color: "#64748B" }}>Ajoutée après ma 1ère analyse</div>
+              <div className="text-[11px]" style={{ color: "var(--color-text-on-dark-muted)" }}>Ajoutée après ma 1ère analyse</div>
             </div>
           </div>
         </div>
@@ -188,9 +188,9 @@ export default function LoginPage() {
                   autoComplete="email"
                   className={cn(
                     "w-full h-[46px] pl-10 pr-3 rounded-[8px] text-[13px] outline-none transition-all border",
-                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
-                    errors.email ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                    errors.email ? "border-[var(--color-danger)]" : "border-input",
                   )}
                   style={{ color: "var(--color-text-secondary)" }}
                 />
@@ -220,9 +220,9 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   className={cn(
                     "w-full h-[46px] pl-10 pr-10 rounded-[8px] text-[13px] outline-none transition-all border",
-                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
-                    errors.password ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                    errors.password ? "border-[var(--color-danger)]" : "border-input",
                   )}
                   style={{ color: "var(--color-text-secondary)" }}
                 />
@@ -260,7 +260,7 @@ export default function LoginPage() {
                 onCheckedChange={(checked) => setValue("rememberMe", Boolean(checked))}
 
               />
-              <span className="text-sm text-gray-600">Se souvenir de moi</span>
+              <span className="text-sm text-muted-foreground">Se souvenir de moi</span>
             </label>
 
             <Button type="submit" size="lg" loading={isSubmitting} className="w-full mt-1">

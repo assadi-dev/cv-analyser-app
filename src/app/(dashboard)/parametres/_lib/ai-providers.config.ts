@@ -16,7 +16,7 @@ export const AI_PROVIDERS: AIProviderConfig[] = [
   { id: "groq", label: "Groq", models: ["llama-3.1-70b-versatile", "mixtral-8x7b-32768"], color: "#F97316" },
   { id: "mistral", label: "Mistral", models: ["ministral-8-b-latest", "ministral-14b-latest", "mistral-small-latest", "mistral-large-latest"], color: "#FF7000" },
   {
-    id: "openrouter", label: "OpenRouter", color: "#6366F1",
+    id: "openrouter", label: "OpenRouter", color: "#4F46E5",
     // Cheap, tool-calling-capable models — excludes OpenAI/Anthropic/Amazon and Google's
     // proprietary Gemini, but keeps Gemma (open-weight) as a deliberate exception.
     models: [

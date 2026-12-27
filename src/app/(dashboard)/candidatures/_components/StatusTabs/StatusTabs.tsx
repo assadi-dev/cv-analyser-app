@@ -21,7 +21,7 @@ export function StatusTabs({ active, total, onTabChange }: StatusTabsProps) {
               "flex items-center gap-2 px-4 py-1.5 rounded-[8px] text-[13px] transition-colors",
               isActive
                 ? "bg-[var(--color-primary)] text-white font-semibold"
-                : "bg-white border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+                : "bg-white border border-contour text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             )}
           >
             {tab.label}
@@ -30,7 +30,7 @@ export function StatusTabs({ active, total, onTabChange }: StatusTabsProps) {
                 className={cn(
                   "px-2 py-0.5 rounded-full text-[10px] font-bold",
                   isActive
-                    ? "bg-white/20 text-white"
+                    ? "bg-white text-primary"
                     : "bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]"
                 )}
               >

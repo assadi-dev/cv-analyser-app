@@ -47,7 +47,7 @@ export function Sidebar() {
       {/* ── Nav label ── */}
       <span
         className="text-[9px] font-bold tracking-[1.5px] px-2 py-1"
-        style={{ color: "var(--color-text-subtle)" }}
+        style={{ color: "var(--color-text-on-dark-muted)" }}
       >
         NAVIGATION
       </span>
@@ -64,7 +64,7 @@ export function Sidebar() {
                 "flex items-center gap-2.5 h-[42px] rounded-[10px] px-3.5 text-[13px] transition-all",
                 active
                   ? "bg-gradient-primary text-white font-semibold"
-                  : "text-[var(--color-text-subtle)] hover:bg-[var(--color-surface-dark-2)]",
+                  : "text-[var(--color-text-on-dark-muted)] hover:bg-[var(--color-surface-dark-2)]",
               )}
             >
               <Icon size={16} />
@@ -95,11 +95,11 @@ export function Sidebar() {
           <span className="text-(--color-text-on-dark) text-[12px] font-semibold truncate">
             {user?.name ?? "Utilisateur"}
           </span>
-          <span className="text-text-subtle text-[10px] truncate">
+          <span className="text-text-on-dark-muted text-[10px] truncate">
             Candidat actif
           </span>
         </div>
-        <ChevronRight size={14} className="ml-auto shrink-0" style={{ color: "var(--color-text-subtle)" }} />
+        <ChevronRight size={14} className="ml-auto shrink-0" style={{ color: "var(--color-text-on-dark-muted)" }} />
       </div>
     </aside>
   )

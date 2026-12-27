@@ -128,11 +128,10 @@ describe("BoardView", () => {
     }
   })
 
-  it("neutralises the border colour the component leaves at currentColor", () => {
+  it("draws no outline around the columns", () => {
     /**
-     * `border` alone is a width: Tailwind v4's preflight resets borders to
-     * `0 solid`, so the colour falls through to `currentColor` — a near-black
-     * outline around every column, which the design never had.
+     * `border` alone picks up the default border colour: an outline around
+     * every column, which the design never had.
      */
     const { container } = render(<BoardView columns={MOCK_BOARD} />)
     for (const column of container.querySelectorAll(

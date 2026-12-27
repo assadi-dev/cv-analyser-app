@@ -82,7 +82,7 @@ const InputFileUpload = ({ cvFile, onSelect }: { cvFile: File | null, onSelect: 
 
   return (
     <label htmlFor="cv-file" className="flex flex-col gap-4 justify-center place-items-center p-3">
-      <div className={`flex flex-col items-center gap-2 w-full h-fit border-1 border-dashed rounded-lg p-4 border-gray-400 cursor-pointer ${hoverStyle}`}>
+      <div className={`flex flex-col items-center gap-2 w-full h-fit border-1 border-dashed rounded-lg p-4 border-input cursor-pointer ${hoverStyle}`}>
         <div className="flex items-center justify-center rounded-full border p-2">
           <Upload className="size-5 text-muted-foreground" />
         </div>
@@ -113,7 +113,7 @@ const FilePreview = ({ cvFile, onClear }: { cvFile: File, onClear: () => void })
         <FileIcon className="w-5 h-5 shrink-0" />
         <span className="text-sm font-medium truncate" title={cvFile.name}>{cvFile.name}</span>
       </div>
-      <Button variant="ghost" size="sm" onClick={onClear} className="shrink-0 hover:text-red-500 transition-colors hover:bg-red-500/20 p-2 rounded-full" >
+      <Button variant="ghost" size="sm" onClick={onClear} className="shrink-0 hover:text-danger-text transition-colors hover:bg-danger-light p-2 rounded-full" >
         <X className="w-4 h-4" />
       </Button>
     </div>

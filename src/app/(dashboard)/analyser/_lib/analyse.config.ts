@@ -36,17 +36,17 @@ export const RECOMMENDATION_STYLES: Record<
   { container: string; text: string; Icon: typeof Lightbulb }
 > = {
   warning: {
-    container: "bg-[var(--color-warning-light)] border-[#FED7AA]",
+    container: "bg-[var(--color-warning-light)] border-transparent",
     text: "text-[var(--color-warning-text)]",
     Icon: AlertTriangle,
   },
   success: {
-    container: "bg-[var(--color-success-light)] border-[#BBF7D0]",
+    container: "bg-[var(--color-success-light)] border-transparent",
     text: "text-[var(--color-success-text)]",
     Icon: CheckCircle,
   },
   info: {
-    container: "bg-[var(--color-primary-light)] border-[#C7D2FE]",
+    container: "bg-[var(--color-primary-light)] border-transparent",
     text: "text-[var(--color-primary)]",
     Icon: Lightbulb,
   },

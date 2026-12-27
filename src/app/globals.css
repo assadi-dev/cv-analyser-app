@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* Utilitaires shadcn : shimmer, scroll-fade, accordion-*, variantes data-open/closed (Trace, CodeBlock). */
 @import "shadcn/tailwind.css";
+/* animate-in, fade-in-0, zoom-in-95… : écrits dans les composants shadcn, fournis par ce paquet. */
+@import "tw-animate-css";
 
 /* -------------------------------------------------------------------------
  * Dark variant — déclenché par une classe, jamais par le système
@@ -21,6 +23,53 @@
  * ----------------------------------------------------------------------- */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Sous 1 024 px ou au doigt : `doigt:h-11` agrandit un contrôle sans toucher au bureau. */
+@custom-variant doigt { @media (width < 64rem), (pointer: coarse) { @slot; } }
+
+/* -------------------------------------------------------------------------
+ * Palette de la refonte (audit/maquette.md, « Fondations »)
+ *
+ * La source de toutes les couleurs. Les blocs @theme plus bas ne font que
+ * leur donner un nom Tailwind : une teinte se change ici, une seule fois.
+ * ----------------------------------------------------------------------- */
+:root {
+  --radius: 0.625rem;
+  --card-spacing: 1.25rem;
+
+  --background: #FFFFFF;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  --primary: #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EDE9FE;
+  --secondary-foreground: #5B21B6;
+  --muted: #F5F3FF;
+  --muted-foreground: #5B6478;
+  --accent: #EDE9FE;
+  --accent-foreground: #5B21B6;
+  --destructive: #E7000B;
+  --destructive-foreground: #FFFFFF;
+  --warning: #FEF3C7;
+  --warning-foreground: #92400E;
+
+  /* Trois bordures, trois rôles : ce qui sépare, ce qui se remplit, ce qui se clique. */
+  --border: #E4DFFA;
+  --input: #8F80D0;   /* champs : 3,4 pour 1 sur blanc */
+  --contour: #D5CDF6; /* boutons blancs, dont la forme se lit déjà au relief */
+  --ring: #8B5CF6;
+
+  /* Tranche des boutons en relief */
+  --relief-fort: #4C1D95;
+  --relief-doux: #C4B5FD;
+
+  --fond-page: linear-gradient(180deg, #F8F7FF 0%, #EFEBFF 55%, #E3E9FF 100%);
+}
+
 /* shadcn/tailwind.css ships the accordion keyframes but not the utilities that
  * play them; without these, TraceCollapsible opens and closes without easing.
  * Kept after the dark variant above, which must come before any theme block. */
@@ -28,71 +77,101 @@
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
   --animate-dictation-wave: dictation-wave 1s ease-in-out infinite;
+
+  /* Variables posées sur <html> par next/font (src/app/fonts.ts). */
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-shantell), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme {
+/* `static` : ces variables sont aussi lues depuis des styles en ligne et du
+ * SVG. Sans lui, Tailwind n'écrit que celles qu'il voit utilisées. */
+@theme static {
   /* -----------------------------------------------------------------------
-   * Brand colors
+   * Couleurs shadcn
    * --------------------------------------------------------------------- */
-  --color-primary: #7C3AED;
-  --color-primary-end: #2563EB;
-  --color-primary-light: #EDE9FE;
-  --color-primary-hover: #6D28D9;
-
-  /* -----------------------------------------------------------------------
-   * Sidebar (dark)
-   * --------------------------------------------------------------------- */
-  --color-sidebar: #080F1E;
-  --color-sidebar-active: #7C3AED;
-  --color-surface-dark: #0F172A;
-  --color-surface-dark-2: #1E293B;
-  --color-border-dark: #334155;
-
-  /* -----------------------------------------------------------------------
-   * Surfaces (light)
-   * --------------------------------------------------------------------- */
-  --color-bg: #F8FAFC;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #F8FAFC;
-  --color-border: #E2E8F0;
-  --color-border-muted: #F1F5F9;
-
-  /* -----------------------------------------------------------------------
-   * Text
-   * --------------------------------------------------------------------- */
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #374151;
-  --color-text-muted: #64748B;
-  --color-text-subtle: #94A3B8;
-  --color-text-on-dark: #F1F5F9;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-contour: var(--contour);
+  --color-ring: var(--ring);
 
   /* -----------------------------------------------------------------------
-   * Status
+   * Statuts et tons : point, fond de pastille, texte
+   *
+   * Mêmes teintes pour les badges et les colonnes du tableau. Le texte
+   * atteint 4,5 pour 1 sur blanc, sur sa pastille et sur sa colonne ; le
+   * point, lui, ne porte jamais seul une information.
    * --------------------------------------------------------------------- */
-  --color-success: #10B981;
-  --color-success-light: #D1FAE5;
-  --color-success-text: #059669;
-
-  --color-warning: #FBBF24;
-  --color-warning-light: #FEF3C7;
-  --color-warning-text: #D97706;
-
-  --color-danger: #EF4444;
-  --color-danger-light: #FEE2E2;
-  --color-danger-text: #B91C1C;
+  --color-neutral: #64748B;
+  --color-neutral-light: #E8ECF2;
+  --color-neutral-text: #334155;
 
   --color-info: #3B82F6;
   --color-info-light: #DBEAFE;
   --color-info-text: #1D4ED8;
 
+  --color-purple: #8B5CF6;
+  --color-purple-light: #EDE9FE;
+  --color-purple-text: #5B21B6;
+
+  --color-success: #10B981;
+  --color-success-light: #D1FAE5;
+  --color-success-text: #065F46;
+
+  --color-warning: #FBBF24;
+  --color-warning-light: var(--warning);
+  --color-warning-text: var(--warning-foreground);
+
+  --color-danger: #EF4444;
+  --color-danger-light: #FEE2E2;
+  --color-danger-text: #B91C1C;
+
+  --color-kanban-to-send: #E9EDF4;
+  --color-kanban-sent: #E0ECFF;
+  --color-kanban-interview: #E6DEFF;
+  --color-kanban-rejected: #FFE6E6;
+  --color-kanban-accepted: #DBF7E9;
+
   /* -----------------------------------------------------------------------
-   * Kanban column backgrounds
+   * Anciens noms
+   *
+   * Encore utilisés par les pages que la refonte n'a pas atteintes. Ils
+   * suivent la palette, mais aucun nouveau code ne doit s'en servir. À
+   * retirer avec leurs derniers usages (TASK-10).
    * --------------------------------------------------------------------- */
-  --color-kanban-to-send: #F1F5F9;
-  --color-kanban-sent: #EFF6FF;
-  --color-kanban-interview: #F5F3FF;
-  --color-kanban-rejected: #FEF2F2;
-  --color-kanban-accepted: #F0FDF4;
+  --color-primary-end: #2563EB;
+  --color-primary-light: var(--secondary);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--muted);
+  --color-border-muted: #EFEBFF;
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: #374151;
+  --color-text-muted: var(--muted-foreground);
+  --color-text-subtle: var(--muted-foreground);
+
+  /* Barre latérale sombre, remplacée par TASK-4 */
+  --color-sidebar: #080F1E;
+  --color-surface-dark: #0F172A;
+  --color-surface-dark-2: #1E293B;
+  --color-border-dark: #334155;
+  --color-text-on-dark: #F1F5F9;
+  --color-text-on-dark-muted: #94A3B8;
 
   /* -----------------------------------------------------------------------
    * Border radius
@@ -118,43 +197,65 @@
    * --------------------------------------------------------------------- */
   --spacing-sidebar: 220px;
   --spacing-topbar: 58px;
-
-  /* -----------------------------------------------------------------------
-   * Shadcn/ui compatibility variables
-   * --------------------------------------------------------------------- */
-  --color-background: #FFFFFF;
-  --color-foreground: #0F172A;
-  --color-muted: #F8FAFC;
-  --color-muted-foreground: #64748B;
-  --color-popover: #FFFFFF;
-  --color-popover-foreground: #0F172A;
-  --color-input: #E2E8F0;
-  --color-ring: #7C3AED;
-  --color-primary-foreground: #FFFFFF;
-  --color-accent: #F5F3FF;
-  --color-accent-foreground: #6D28D9;
-  --color-destructive: #EF4444;
-  --color-destructive-foreground: #FFFFFF;
 }
 
 /* -------------------------------------------------------------------------
- * Base resets
+ * Base
+ *
+ * Dans `@layer base`, pour qu'une classe utilitaire l'emporte toujours.
  * ----------------------------------------------------------------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@layer base {
+  /* Tailwind v4 laisse une `border` sans couleur à `currentColor`, donc presque noire. */
+  *,
+  *::before,
+  *::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--fond-page) no-repeat;
+    color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
 }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+/* -------------------------------------------------------------------------
+ * Mouvement réduit
+ *
+ * Hors couche et en `!important` : la règle doit gagner sur toutes les
+ * animations, y compris celles des bibliothèques. 1 ms plutôt que `none`,
+ * car Radix et motion attendent `animationend` pour démonter un élément.
+ * Les animations écrites avec motion/react passent par MotionProvider.
+ * ----------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* -------------------------------------------------------------------------

@@ -23,7 +23,7 @@ export function CVSection() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12px] font-bold text-[#374151] tracking-[0.3px]">CV utilisé</p>
+      <p className="text-[12px] font-bold text-text-secondary tracking-[0.3px]">CV utilisé</p>
 
       {/* Existing CV selector */}
       <FormField
@@ -46,17 +46,17 @@ export function CVSection() {
               value={field.value || NO_CV}
             >
               <FormControl>
-                <SelectTrigger className="h-[44px] rounded-[10px] bg-white border-[#E2E8F0] text-[12px] text-[#374151] focus:ring-1 focus:ring-[#7C3AED]/30 focus:ring-offset-0">
+                <SelectTrigger className="h-[44px] rounded-[10px] bg-white border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0">
                   <div className="flex items-center gap-2 flex-1 min-w-0">
-                    <FileText size={16} className="text-[#7C3AED] shrink-0" />
+                    <FileText size={16} className="text-primary shrink-0" />
                     <SelectValue placeholder={isLoading ? "Chargement des CV…" : "Sélectionner un CV existant"} />
                   </div>
                 </SelectTrigger>
               </FormControl>
-              <SelectContent className="bg-white border-[#E2E8F0] rounded-[8px] shadow-[var(--shadow-md)]">
+              <SelectContent className="bg-white border-border rounded-[8px] shadow-[var(--shadow-md)]">
                 <SelectItem
                   value={NO_CV}
-                  className="text-[12px] text-[#94A3B8] focus:bg-[#EDE9FE]"
+                  className="text-[12px] text-muted-foreground focus:bg-secondary"
                 >
                   Aucun CV sélectionné
                 </SelectItem>
@@ -64,10 +64,10 @@ export function CVSection() {
                   <SelectItem
                     key={cv.id}
                     value={cv.id}
-                    className="text-[12px] text-[#374151] focus:bg-[#EDE9FE] focus:text-[#7C3AED]"
+                    className="text-[12px] text-text-secondary focus:bg-secondary focus:text-primary"
                   >
                     {cv.name}
-                    {cv.is_default && <span className="ml-2 text-[#94A3B8]">par défaut</span>}
+                    {cv.is_default && <span className="ml-2 text-muted-foreground">par défaut</span>}
                   </SelectItem>
                 ))}
               </SelectContent>

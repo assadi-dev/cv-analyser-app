@@ -36,22 +36,22 @@ export function StoredCvSelect({ cvs, value, onChange }: StoredCvSelectProps) {
       >
         <SelectTrigger
           id="stored-cv"
-          className="h-[44px] rounded-[10px] border-[#E2E8F0] bg-white text-[12px] text-[#374151] focus:ring-1 focus:ring-[#7C3AED]/30 focus:ring-offset-0"
+          className="h-[44px] rounded-[10px] border-input bg-white text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <FileText size={16} className="shrink-0 text-primary" aria-hidden="true" />
             <SelectValue placeholder="Sélectionner un CV existant" />
           </div>
         </SelectTrigger>
-        <SelectContent className="rounded-[8px] border-[#E2E8F0] bg-white shadow-[var(--shadow-md)]">
+        <SelectContent className="rounded-[8px] border-border bg-white shadow-[var(--shadow-md)]">
           {cvs.map((cv) => (
             <SelectItem
               key={cv.id}
               value={cv.id}
-              className="text-[12px] text-[#374151] focus:bg-[#EDE9FE] focus:text-[#7C3AED]"
+              className="text-[12px] text-text-secondary focus:bg-secondary focus:text-primary"
             >
               {cv.name}
-              {cv.is_default && <span className="ml-2 text-[#94A3B8]">par défaut</span>}
+              {cv.is_default && <span className="ml-2 text-muted-foreground">par défaut</span>}
             </SelectItem>
           ))}
         </SelectContent>

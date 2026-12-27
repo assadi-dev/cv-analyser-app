@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/Button"
 
 describe("Button", () => {
   it("gives the outline variant a border, not just a border colour", () => {
-    // `border-border` only sets the colour: without the `border` width the
+    // `border-contour` only sets the colour: without the `border` width the
     // outline button had no visible outline at all.
     render(<Button variant="outline">Suggestion</Button>)
 
-    expect(screen.getByRole("button", { name: "Suggestion" })).toHaveClass("border", "border-border")
+    expect(screen.getByRole("button", { name: "Suggestion" })).toHaveClass("border", "border-contour")
   })
 })

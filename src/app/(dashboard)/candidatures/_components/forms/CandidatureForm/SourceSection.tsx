@@ -26,10 +26,10 @@ const SOURCE_PLATFORMS = [
   "Autre",
 ]
 
-const SELECT_TRIGGER_CLS = "h-[38px] rounded-[8px] bg-[#F8FAFC] border-[#E2E8F0] text-[12px] text-[#374151] focus:ring-1 focus:ring-[#7C3AED]/30 focus:ring-offset-0"
-const SELECT_CONTENT_CLS = "bg-white border-[#E2E8F0] rounded-[8px] shadow-[var(--shadow-md)]"
-const SELECT_ITEM_CLS = "text-[12px] text-[#374151] focus:bg-[#EDE9FE] focus:text-[#7C3AED] cursor-pointer"
-const FIELD_CLS = "h-[38px] rounded-[8px] bg-[#F8FAFC] border-[#E2E8F0] text-[12px] text-[#374151] placeholder:text-[#94A3B8] focus-visible:ring-1 focus-visible:ring-[#7C3AED]/30 focus-visible:ring-offset-0"
+const SELECT_TRIGGER_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0"
+const SELECT_CONTENT_CLS = "bg-white border-border rounded-[8px] shadow-[var(--shadow-md)]"
+const SELECT_ITEM_CLS = "text-[12px] text-text-secondary focus:bg-secondary focus:text-primary cursor-pointer"
+const FIELD_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
 
 interface SourceSectionProps {
   /** Hide the "Nom de l'offre" input. Shown by default. */
@@ -41,7 +41,7 @@ export function SourceSection({ showOfferName = true }: SourceSectionProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12px] font-bold text-[#374151] tracking-[0.3px]">Source de l'offre</p>
+      <p className="text-[12px] font-bold text-text-secondary tracking-[0.3px]">Source de l'offre</p>
 
       <div className="flex gap-2">
         <FormField
@@ -53,7 +53,7 @@ export function SourceSection({ showOfferName = true }: SourceSectionProps) {
                 <FormControl>
                   <SelectTrigger className={SELECT_TRIGGER_CLS}>
                     <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                      <Layers size={13} className="text-[#7C3AED] shrink-0" />
+                      <Layers size={13} className="text-primary shrink-0" />
                       <SelectValue />
                     </div>
                   </SelectTrigger>
@@ -93,18 +93,18 @@ export function SourceSection({ showOfferName = true }: SourceSectionProps) {
         render={({ field }) => (
           <FormItem className="space-y-0">
             <FormControl>
-              <div className="flex items-center gap-2 h-[38px] px-3 rounded-[8px] bg-[#F8FAFC] border border-[#E2E8F0] focus-within:ring-1 focus-within:ring-[#7C3AED]/30">
-                <Link size={13} className="text-[#94A3B8] shrink-0" />
+              <div className="flex items-center gap-2 h-[38px] px-3 rounded-[8px] bg-surface-muted border border-input focus-within:ring-2 focus-within:ring-ring">
+                <Link size={13} className="text-muted-foreground shrink-0" />
                 <input
                   {...field}
                   placeholder="https://linkedin.com/jobs/..."
-                  className="flex-1 text-[12px] text-[#374151] placeholder:text-[#94A3B8] bg-transparent outline-none"
+                  className="flex-1 text-[12px] text-text-secondary placeholder:text-muted-foreground bg-transparent outline-none"
                 />
                 <button
                   type="button"
-                  className="w-[26px] h-[26px] rounded-[6px] bg-[#EDE9FE] flex items-center justify-center shrink-0"
+                  className="w-[26px] h-[26px] rounded-[6px] bg-secondary flex items-center justify-center shrink-0"
                 >
-                  <ExternalLink size={12} className="text-[#7C3AED]" />
+                  <ExternalLink size={12} className="text-primary" />
                 </button>
               </div>
             </FormControl>

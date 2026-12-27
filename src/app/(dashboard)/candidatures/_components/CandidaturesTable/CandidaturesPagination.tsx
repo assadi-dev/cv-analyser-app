@@ -28,7 +28,7 @@ export function CandidaturesPagination({ table, total }: CandidaturesPaginationP
 
       <button
         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12px] border disabled:opacity-40"
-        style={{ borderColor: "var(--color-border)", color: "var(--color-text-muted)" }}
+        style={{ borderColor: "var(--color-contour)", color: "var(--color-text-muted)" }}
         disabled={!table.getCanPreviousPage()}
         onClick={() => table.previousPage()}
       >
@@ -52,7 +52,7 @@ export function CandidaturesPagination({ table, total }: CandidaturesPaginationP
 
       <button
         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12px] border disabled:opacity-40"
-        style={{ borderColor: "var(--color-border)", color: "var(--color-text-muted)" }}
+        style={{ borderColor: "var(--color-contour)", color: "var(--color-text-muted)" }}
         disabled={!table.getCanNextPage()}
         onClick={() => table.nextPage()}
       >

@@ -48,11 +48,11 @@ export function DeleteAccountModal({ isOpen, onClose, onConfirm, isPending }: De
       }
     >
       <div className="px-6 py-5 flex flex-col gap-4">
-        <div className="flex flex-col gap-1 p-4 rounded-[10px]" style={{ background: "#FEF2F2", border: "1px solid #FECACA" }}>
+        <div className="flex flex-col gap-1 p-4 rounded-[10px]" style={{ background: "var(--color-danger-light)" }}>
           <p className="text-[13px] font-semibold" style={{ color: "var(--color-danger-text)" }}>
             Cette action est irréversible
           </p>
-          <p className="text-[12px]" style={{ color: "#F87171" }}>
+          <p className="text-[12px]" style={{ color: "var(--color-danger-text)" }}>
             Toutes vos données seront supprimées définitivement : compte et sessions, CV (fichiers compris), analyses, conversations avec l&apos;assistant, candidatures, contacts, tableau Kanban et préférences.
           </p>
         </div>

@@ -24,19 +24,19 @@ function PasswordStrengthBar({ password }: { password: string }) {
   const strength = passwordStrength(password)
   if (!password) return null
   const labels = ["", "Faible", "Moyen", "Fort"]
-  const colors = ["", "#EF4444", "#FBBF24", "#10B981"]
+  const bars = ["", "bg-danger", "bg-warning", "bg-success"]
+  const texts = ["", "text-danger-text", "text-warning-text", "text-success-text"]
   return (
     <div className="flex items-center gap-2 mt-1">
       <div className="flex gap-1 flex-1">
         {[1, 2, 3].map((level) => (
           <div
             key={level}
-            className="h-1 flex-1 rounded-full transition-all duration-300"
-            style={{ background: strength >= level ? colors[strength] : "var(--color-border)" }}
+            className={cn("h-1 flex-1 rounded-full transition-all duration-300", strength >= level ? bars[strength] : "bg-border")}
           />
         ))}
       </div>
-      <span className="text-[11px] font-medium shrink-0" style={{ color: colors[strength] }}>
+      <span className={cn("text-[11px] font-medium shrink-0", texts[strength])}>
         {labels[strength]}
       </span>
     </div>
@@ -180,7 +180,7 @@ export default function RegisterPage() {
             Votre recherche d&apos;emploi commence ici.
           </h2>
 
-          <p className="text-[14px] leading-relaxed" style={{ color: "#94A3B8" }}>
+          <p className="text-[14px] leading-relaxed" style={{ color: "var(--color-text-on-dark-muted)" }}>
             Créez votre espace en 30 secondes et analysez votre premier CV immédiatement.
           </p>
 
@@ -190,13 +190,13 @@ export default function RegisterPage() {
                 <div
                   className={cn(
                     "w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[12px] font-bold",
-                    i === 0 ? "bg-gradient-primary-diagonal text-white" : "text-[#64748B]",
+                    i === 0 ? "bg-gradient-primary-diagonal text-white" : "text-text-on-dark-muted",
                   )}
                   style={i !== 0 ? { background: "rgba(255,255,255,0.08)" } : {}}
                 >
                   {i === 0 ? <Check size={13} /> : i + 1}
                 </div>
-                <span className="text-[13px]" style={{ color: i === 0 ? "#CBD5E1" : "#64748B" }}>
+                <span className="text-[13px]" style={{ color: i === 0 ? "#CBD5E1" : "var(--color-text-on-dark-muted)" }}>
                   {step}
                 </span>
               </div>
@@ -215,7 +215,7 @@ export default function RegisterPage() {
             <p className="text-[12px] leading-relaxed" style={{ color: "#CBD5E1" }}>
               &quot;J&apos;ai eu mon premier entretien 4 jours après avoir utilisé MatchCV. Indispensable.&quot;
             </p>
-            <p className="text-[11px] mt-1" style={{ color: "#64748B" }}>
+            <p className="text-[11px] mt-1" style={{ color: "var(--color-text-on-dark-muted)" }}>
               Karim B. — Ingénieur recruté chez Airbus
             </p>
           </div>
@@ -269,9 +269,9 @@ export default function RegisterPage() {
                     autoComplete="given-name"
                     className={cn(
                       "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
-                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
-                      errors.firstName ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                      errors.firstName ? "border-[var(--color-danger)]" : "border-input",
                     )}
                     style={{ color: "var(--color-text-secondary)" }}
                   />
@@ -292,9 +292,9 @@ export default function RegisterPage() {
                     autoComplete="family-name"
                     className={cn(
                       "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
-                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
-                      errors.lastName ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                      errors.lastName ? "border-[var(--color-danger)]" : "border-input",
                     )}
                     style={{ color: "var(--color-text-secondary)" }}
                   />
@@ -317,9 +317,9 @@ export default function RegisterPage() {
                   autoComplete="email"
                   className={cn(
                     "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
-                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                    "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
-                    errors.email ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                    errors.email ? "border-[var(--color-danger)]" : "border-input",
                   )}
                   style={{ color: "var(--color-text-secondary)" }}
                 />
@@ -349,7 +349,7 @@ export default function RegisterPage() {
                   autoComplete="organization-title"
                   className={cn(
                     "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
-                    "border-[var(--color-border)] bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                    "border-input bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
                   )}
                   style={{ color: "var(--color-text-secondary)" }}
@@ -372,9 +372,9 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     className={cn(
                       "w-full h-[42px] pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
-                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
-                      errors.password ? "border-[var(--color-danger)]" : "border-[var(--color-border)]",
+                      errors.password ? "border-[var(--color-danger)]" : "border-input",
                     )}
                     style={{ color: "var(--color-text-secondary)" }}
                   />
@@ -404,13 +404,13 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     className={cn(
                       "w-full h-[42px] pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
-                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)]",
+                      "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
                       errors.confirmPassword
                         ? "border-[var(--color-danger)]"
                         : confirmPwd && confirmPwd === password
                           ? "border-[var(--color-success)]"
-                          : "border-[var(--color-border)]",
+                          : "border-input",
                     )}
                     style={{ color: "var(--color-text-secondary)" }}
                   />
@@ -446,7 +446,7 @@ export default function RegisterPage() {
                     "w-[18px] h-[18px] rounded-[5px] mt-0.5 shrink-0 flex items-center justify-center transition-colors border",
                     acceptTerms
                       ? "bg-[var(--color-primary)] border-[var(--color-primary)]"
-                      : "border-[var(--color-border)] bg-[var(--color-surface-muted)]",
+                      : "border-input bg-[var(--color-surface-muted)]",
                   )}
                   onClick={() => setValue("acceptTerms", !acceptTerms, { shouldValidate: true })}
                 >

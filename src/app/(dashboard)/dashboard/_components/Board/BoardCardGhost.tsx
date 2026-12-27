@@ -24,10 +24,10 @@ export default function BoardCardGhost({ card }: BoardCardGhostProps) {
           {card.company_name[0]?.toUpperCase()}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[12px] font-bold text-slate-900">
+          <span className="truncate text-[12px] font-bold text-foreground">
             {card.company_name}
           </span>
-          <span className="truncate text-[11px] text-slate-500">
+          <span className="truncate text-[11px] text-muted-foreground">
             {card.job_title}
           </span>
         </span>

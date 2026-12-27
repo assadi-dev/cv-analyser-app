@@ -15,8 +15,8 @@ const VARIANT_STYLES: Record<BadgeVariant, string> = {
   warning: "bg-[var(--color-warning-light)] text-[var(--color-warning-text)]",
   danger:  "bg-[var(--color-danger-light)]  text-[var(--color-danger-text)]",
   info:    "bg-[var(--color-info-light)]    text-[var(--color-info-text)]",
-  purple:  "bg-[var(--color-primary-light)] text-[var(--color-primary)]",
-  neutral: "bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]",
+  purple:  "bg-[var(--color-purple-light)]  text-[var(--color-purple-text)]",
+  neutral: "bg-[var(--color-neutral-light)] text-[var(--color-neutral-text)]",
 }
 
 const DOT_STYLES: Record<BadgeVariant, string> = {
@@ -24,8 +24,8 @@ const DOT_STYLES: Record<BadgeVariant, string> = {
   warning: "bg-[var(--color-warning)]",
   danger:  "bg-[var(--color-danger)]",
   info:    "bg-[var(--color-info)]",
-  purple:  "bg-[var(--color-primary)]",
-  neutral: "bg-[var(--color-text-muted)]",
+  purple:  "bg-[var(--color-purple)]",
+  neutral: "bg-[var(--color-neutral)]",
 }
 
 export function Badge({ variant = "neutral", children, dot, className }: BadgeProps) {
