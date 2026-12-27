@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils"
-import type { CandidatureStatus } from "@/types"
 
 type BadgeVariant = "success" | "warning" | "danger" | "info" | "purple" | "neutral"
 
@@ -41,26 +40,4 @@ export function Badge({ variant = "neutral", children, dot, className }: BadgePr
       {children}
     </span>
   )
-}
-
-// ─── Score badge ──────────────────────────────────────────────────────────────
-
-export function ScoreBadge({ score }: { score: number }) {
-  const variant: BadgeVariant = score >= 80 ? "success" : score >= 60 ? "warning" : "neutral"
-  return <Badge variant={variant}>{score}%</Badge>
-}
-
-// ─── Status badge ─────────────────────────────────────────────────────────────
-
-const STATUS_MAP: Record<CandidatureStatus, { label: string; variant: BadgeVariant }> = {
-  to_send:   { label: "À envoyer",  variant: "neutral" },
-  sent:      { label: "Envoyée",    variant: "info" },
-  interview: { label: "Entretien",  variant: "purple" },
-  rejected:  { label: "Refusée",    variant: "danger" },
-  accepted:  { label: "Acceptée",   variant: "success" },
-}
-
-export function StatusBadge({ status }: { status: CandidatureStatus }) {
-  const { label, variant } = STATUS_MAP[status]
-  return <Badge variant={variant} dot>{label}</Badge>
 }

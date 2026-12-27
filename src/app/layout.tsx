@@ -20,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={fontVariables}>
       <body>
-        <Toaster position="bottom-right" />
+        <Toaster position="bottom-center" />
         <MotionProvider>
           <TooltipProvider>
             <NuqsAdapter>

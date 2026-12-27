@@ -4,7 +4,7 @@ import { RotateCcw, ServerOff } from "lucide-react"
 import { PageMessage } from "@/components/layout/PageMessage"
 import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
-import { readGoalProgress } from "@/lib/goal/goal-progress"
+import { readGoalProgress, warmthOf } from "@/lib/goal/goal-progress"
 import { useDashboard } from "../_hooks/useDashboard"
 import { isFirstDay } from "../_lib/setup-steps"
 import { AnalyseLink } from "./AnalyseLink"
@@ -47,7 +47,7 @@ export function DashboardClient({ firstName }: { firstName: string }) {
 
   return (
     <>
-      <WarmBackground level={progress?.isReached ? 1 : 0.7 + 0.2 * (progress?.ratio ?? 0)} />
+      <WarmBackground level={warmthOf(progress)} />
       {!isReady ? (
         <DashboardSkeleton />
       ) : isFirstDay(setup) ? (

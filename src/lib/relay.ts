@@ -7,6 +7,17 @@ import { logError } from "@/lib/logger"
 const answer = (status: number, code: string, message: string) =>
   NextResponse.json({ error: { code, message } }, { status })
 
+const FILE_HEADERS = ["content-type", "content-disposition", "cache-control", "x-content-type-options"]
+
+function keptHeaders(response: Response): Headers {
+  const headers = new Headers()
+  for (const name of FILE_HEADERS) {
+    const value = response.headers.get(name)
+    if (value) headers.set(name, value)
+  }
+  return headers
+}
+
 /**
  * Forwards a request to the API as the signed-in user. A failure keeps its
  * status: the page must tell an outage from an empty answer.
@@ -20,6 +31,8 @@ export async function relay<T>(
     if (!session?.user?.api?.token) return answer(401, "UNAUTHORIZED", "Authentication required")
 
     const result = await call(await headersStructureFromSession(session))
+    // A file goes through as it is.
+    if (result instanceof Response) return new NextResponse(result.body, { headers: keptHeaders(result) })
     return result === undefined ? new NextResponse(null, { status: 204 }) : NextResponse.json(result)
   } catch (error) {
     logError(error, `relay ${req.nextUrl.pathname}`)

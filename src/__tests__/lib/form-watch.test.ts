@@ -14,7 +14,6 @@ describe("watch() of react-hook-form", () => {
         const code = readFileSync(join(SOURCE, path), "utf8")
         return /=.*\bwatch\(|: (form\.)?watch\(|\{(form\.)?watch\(/.test(code) && !/\buseForm(<.*>)?\(/.test(code)
       })
-    // Known, to be rewritten with the candidatures page.
-    expect(wrong).toEqual(["app/(dashboard)/candidatures/_components/forms/CandidatureForm/ContactsSection.tsx"])
+    expect(wrong).toEqual([])
   })
 })

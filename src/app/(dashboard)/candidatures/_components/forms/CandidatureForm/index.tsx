@@ -1,55 +1,57 @@
 "use client"
 
-import type { ComponentType } from "react"
+import type { ReactNode } from "react"
 import { Form } from "@/components/ui/form"
 import type { CandidatureWizard } from "../../../_hooks/useCandidatureWizard"
-import type { CandidatureStepId } from "../../../_lib/candidature-steps.config"
-import type { CandidatureStepProps } from "./CandidatureStepProps"
+import type { CandidatureStepId } from "../../../_lib/candidature-steps"
 import { CandidatureStepper } from "./CandidatureStepper"
-import { StepTransition } from "./StepTransition"
-import { JobOfferStep } from "./JobOfferStep"
 import { CompanyStep } from "./CompanyStep"
-import { FollowUpStep } from "./FollowUpStep"
+import { ContactsStep } from "./ContactsStep"
+import { CvStep } from "./CvStep"
+import { NotesStep } from "./NotesStep"
+import { OfferStep } from "./OfferStep"
+import { StepTransition } from "./StepTransition"
 
-const STEP_COMPONENTS: Record<CandidatureStepId, ComponentType<CandidatureStepProps>> = {
-  offer: JobOfferStep,
-  company: CompanyStep,
-  followup: FollowUpStep,
-}
+export function CandidatureForm({ formId, wizard }: { formId: string; wizard: CandidatureWizard }) {
+  const { form, mode, steps, stepIndex, current, direction, stepRef, cvImport, goTo, submit } = wizard
 
-interface CandidatureFormProps {
-  formId: string
-  wizard: CandidatureWizard
-}
-
-export function CandidatureForm({ formId, wizard }: CandidatureFormProps) {
-  const { form, mode, steps, stepIndex, direction, goTo, handleSubmit } = wizard
-  const step = steps[stepIndex]
-  // The wizard keeps the index inside the steps: this only narrows the type.
-  if (!step) return null
-  const CurrentStep = STEP_COMPONENTS[step.id]
+  const content: Record<CandidatureStepId, ReactNode> = {
+    offer: <OfferStep />,
+    cv: <CvStep cvImport={cvImport} />,
+    company: <CompanyStep />,
+    contacts: <ContactsStep />,
+    notes: <NotesStep />,
+  }
 
   return (
     <Form {...form}>
       <form
         id={formId}
-        onSubmit={handleSubmit}
+        noValidate
+        onSubmit={(event) => {
+          // In the page of an analysis, the modal sits inside another form for React.
+          event.stopPropagation()
+          void submit(event)
+        }}
+        onPaste={(event) => {
+          const file = current.id === "cv" ? event.clipboardData.files[0] : undefined
+          if (!file) return
+          event.preventDefault()
+          void cvImport.importFile(file)
+        }}
         className="flex h-full min-h-0 flex-col"
       >
-        <CandidatureStepper
-          steps={steps}
-          currentIndex={stepIndex}
-          onStepClick={goTo}
-        />
-
-        <StepTransition stepKey={step.id} direction={direction}>
-          <CurrentStep mode={mode} />
-        </StepTransition>
-
-        {/*
-          Gives Enter a submit button to press on every step. The real "save"
-          button lives in the modal footer and only exists on the last step.
-        */}
+        <CandidatureStepper steps={steps} currentIndex={stepIndex} mode={mode} onStepClick={goTo} />
+        <div
+          ref={stepRef}
+          role="group"
+          tabIndex={-1}
+          aria-label={`Étape ${stepIndex + 1} sur ${steps.length}, ${current.label}`}
+          className="relative min-h-0 flex-1 overflow-hidden outline-none"
+        >
+          <StepTransition stepKey={current.id} direction={direction}>{content[current.id]}</StepTransition>
+        </div>
+        {/* Gives Enter something to press on every step. The visible buttons are in the footer. */}
         <button type="submit" hidden tabIndex={-1} aria-hidden="true" />
       </form>
     </Form>

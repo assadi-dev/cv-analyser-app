@@ -254,7 +254,9 @@ Jusqu'à 8 candidatures, l'objectif s'affiche en checks circulaires. Au-delà, e
 - **Objectif de la semaine** repris en haut de page. Il avance quand une candidature passe à « Envoyée ».
 - **Ajout en cinq étapes**, détaillé ci-dessous.
 - **Confettis** quand une carte avance dans le tableau, détaillés ci-dessous.
-- **Déplacement** annulable. **Suppression** confirmée dans la fiche.
+- **Déplacement** annulable pendant 9 secondes. **Suppression** confirmée dans la fiche.
+- **Déplacement refusé par le serveur** : la carte revient à sa place, et un message propose « Réessayer ». Il reste affiché jusqu'à la réponse.
+- **Au doigt** : un appui de 250 ms prend la carte, un balayage fait défiler les colonnes.
 
 #### Documents de la fiche
 
@@ -266,7 +268,7 @@ Trois lignes : L'offre, CV, Notes. Le texte est à gauche (titre et aperçu sur 
 | Absent | « Ajouter », icône `Plus` | Offre et CV : la modale s'ouvre sur la bonne étape. Notes : le champ s'ouvre dans la fiche |
 
 - **Offre** : texte complet, « Modifier », et « Ouvrir l'annonce » si un lien est enregistré.
-- **CV** : aperçu du PDF et « Changer de CV ». L'aperçu de la maquette est dessiné : en code, afficher le vrai fichier.
+- **CV** : aperçu du PDF et « Changer de CV ». L'application affiche le vrai fichier. Si le navigateur n'affiche pas les PDF, comme sur la plupart des téléphones, elle montre son nom et « Ouvrir le fichier ».
 - **Notes** : modifiables sur place, enregistrées pendant la saisie.
 - Échap revient d'abord à la fiche, puis la ferme.
 - Le texte de l'offre n'est renvoyé que par la lecture d'une seule candidature, pas par la liste. Le charger à l'ouverture de la fiche.
@@ -294,7 +296,7 @@ L'assistant actuel (`CandidatureWizardModal`) est conservé, avec deux étapes d
 
 #### Confettis du tableau
 
-Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4, licence ISC, sans dépendance. À ajouter au projet.
+Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4, licence ISC, sans dépendance. Chargée au premier usage.
 
 | Carte déposée dans | Effet |
 |---|---|
@@ -302,6 +304,7 @@ Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4
 | Acceptée | Trois tirs espacés de 260 ms : 110 depuis la colonne, 90 depuis chaque bord, tons verts et violets. Un son l'accompagne |
 | Autres colonnes | Rien |
 
+- Les confettis partent quand le serveur a enregistré le changement, pas avant.
 - Même effet avec le bouton « Déplacer », pour ne pas réserver la fête à la souris. Aucun effet depuis la vue Liste.
 - « Annuler » arrête les confettis et le son.
 - `disableForReducedMotion: true` coupe les confettis si le système demande moins d'animations.
@@ -391,7 +394,7 @@ La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces �
 | Onglets de statut | `ToggleGroup` |
 | Rubriques des Paramètres | Liens de navigation |
 
-Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanban.tsx` et `file-upload.tsx`, déjà dans l'application.
+Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, le tableau est écrit avec `@dnd-kit/core` (`candidatures/_components/board`) et la zone de dépôt est un champ de fichier (`CvDropzone`). `file-upload.tsx` ne sert plus qu'à Analyser.
 
 ## Ce que l'API doit fournir
 
@@ -400,13 +403,13 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | Statistiques du dashboard | Fait dans TASK-6 : `GET /stats/setup`, `/stats/applications`, `/stats/scores` |
 | Date d'envoi et entretiens obtenus | Fait dans TASK-6 : chaque changement de statut est daté. Pour les candidatures d'avant, les dates sont estimées : envoi à la création, statut actuel à la dernière modification |
 | Objectif de l'utilisateur | Fait dans TASK-6 : `GET`, `PUT` et `DELETE /goal` |
-| Score dans la liste des candidatures | Absent du résumé : l'application affiche un tiret |
-| Contrat et mode « À préciser » | `contract_type` et `work_mode` sont obligatoires en base |
-| Recherche sur toutes les candidatures | L'application ne filtre que la page chargée |
+| Score dans la liste des candidatures | Fait dans TASK-7 : `GET /kanban` renvoie toutes les candidatures avec leur score et leur date d'envoi |
+| Contrat et mode « À préciser » | Fait dans TASK-7 : `contract_type` et `work_mode` acceptent `null` |
+| Recherche sur toutes les candidatures | Fait dans TASK-7 : les deux affichages lisent `GET /kanban` et filtrent sur place |
 | Changer de modèle sans ressaisir la clé | `PUT /preferences/ai-provider` exige la clé à chaque enregistrement |
 | Plateformes favorites, son de réussite | Rien n'est enregistré. Le stockage du navigateur peut suffire |
 | CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
-| Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
+| Aperçu du CV dans la fiche | Fait dans TASK-7 : `GET /cvs/{id}/file`, réservé au propriétaire du CV |
 | Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
 | Première utilisation | Fait dans TASK-6 : `GET /stats/setup` dit si un service d'IA a été réglé, si un CV et une analyse existent |
 | Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reste à refaire dans TASK-9 avec les champs de `src/components/ai-provider` |

@@ -1,137 +1,64 @@
-import type {
-  CandidatureMovePayload,
-  CandidatureStatus,
-  CandidatureSummary,
-} from "@/types"
+import type { BoardCard, CandidatureMovePayload, CandidatureStatus } from "@/types"
+import { STATUS_VALUES } from "./statuses"
 
-/** The board as the API delivers it: one entry per column, cards in order. */
-export type KanbanColumns = Record<CandidatureStatus, CandidatureSummary[]>
+export type BoardColumns = Record<CandidatureStatus, BoardCard[]>
 
-/** Where a card currently sits on the board. */
-export interface CardLocation {
-  status: CandidatureStatus
-  index: number
-}
+/** Every card, column after column. */
+export const allCards = (columns: BoardColumns) => STATUS_VALUES.flatMap((status) => columns[status] ?? [])
 
-/**
- * Finds the column and rank of a card.
- *
- * Returns null when the card is not on the board — which happens during a
- * drag if the component re-renders mid-flight, so callers must handle it
- * rather than assume a hit.
- */
-export function locateCard(
-  columns: KanbanColumns,
-  cardId: string
-): CardLocation | null {
-  for (const [status, cards] of Object.entries(columns)) {
-    const index = cards.findIndex((card) => card.id === cardId)
-    if (index !== -1) {
-      return { status: status as CandidatureStatus, index }
-    }
+function locate(columns: BoardColumns, cardId: string) {
+  for (const status of STATUS_VALUES) {
+    const index = (columns[status] ?? []).findIndex((card) => card.id === cardId)
+    if (index >= 0) return { status, index }
   }
   return null
 }
 
-/**
- * Turns the board's final state into the payload the API expects.
- *
- * The API is anchored on neighbours, not on an index: it reads their live
- * positions server-side, so a stale board cannot write a wrong order. This
- * reads those neighbours off the state the user actually sees at drop time.
- *
- * Deliberately derived from the final state rather than from the drag
- * callbacks. Dice UI only reports `onMove` when a card stays inside its
- * column — a cross-column drop is applied through `onValueChange` during
- * `onDragOver` and never reaches `onMove`. Reading the state covers both.
- *
- * Returns null if the card is not on the board, so callers skip the request
- * instead of sending a malformed one.
- */
-export function resolveMovePayload(
-  columns: KanbanColumns,
-  cardId: string
-): CandidatureMovePayload | null {
-  const location = locateCard(columns, cardId)
-  if (!location) return null
-
-  const cards = columns[location.status] ?? []
+/** The move that puts a card exactly where it is: what undoes the next one. */
+export function currentPlace(columns: BoardColumns, cardId: string): CandidatureMovePayload | null {
+  const found = locate(columns, cardId)
+  if (!found) return null
+  const cards = columns[found.status]
   return {
-    status: location.status,
-    before_id: cards[location.index - 1]?.id ?? null,
-    after_id: cards[location.index + 1]?.id ?? null,
+    status: found.status,
+    before_id: cards[found.index - 1]?.id ?? null,
+    after_id: cards[found.index + 1]?.id ?? null,
   }
 }
 
-/**
- * Tells whether a card actually changed place between two board states.
- *
- * Picking a card up and dropping it back produces a drag with no move. Without
- * this check the board would fire a request on every click-and-release.
- */
-export function hasCardMoved(
-  before: KanbanColumns,
-  after: KanbanColumns,
-  cardId: string
-): boolean {
-  const from = locateCard(before, cardId)
-  const to = locateCard(after, cardId)
+/** Applies a move the way the API does: see `CandidatureMovePayload`. */
+export function placeCard(columns: BoardColumns, card: BoardCard, move: CandidatureMovePayload): BoardColumns {
+  const next = Object.fromEntries(
+    STATUS_VALUES.map((status) => [status, (columns[status] ?? []).filter((other) => other.id !== card.id)]),
+  ) as BoardColumns
 
-  if (!from || !to) return false
-  return from.status !== to.status || from.index !== to.index
-}
+  const cards = next[move.status]
+  const after = cards.findIndex((other) => other.id === move.after_id)
+  const before = cards.findIndex((other) => other.id === move.before_id)
+  const index = after >= 0 ? after : before >= 0 ? before + 1 : cards.length
 
-/**
- * Applies a move locally, the way the server will apply it.
- *
- * Used for the optimistic update: the board shows the result immediately and
- * the request only confirms it. Keeping this in one place means the optimistic
- * state and the rollback state are built the same way.
- */
-export function moveCard(
-  columns: KanbanColumns,
-  cardId: string,
-  targetStatus: CandidatureStatus,
-  targetIndex: number
-): KanbanColumns {
-  const from = locateCard(columns, cardId)
-  if (!from) return columns
-
-  const card = columns[from.status]?.[from.index]
-  if (!card) return columns
-
-  const next: KanbanColumns = { ...columns }
-  next[from.status] = (columns[from.status] ?? []).filter((c) => c.id !== cardId)
-
-  const target = [...(next[targetStatus] ?? [])]
-  const bounded = Math.max(0, Math.min(targetIndex, target.length))
-  target.splice(bounded, 0, { ...card, status: targetStatus })
-  next[targetStatus] = target
-
+  cards.splice(index, 0, card)
   return next
 }
 
-/**
- * Re-stamps every card with the status of the column it now sits in.
- *
- * Dice UI moves the card object from one column to the next without touching
- * its fields, so a dropped card still carries its previous status. The board
- * itself does not care — it renders by column — but everything reading
- * `card.status` does: the dashboard counters would keep the old tally until
- * the next refetch, and the card would flicker back on any consumer that
- * groups by status.
- *
- * Applied when writing the optimistic board into the cache, so what the cache
- * holds matches what the server is about to store.
- */
-export function syncCardStatuses(columns: KanbanColumns): KanbanColumns {
-  const synced: KanbanColumns = { ...columns }
+/** The card as it will be there. The API dates the sending: until it answers, that is now. */
+export const withStatus = (card: BoardCard, status: CandidatureStatus): BoardCard => ({
+  ...card,
+  status,
+  sent_at: status === "to_send" ? null : (card.sent_at ?? new Date().toISOString()),
+})
 
-  for (const status of Object.keys(columns) as CandidatureStatus[]) {
-    synced[status] = columns[status].map((card) =>
-      card.status === status ? card : { ...card, status }
-    )
-  }
+/** Whether a move would change anything. */
+export function isMove(columns: BoardColumns, cardId: string, move: CandidatureMovePayload): boolean {
+  const from = locate(columns, cardId)
+  if (!from) return false
+  if (from.status !== move.status) return true
+  const card = columns[from.status][from.index]
+  return card !== undefined && locate(placeCard(columns, card, move), cardId)?.index !== from.index
+}
 
-  return synced
+/** 1 for the first card of its column, and how many there are. */
+export function rankOf(columns: BoardColumns, cardId: string): { rank: number; total: number } | null {
+  const found = locate(columns, cardId)
+  return found && { rank: found.index + 1, total: columns[found.status].length }
 }

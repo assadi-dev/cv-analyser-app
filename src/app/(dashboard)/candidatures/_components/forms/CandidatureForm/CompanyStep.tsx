@@ -1,31 +1,32 @@
-import { Separator } from "@/components/ui/separator"
-import type { CandidatureStepProps } from "./CandidatureStepProps"
-import { StepLayout } from "./StepLayout"
-import { CompanySection } from "./CompanySection"
-import { JobSection } from "./JobSection"
-import { SourceSection } from "./SourceSection"
-import { StatusSection } from "./StatusSection"
+"use client"
 
-/** Step "Entreprise" — who the company is, the role, where the offer came from. */
-export function CompanyStep({ mode }: CandidatureStepProps) {
+import { useFormContext, useWatch } from "react-hook-form"
+import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
+import { CONTRACTS, PLATFORMS, WORK_MODES } from "../../../_lib/choices"
+import { UNKNOWN } from "../../../_lib/describe-card"
+import { STATUSES } from "../../../_lib/statuses"
+import { ChoiceField } from "./ChoiceField"
+import { TextField } from "./TextField"
+
+const toOption = (value: string) => ({ value, label: value })
+const CONTRACT_OPTIONS = CONTRACTS.map(toOption)
+
+export function CompanyStep() {
+  const { control } = useFormContext<CandidatureFormValues>()
+  const platform = useWatch({ control, name: "source_platform" })
+  // An older candidature can hold a platform that is not in the list.
+  const platforms = !platform || PLATFORMS.includes(platform) ? PLATFORMS : [platform, ...PLATFORMS]
+
   return (
-    <StepLayout
-      left={
-        <>
-          <CompanySection />
-          <Separator className="bg-border" />
-          <JobSection />
-        </>
-      }
-      right={
-        <>
-          {/* The API never returns the offer name, so an edit form could only
-              show it empty — and invite overwriting it blind. */}
-          <SourceSection showOfferName={mode === "create"} />
-          <Separator className="bg-border" />
-          <StatusSection label={mode === "create" ? "Statut initial" : "Statut"} />
-        </>
-      }
-    />
+    <div className="grid items-start gap-5 sm:grid-cols-2">
+      <TextField name="company_name" label="Entreprise" maxLength={255} />
+      <TextField name="company_city" label="Ville (facultatif)" maxLength={100} />
+      <TextField name="job_title" label="Intitulé du poste" maxLength={255} />
+      <ChoiceField name="status" label="Statut" options={STATUSES} />
+      <ChoiceField name="contract_type" label="Contrat" none={UNKNOWN} options={CONTRACT_OPTIONS} />
+      <ChoiceField name="work_mode" label="Mode de travail" none={UNKNOWN} options={WORK_MODES} />
+      <ChoiceField name="source_platform" label="Plateforme" none={UNKNOWN} options={platforms.map(toOption)} />
+      <TextField name="source_name" label="Nom de l'offre (facultatif)" maxLength={255} />
+    </div>
   )
 }

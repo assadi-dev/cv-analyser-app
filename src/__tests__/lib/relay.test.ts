@@ -2,13 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 
-const { getSession, get, put, remove } = vi.hoisted(() => ({ getSession: vi.fn(), get: vi.fn(), put: vi.fn(), remove: vi.fn() }))
+const { getSession, get, put, remove, file } = vi.hoisted(() => ({ getSession: vi.fn(), get: vi.fn(), put: vi.fn(), remove: vi.fn(), file: vi.fn() }))
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession } } }))
-vi.mock("@/lib/api", async (original) => ({ ...(await original<object>()), apiExternal: { get, put, delete: remove } }))
+vi.mock("@/lib/api", async (original) => ({ ...(await original<object>()), apiExternal: { get, put, delete: remove, file } }))
 vi.mock("@/lib/apiCall", () => ({ headersStructureFromSession: async () => ({ headers: { Authorization: "Bearer t" } }) }))
 
 import { ApiRequestError } from "@/lib/api"
 import * as goalRoute from "@/app/api/(goal)/goal/route"
+import { GET as getCvFile } from "@/app/api/(cvs)/cvs/[id]/file/route"
 import { GET as getApplications } from "@/app/api/(stats)/stats/applications/route"
 
 const request = (path: string, init?: { method: string; body?: string }) => new NextRequest(`http://localhost${path}`, init)
@@ -58,5 +59,14 @@ describe("relay to the API", () => {
   it("answers 204 once the goal is deleted", async () => {
     remove.mockResolvedValue(undefined)
     expect((await goalRoute.DELETE(request("/api/goal", { method: "DELETE" }))).status).toBe(204)
+  })
+  it("passes a file through, with the headers that say how to open it and no other", async () => {
+    file.mockResolvedValue(new Response("%PDF", { headers: { "content-type": "application/pdf", "x-content-type-options": "nosniff", server: "x" } }))
+    const response = await getCvFile(request("/api/cvs/a%2Fb/file"), { params: Promise.resolve({ id: "a/b" }) })
+    expect(file.mock.calls[0]?.[0]).toBe("/api/v1/cvs/a%2Fb/file")
+    expect(await response.text()).toBe("%PDF")
+    expect(response.headers.get("content-type")).toBe("application/pdf")
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff")
+    expect(response.headers.has("server")).toBe(false)
   })
 })

@@ -18,3 +18,13 @@ export const uploadCv = async (file: File): Promise<CVSummary> => {
   }
   return response.json() as Promise<CVSummary>
 }
+
+export const CV_FILE_QUERY_KEY = "cv-file"
+
+export const cvFileUrl = (cvId: string) => `/api/cvs/${cvId}/file`
+
+export async function fetchCvFile(cvId: string): Promise<Blob> {
+  const response = await fetch(cvFileUrl(cvId))
+  if (!response.ok) throw new Error(`CV file unavailable (HTTP ${response.status})`)
+  return response.blob()
+}

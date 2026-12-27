@@ -149,6 +149,13 @@ export async function apiExternalFetch<T>(
   return res.json() as Promise<T>
 }
 
+/** GETs a file: the raw Response, its body not read. */
+export async function apiExternalFetchFile(path: string, options: FetchOptions = {}): Promise<Response> {
+  const res = await fetch(`${API_URL}${path}`, options)
+  if (!res.ok) throw new ApiRequestError(res.status, "FILE_UNAVAILABLE", res.statusText)
+  return res
+}
+
 export async function apiExternalFetchMultipart(
   path: string,
   body: FormData,
@@ -260,6 +267,7 @@ export const apiExternal = {
 
   post: <T>(path: string, body: unknown, options?: FetchOptions) =>
     apiExternalFetch<T>(path, { method: "POST", body: JSON.stringify(body), ...options }),
+  file: (path: string, options?: FetchOptions) => apiExternalFetchFile(path, options),
   multipart: (path: string, body: FormData, options?: FetchOptions) =>
     apiExternalFetchMultipart(path, body, options),
 

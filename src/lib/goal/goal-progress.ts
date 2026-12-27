@@ -46,3 +46,7 @@ export function describeDeadline(deadline: string | null, today = new Date()): s
   const day = parseDay(deadline)
   return daysBetween(today, day) < 0 ? `Échéance passée le ${formatDay(day)}` : `Échéance : ${formatDay(day)}`
 }
+
+/** How warm the page is: see `WarmBackground`. Without a goal, somewhere in the middle. */
+export const warmthOf = (progress: GoalProgress | null) =>
+  progress?.isReached ? 1 : 0.7 + 0.2 * (progress?.ratio ?? 0)

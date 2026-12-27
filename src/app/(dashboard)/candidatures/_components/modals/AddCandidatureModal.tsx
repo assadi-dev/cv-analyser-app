@@ -1,31 +1,22 @@
 "use client"
 
-import { Plus } from "lucide-react"
-import { CandidatureWizardModal } from "./CandidatureWizardModal"
+import { findVisible } from "@/lib/focus"
 import type { CandidatureFormValues } from "../../_lib/candidature.schema"
+import { CandidatureWizardModal } from "./CandidatureWizardModal"
 
 interface AddCandidatureModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (values: CandidatureFormValues) => void
   isPending: boolean
-  /** Pre-fills the form (e.g. from an analysis). Read once each time the modal opens. */
+  /** Fills the form, from an analysis for instance. Read once, at each opening. */
   initialValues?: CandidatureFormValues
 }
 
-export function AddCandidatureModal({ isOpen, onClose, onSubmit, isPending, initialValues }: AddCandidatureModalProps) {
-  // Unmounted while closed: reopening starts from an empty form, on step 1.
-  if (!isOpen) return null
+// The button of the empty page is gone once the first candidature is there: on to the new one.
+const finalFocus = () => findVisible("[data-add-candidature]") ?? true
 
-  return (
-    <CandidatureWizardModal
-      mode="create"
-      title="Ajouter une candidature"
-      icon={<Plus size={18} className="text-primary" />}
-      initialValues={initialValues}
-      onClose={onClose}
-      onSubmit={onSubmit}
-      isPending={isPending}
-    />
-  )
+export function AddCandidatureModal({ isOpen, ...props }: AddCandidatureModalProps) {
+  if (!isOpen) return null
+  return <CandidatureWizardModal mode="create" title="Ajouter une candidature" finalFocus={finalFocus} {...props} />
 }

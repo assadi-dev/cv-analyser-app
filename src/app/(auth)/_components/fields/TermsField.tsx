@@ -23,7 +23,7 @@ export function TermsField() {
       control={control}
       name="acceptTerms"
       render={({ field: { value, onChange, ref, ...field } }) => (
-        <FormItem className="space-y-1">
+        <FormItem className="gap-1">
           <div className="flex min-h-11 items-center gap-3">
             <FormControl>
               <Checkbox ref={ref} checked={value} onCheckedChange={onChange} aria-labelledby={textId} {...field} />

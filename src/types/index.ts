@@ -68,8 +68,8 @@ export interface Candidature {
   company_name: string
   company_city: string | null
   job_title: string
-  contract_type: ContractType
-  work_mode: WorkMode
+  contract_type: ContractType | null
+  work_mode: WorkMode | null
   source_platform: string | null
   source_name: string | null
   source_url: string | null
@@ -83,36 +83,44 @@ export interface Candidature {
 export interface CandidatureSummary {
   id: string
   company_name: string
+  company_city: string | null
   job_title: string
   status: CandidatureStatus
-  contract_type: ContractType
-  work_mode: WorkMode
+  /** Null: the offer does not say. */
+  contract_type: ContractType | null
+  work_mode: WorkMode | null
   source_platform: string | null
-  // Returned by the API but not shown in the list: the edit form pre-fills from them.
-  source_url?: string | null
-  company_city?: string | null
-  notes?: string | null
-  // Only on the single-candidature endpoint, not on list rows.
-  job_description?: string | null
-  analyse_id?: string | null
-  cv_id?: string | null
-  contacts?: Contact[]
+  source_name: string | null
+  source_url: string | null
+  notes: string | null
+  cv_id: string | null
+  analyse_id: string | null
   created_at: string
   updated_at: string
+}
+
+/** One candidature read in full. */
+export interface CandidatureDetail extends CandidatureSummary {
+  job_description: string | null
+  contacts: Contact[]
+}
+
+/** One candidature on the Candidatures page. */
+export interface BoardCard extends CandidatureSummary {
+  /** Global score of its analysis. Null until one is complete. */
+  score: number | null
+  /** Null while it is still to be sent. */
+  sent_at: string | null
 }
 
 // ─── Kanban ──────────────────────────────────────────────────────────────────
 
 /**
- * Payload of a board move.
+ * Where a card goes on the board. No position is sent: the API reads the live
+ * rank of its neighbours, so a stale page cannot write a wrong order.
  *
- * Positions are never sent: the board reports the cards framing the drop
- * point and the API resolves their live ranks. That way a stale cache cannot
- * write a wrong order, and the client never has to track positions at all.
- *
- * `after_id` is the primary anchor — the card takes its place and pushes it
- * down. `before_id` only matters when dropping at the end of a column. Both
- * null means an empty column.
+ * It takes the place of `after_id`, else it goes right under `before_id`.
+ * Both null: the end of the column.
  */
 export interface CandidatureMovePayload {
   status: CandidatureStatus
@@ -134,7 +142,7 @@ export interface CandidatureMoveResponse {
  * last card would leave nowhere to drop one back into.
  */
 export interface KanbanBoardResponse {
-  columns: Record<CandidatureStatus, CandidatureSummary[]>
+  columns: Record<CandidatureStatus, BoardCard[]>
 }
 
 // ─── Analyse ─────────────────────────────────────────────────────────────────

@@ -20,14 +20,16 @@ interface ModalProps {
   /**
    * Neither a click beside the modal nor Escape closes it, so a stray gesture
    * cannot discard what the user is filling in. The close button and the footer
-   * actions still do.
+   * actions still do. "outside": Escape too, for a modal that asks first.
    */
-  locked?: boolean
+  locked?: boolean | "outside"
   /**
    * A question the user has to answer (role `alertdialog`): a click beside it
    * does nothing, Escape means "no".
    */
   alert?: boolean
+  /** Where the focus goes on closing, when what opened the modal may be gone. */
+  finalFocus?: Dialog.Popup.Props["finalFocus"]
 }
 
 const SIZES = {
@@ -50,6 +52,7 @@ export function Modal({
   className,
   locked = false,
   alert = false,
+  finalFocus,
 }: ModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const footerRef = useRef<HTMLDivElement>(null)
@@ -61,7 +64,8 @@ export function Modal({
     const isStray = details.reason !== "close-press"
     // The toasts live outside the modal: dismissing one is not leaving it.
     const isToast = details.event.target instanceof Element && details.event.target.closest("[data-sonner-toaster]")
-    if (isStray && (locked || isToast)) {
+    const isLocked = locked === "outside" ? details.reason !== "escape-key" : locked
+    if (isStray && (isLocked || isToast)) {
       details.cancel()
       return
     }
@@ -86,6 +90,7 @@ export function Modal({
               footerRef.current?.querySelector<HTMLElement>("button:not(:disabled)") ??
               true)
           }
+          finalFocus={finalFocus}
           className={cn(
             "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[var(--shadow-modal)] ring-1 ring-foreground/10 outline-none duration-100",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",

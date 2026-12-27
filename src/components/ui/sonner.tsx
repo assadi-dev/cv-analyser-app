@@ -17,7 +17,7 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
 export function Toaster(props: ToasterProps) {
   return (
     <Sonner
-      className="font-sans!"
+      className="font-sans! [--width:27rem]!"
       icons={{
         success: <CircleCheckIcon className="size-4.5 text-success-text" />,
         info: <InfoIcon className="size-4.5 text-info-text" />,

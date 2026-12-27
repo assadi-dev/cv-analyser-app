@@ -12,12 +12,15 @@ interface PageMessageProps {
   actions: ReactNode
   /** Something broke: warning colours, and read out at once. */
   alert?: boolean
+  /** "h2" under a page title that stays. */
+  heading?: "h1" | "h2"
+  className?: string
 }
 
 /** Takes the place of a whole page: says what is missing, and how to get out. */
-export function PageMessage({ icon: Icon, title, children, actions, alert = false }: PageMessageProps) {
+export function PageMessage({ icon: Icon, title, children, actions, alert = false, heading: Heading = "h1", className }: PageMessageProps) {
   return (
-    <Card className="mx-auto mt-4 w-full max-w-2xl md:mt-12">
+    <Card className={cn("mx-auto mt-4 w-full max-w-2xl md:mt-12", className)}>
       <Empty className="px-0 py-10 md:py-14" role={alert ? "alert" : undefined}>
         <EmptyHeader className="max-w-md">
           <EmptyMedia
@@ -27,7 +30,7 @@ export function PageMessage({ icon: Icon, title, children, actions, alert = fals
             <Icon className="size-7" aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>
-            <h1 className="text-2xl leading-snug font-bold">{title}</h1>
+            <Heading className="text-2xl leading-snug font-bold">{title}</Heading>
           </EmptyTitle>
           <EmptyDescription className="text-base text-pretty">{children}</EmptyDescription>
         </EmptyHeader>

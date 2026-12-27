@@ -1,86 +1,60 @@
-"use client"
-
-import { Fragment } from "react"
 import { Check } from "lucide-react"
-import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
-import type { CandidatureStepConfig } from "../../../_lib/candidature-steps.config"
+import type { CandidatureMode, CandidatureStep } from "../../../_lib/candidature-steps"
 
 interface CandidatureStepperProps {
-  steps: CandidatureStepConfig[]
+  steps: CandidatureStep[]
   currentIndex: number
+  mode: CandidatureMode
   onStepClick: (index: number) => void
 }
 
 /**
- * Progress header of the wizard.
- *
- * Only steps already reached are clickable: going back is free, going forward
- * goes through "Suivant" so each step is validated on the way.
+ * Where the user is. Adding: back to any step already done, forward with
+ * "Suivant", which checks each one. Editing: any step, in any order.
  */
-export function CandidatureStepper({
-  steps,
-  currentIndex,
-  onStepClick,
-}: CandidatureStepperProps) {
+export function CandidatureStepper({ steps, currentIndex, mode, onStepClick }: CandidatureStepperProps) {
   return (
-    <nav
-      aria-label="Progression"
-      className="shrink-0 border-b border-border-muted bg-white px-6 py-4 doigt:py-2"
-    >
-      <ol className="flex items-center">
+    <nav aria-label="Étapes" className="shrink-0 border-b px-5 py-4 sm:px-6">
+      <ol className="flex items-center gap-1 sm:gap-3">
         {steps.map((step, index) => {
-          const isDone = index < currentIndex
           const isCurrent = index === currentIndex
+          const isDone = mode === "create" && index < currentIndex
+          const hasLine = index < steps.length - 1
 
           return (
-            <Fragment key={step.id}>
-              <li>
-                <button
-                  type="button"
-                  disabled={index > currentIndex}
-                  onClick={() => onStepClick(index)}
-                  aria-current={isCurrent ? "step" : undefined}
-                  className="group flex items-center justify-center gap-2.5 rounded-[8px] disabled:cursor-default doigt:min-h-11 doigt:min-w-11"
+            <li key={step.id} className={cn("flex items-center gap-1 sm:gap-3", hasLine && "flex-1")}>
+              <button
+                type="button"
+                disabled={mode === "create" && index > currentIndex}
+                aria-current={isCurrent ? "step" : undefined}
+                aria-label={`Étape ${index + 1}, ${step.label}${step.id === "notes" ? ", facultatif" : ""}${isDone ? ", faite" : ""}`}
+                onClick={() => onStepClick(index)}
+                className={cn(
+                  "zone-tactile relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full font-bold text-muted-foreground disabled:cursor-default sm:gap-2 sm:pr-1",
+                  isCurrent && "text-foreground",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-7 items-center justify-center rounded-full border-2 border-dashed border-ring/60 bg-card tabular-nums transition-colors sm:size-8",
+                    isCurrent && "border-solid border-primary bg-secondary text-secondary-foreground",
+                    isDone && "border-solid border-primary bg-primary text-primary-foreground",
+                  )}
                 >
-                  <span
-                    className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-colors duration-200",
-                      isCurrent && "bg-gradient-primary text-white ring-4 ring-primary-light",
-                      isDone && "bg-primary text-white group-hover:bg-primary-hover",
-                      !isDone && !isCurrent && "bg-neutral-light text-muted-foreground"
-                    )}
-                  >
-                    {isDone ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : index + 1}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-[12px] font-semibold transition-colors duration-200",
-                      isCurrent ? "text-foreground" : "text-muted-foreground",
-                      isDone && "text-muted-foreground",
-                      // On a phone only the current label fits.
-                      !isCurrent && "hidden sm:inline"
-                    )}
-                  >
-                    {step.label}
-                  </span>
-                </button>
-              </li>
-
-              {index < steps.length - 1 && (
-                <li
-                  role="presentation"
-                  className="mx-3 h-[2px] doigt:mx-1 flex-1 overflow-hidden rounded-full bg-border"
-                >
-                  <motion.span
-                    className="block h-full origin-left bg-primary"
-                    initial={false}
-                    animate={{ scaleX: isDone ? 1 : 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </li>
+                  {isDone ? <Check className="size-4" strokeWidth={3.5} /> : index + 1}
+                </span>
+                <span aria-hidden="true" className={cn("text-sm whitespace-nowrap max-md:hidden", isCurrent && "max-md:inline")}>
+                  {step.label}
+                </span>
+              </button>
+              {hasLine && (
+                <span aria-hidden="true" className="pointer-events-none h-0.5 min-w-1 flex-1 overflow-hidden rounded-full bg-border">
+                  <span className={cn("block h-full origin-left bg-primary transition-transform duration-300", isDone ? "scale-x-100" : "scale-x-0")} />
+                </span>
               )}
-            </Fragment>
+            </li>
           )
         })}
       </ol>

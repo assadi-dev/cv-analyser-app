@@ -1,87 +1,62 @@
 import { api } from "@/lib/api"
 import type {
-  CandidatureSummary,
+  CandidatureDetail,
+  CandidatureMovePayload,
+  CandidatureMoveResponse,
   CandidatureStatus,
-  ContractType,
-  WorkMode,
+  CandidatureSummary,
   ContactType,
-  PaginatedResponse,
+  ContractType,
+  KanbanBoardResponse,
+  WorkMode,
 } from "@/types"
+
+/** All the candidatures, by status: what the list and the board both show. */
+export const BOARD_QUERY_KEY = "candidatures-board"
+/** One candidature in full: the board leaves out the text of the offer and the contacts. */
+export const CANDIDATURE_QUERY_KEY = "candidature"
+export const MOVE_MUTATION_KEY = "candidature-move"
+
+export interface ContactPayload {
+  name: string
+  contact_type: ContactType
+  value: string
+}
 
 export interface CreateCandidaturePayload {
   company_name: string
-  company_city?: string | null
+  company_city: string | null
   job_title: string
-  contract_type: ContractType
-  work_mode: WorkMode
-  source_platform?: string | null
-  source_name?: string | null
-  source_url?: string | null
+  contract_type: ContractType | null
+  work_mode: WorkMode | null
+  source_platform: string | null
+  source_name: string | null
+  source_url: string | null
   status: CandidatureStatus
-  notes?: string | null
-  cv_id?: string | null
-  /** Analysis to copy onto the candidature (scores, recommendations, chat). Never shared. */
-  analyse_id?: string | null
-  /** Required: it is what the candidature's analyses are pre-filled from. */
+  notes: string | null
+  cv_id: string | null
+  /** The candidature gets its own copy of this analysis: scores, recommendations and chat. */
+  analyse_id: string | null
   job_description: string
-  contacts?: { name: string; contact_type: ContactType; value: string }[]
+  contacts: ContactPayload[]
 }
 
-/**
- * Partial update: a field that is absent is left as it is, and `null` clears
- * an optional one. Mirrors the API's `CandidatureUpdate`.
- */
-export interface UpdateCandidaturePayload {
-  company_name?: string
-  company_city?: string | null
-  job_title?: string
-  contract_type?: ContractType
-  work_mode?: WorkMode
-  source_platform?: string | null
-  source_url?: string | null
-  job_description?: string | null
-  cv_id?: string | null
-  status?: CandidatureStatus
-  notes?: string | null
-  /** Replaces the whole contact list when present; leave out to keep it. */
-  contacts?: { name: string; contact_type: ContactType; value: string }[]
-}
+/** Only the fields present change; `null` clears one; `contacts` replaces the whole list. */
+export type UpdateCandidaturePayload = Partial<
+  Omit<CreateCandidaturePayload, "analyse_id" | "job_description"> & { job_description: string | null }
+>
 
-export const CANDIDATURES_QUERY_KEY = "candidatures"
-/** One candidature, read in full — the list rows do not carry the job description. */
-export const CANDIDATURE_QUERY_KEY = "candidature"
-export const PAGE_SIZE = 10
+export const fetchBoard = () => api.get<KanbanBoardResponse>("/api/kanban")
 
-export interface FetchCandidaturesParams {
-  page: number
-  status: CandidatureStatus | "all"
-}
+export const fetchCandidature = (id: string) => api.get<CandidatureDetail>(`/api/candidature/${id}`)
 
-export const fetchCandidatures = ({
-  page,
-  status,
-}: FetchCandidaturesParams): Promise<PaginatedResponse<CandidatureSummary>> => {
-  const params = new URLSearchParams({
-    page: String(page),
-    page_size: String(PAGE_SIZE),
-    ...(status !== "all" ? { status } : {}),
-  })
-  return api.get<PaginatedResponse<CandidatureSummary>>(`/api/candidatures?${params}`)
-}
-
-export const deleteCandidature = (ids: string[]): Promise<void> =>
-  api.delete(`/api/candidature`, { ids })
-
-export const createCandidature = (
-  payload: CreateCandidaturePayload
-): Promise<CandidatureSummary> =>
+export const createCandidature = (payload: CreateCandidaturePayload) =>
   api.post<CandidatureSummary>("/api/candidature", payload)
 
-export const updateCandidature = (
-  id: string,
-  payload: UpdateCandidaturePayload
-): Promise<CandidatureSummary> =>
+export const updateCandidature = (id: string, payload: UpdateCandidaturePayload) =>
   api.patch<CandidatureSummary>(`/api/candidature/${id}`, payload)
 
-export const fetchCandidature = (id: string): Promise<CandidatureSummary> =>
-  api.get<CandidatureSummary>(`/api/candidature/${id}`)
+export const moveCandidature = (id: string, payload: CandidatureMovePayload) =>
+  api.patch<CandidatureMoveResponse>(`/api/candidature/${id}/move`, payload)
+
+export const deleteCandidature = (id: string) => api.delete<void>(`/api/candidature/${id}`)
