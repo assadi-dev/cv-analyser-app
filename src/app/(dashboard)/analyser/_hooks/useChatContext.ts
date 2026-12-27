@@ -2,8 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useMessagesStore } from "@/store/useMessagesStore"
-import { fetchChatContext } from "../_api/chat-message.api"
-import { CHAT_CONTEXT_QUERY_KEY } from "../_api/queries"
+import { CHAT_CONTEXT_QUERY_KEY, fetchChatContext } from "../_api/chat-message.api"
 
 /**
  * Model of the running discussion and how full its context window is.

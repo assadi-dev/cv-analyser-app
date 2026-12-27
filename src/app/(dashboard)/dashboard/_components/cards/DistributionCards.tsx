@@ -3,7 +3,7 @@ import type { ApplicationStats, Distribution } from "@/api/stats.api"
 import { MeterBar } from "@/components/ui/meter-bar"
 import { plural } from "@/lib/plural"
 import { describeDistribution, type DistributionWords } from "../../_lib/distribution"
-import { DashboardCard } from "../DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 
 const LOCATION: DistributionWords = { noun: "lieu", nouns: "lieux", article: "un" }
 const PLATFORM: DistributionWords = { noun: "plateforme", nouns: "plateformes", article: "une" }
@@ -37,7 +37,7 @@ function DistributionCard({ icon, title, data, words, className }: DistributionC
   const { description, rows, footer } = describeDistribution(data, words)
 
   return (
-    <DashboardCard icon={icon} title={title} description={description} footer={footer} className={className}>
+    <SectionCard icon={icon} title={title} description={description} footer={footer} className={className}>
       <ul className="flex flex-col gap-3">
         {rows.map(({ label, count, ratio }) => (
           <li key={label} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_auto] items-center gap-3 leading-snug">
@@ -50,6 +50,6 @@ function DistributionCard({ icon, title, data, words, className }: DistributionC
           </li>
         ))}
       </ul>
-    </DashboardCard>
+    </SectionCard>
   )
 }

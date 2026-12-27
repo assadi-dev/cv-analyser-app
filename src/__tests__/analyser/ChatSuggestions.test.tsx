@@ -2,15 +2,14 @@ import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import { ChatSuggestions } from "../../app/(dashboard)/analyser/_components/ChatBot/ChatSuggestions"
-import { CHAT_SUGGESTIONS } from "../../app/(dashboard)/analyser/_lib/chat-suggestions"
+import { ChatSuggestions } from "../../app/(dashboard)/analyser/_components/chat/ChatSuggestions"
 
 describe("ChatSuggestions", () => {
   it("offers every suggestion as a button", () => {
-    render(<ChatSuggestions onSelect={vi.fn()} />)
+    render(<ChatSuggestions onSelect={vi.fn()} suggestions={["Première", "Seconde"]} />)
 
     const group = screen.getByRole("group", { name: "Questions suggérées" })
-    expect(group.querySelectorAll("button")).toHaveLength(CHAT_SUGGESTIONS.length)
+    expect(group.querySelectorAll("button")).toHaveLength(2)
   })
 
   it("sends the label of the one that was picked, as is", async () => {

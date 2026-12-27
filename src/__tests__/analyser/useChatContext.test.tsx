@@ -6,7 +6,8 @@ import type { ChatContextApiResponse } from "../../app/(dashboard)/analyser/_typ
 import { useMessagesStore } from "../../store/useMessagesStore"
 
 const { fetchChatContext } = vi.hoisted(() => ({ fetchChatContext: vi.fn() }))
-vi.mock("../../app/(dashboard)/analyser/_api/chat-message.api", () => ({ fetchChatContext }))
+vi.mock("../../app/(dashboard)/analyser/_api/chat-message.api", async (importOriginal) => ({
+  ...(await importOriginal<object>()), fetchChatContext }))
 
 import { useChatContext } from "../../app/(dashboard)/analyser/_hooks/useChatContext"
 

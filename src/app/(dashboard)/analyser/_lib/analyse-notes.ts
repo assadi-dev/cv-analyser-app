@@ -1,4 +1,4 @@
-import type { AnalyseResult } from "../_types"
+import type { Analyse } from "@/types"
 
 /** Past this many, missing keywords are summed up rather than listed. */
 const MAX_KEYWORDS = 15
@@ -9,7 +9,7 @@ const MAX_KEYWORDS = 15
  * The analysis itself stays attached to the candidature; this is only what the
  * user can read, edit or delete in the notes field before saving.
  */
-export function buildAnalyseNotes(result: AnalyseResult): string {
+export function buildAnalyseNotes(result: Analyse): string {
   const lines = [
     `Analyse IA — score global : ${result.score_global}/100`,
     `ATS ${result.score_ats} · Compétences ${result.score_competences} · Expérience ${result.score_experience}`,

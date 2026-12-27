@@ -10,3 +10,19 @@ import "@testing-library/jest-dom/vitest"
 if (typeof window !== "undefined" && !window.PointerEvent) {
   window.PointerEvent = class PointerEvent extends MouseEvent {} as typeof window.PointerEvent
 }
+
+// Recent versions of Node have their own localStorage, undefined without a file to keep it in, which hides jsdom's.
+if (typeof window !== "undefined" && !window.localStorage) {
+  const items = new Map<string, string>()
+  const storage: Storage = {
+    get length() {
+      return items.size
+    },
+    key: (index) => [...items.keys()][index] ?? null,
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => void items.set(key, String(value)),
+    removeItem: (key) => void items.delete(key),
+    clear: () => items.clear(),
+  }
+  Object.defineProperty(window, "localStorage", { value: storage, configurable: true })
+}

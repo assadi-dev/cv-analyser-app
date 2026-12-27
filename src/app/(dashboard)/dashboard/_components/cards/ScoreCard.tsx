@@ -10,7 +10,7 @@ import { useRetry } from "../../_hooks/useRetry"
 import { offerName } from "../../_lib/offer-name"
 import { SCORES, type ScoreKey } from "../../_lib/score-chart"
 import type { ScoresQuery } from "../../_types"
-import { DashboardCard } from "../DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 import { LoadError } from "../LoadError"
 import { ScoreChart } from "../ScoreChart"
 
@@ -29,7 +29,7 @@ export function ScoreCard({ query: { data, refetch, isFetching }, target, classN
   const point = data && (data.points[reading ?? -1] ?? data.points.at(-1))
 
   return (
-    <DashboardCard
+    <SectionCard
       icon={TrendingUp}
       title="Évolution du score"
       description={describe(data, score)}
@@ -60,7 +60,7 @@ export function ScoreCard({ query: { data, refetch, isFetching }, target, classN
           </>
         )}
       </div>
-    </DashboardCard>
+    </SectionCard>
   )
 }
 

@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest"
 import {
   contextLevel,
-  contextSummary,
   formatPercent,
   formatTokens,
+  gaugeFill,
+  memoryLabel,
   providerLabel,
-  ringFill,
 } from "../../app/(dashboard)/analyser/_lib/chat-context"
 
 describe("formatTokens", () => {
@@ -76,16 +76,16 @@ describe("contextLevel", () => {
   })
 })
 
-describe("ringFill", () => {
-  it("cannot draw less than nothing or more than the whole ring", () => {
-    expect(ringFill(-3)).toBe(0)
-    expect(ringFill(42)).toBe(42)
-    expect(ringFill(300)).toBe(100)
+describe("gaugeFill", () => {
+  it("cannot draw less than nothing or more than the whole gauge", () => {
+    expect(gaugeFill(-3)).toBe(0)
+    expect(gaugeFill(42)).toBe(42)
+    expect(gaugeFill(300)).toBe(100)
   })
 
   it("draws nothing for an unknown share", () => {
-    expect(ringFill(null)).toBe(0)
-    expect(ringFill(Number.NaN)).toBe(0)
+    expect(gaugeFill(null)).toBe(0)
+    expect(gaugeFill(Number.NaN)).toBe(0)
   })
 })
 
@@ -96,7 +96,7 @@ describe("formatPercent", () => {
   })
 })
 
-describe("contextSummary", () => {
+describe("memoryLabel", () => {
   const base = {
     conversation_id: "c1",
     provider: "ollama",
@@ -107,16 +107,10 @@ describe("contextSummary", () => {
   }
 
   it("states the share when it is known", () => {
-    expect(contextSummary(base)).toBe("Fenêtre de contexte : 4 % utilisé")
+    expect(memoryLabel(base)).toBe("Mémoire : 4 % utilisés")
   })
 
-  it("falls back to the token count when the window is unknown", () => {
-    expect(contextSummary({ ...base, context_window: null, usage_percent: null })).toBe(
-      "Fenêtre de contexte : 5.2K utilisés",
-    )
-  })
-
-  it("is just the name until something has loaded", () => {
-    expect(contextSummary(undefined)).toBe("Fenêtre de contexte")
+  it.each([[undefined], [{ ...base, context_window: null, usage_percent: null }]])("is just the name otherwise", (context) => {
+    expect(memoryLabel(context)).toBe("Mémoire")
   })
 })

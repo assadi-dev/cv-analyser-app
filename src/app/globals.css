@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/* Utilitaires shadcn : shimmer, scroll-fade, accordion-*, variantes data-open/closed (Trace, CodeBlock). */
+/* Utilitaires shadcn : shimmer, scroll-fade, variantes data-open/closed (Trace, CodeBlock). */
 @import "shadcn/tailwind.css";
 /* animate-in, fade-in-0, zoom-in-95… : écrits dans les composants shadcn, fournis par ce paquet. */
 @import "tw-animate-css";
@@ -74,12 +74,7 @@
   --fond-chaud: linear-gradient(180deg, rgba(253, 232, 243, 0) 0%, #FDE8F1 34%, #FFE9D9 62%, #FEF3C7 100%);
 }
 
-/* shadcn/tailwind.css ships the accordion keyframes but not the utilities that
- * play them; without these, TraceCollapsible opens and closes without easing.
- * Kept after the dark variant above, which must come before any theme block. */
 @theme inline {
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
   --animate-dictation-wave: dictation-wave 1s ease-in-out infinite;
 
   /* Variables posées sur <html> par next/font (src/app/fonts.ts). */

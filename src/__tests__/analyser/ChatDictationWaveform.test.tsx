@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
-import { ChatDictationWaveform } from "../../app/(dashboard)/analyser/_components/ChatBot/ChatDictationWaveform"
+import { ChatDictationWaveform } from "../../app/(dashboard)/analyser/_components/chat/ChatDictationWaveform"
 
 // jsdom computes no CSS, so these pin the classes that carry the look. What they
 // produce (bars moving out of step, squashed when silent, still under reduced
@@ -44,7 +44,7 @@ describe("ChatDictationWaveform", () => {
     const all = bars(container)
     expect(all.length).toBeGreaterThan(2)
     for (const bar of all) {
-      expect(bar).toHaveClass("animate-dictation-wave", "bg-[var(--color-primary)]")
+      expect(bar).toHaveClass("animate-dictation-wave", "bg-primary")
     }
     const delays = all.map((bar) => bar.className.match(/\[animation-delay:[^\]]+\]/)?.[0])
     expect(delays.every(Boolean)).toBe(true)

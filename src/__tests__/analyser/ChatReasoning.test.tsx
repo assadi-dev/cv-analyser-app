@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import { ChatReasoning } from "../../app/(dashboard)/analyser/_components/ChatBot/ChatReasoning"
+import { ChatReasoning } from "../../app/(dashboard)/analyser/_components/chat/ChatReasoning"
 
 describe("ChatReasoning", () => {
   it("is a plain line while nothing has been written, with nothing to open", () => {

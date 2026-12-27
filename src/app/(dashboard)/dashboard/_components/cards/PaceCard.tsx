@@ -2,7 +2,7 @@ import { CalendarCheck } from "lucide-react"
 import type { Goal } from "@/api/goal.api"
 import type { ApplicationStats } from "@/api/stats.api"
 import { buildPace } from "../../_lib/pace"
-import { DashboardCard } from "../DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 
 interface PaceCardProps {
   stats: ApplicationStats
@@ -17,7 +17,7 @@ export function PaceCard({ stats, goal, className }: PaceCardProps) {
   const { description, bars, goalHeight } = buildPace(stats, goal)
 
   return (
-    <DashboardCard icon={CalendarCheck} title="Rythme" description={description} className={className}>
+    <SectionCard icon={CalendarCheck} title="Rythme" description={description} className={className}>
       <div className="relative flex min-h-44 flex-1 flex-col">
         {/* Under the bars: it must not cross out a figure. */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-9 sm:bottom-6">
@@ -46,6 +46,6 @@ export function PaceCard({ stats, goal, className }: PaceCardProps) {
           ))}
         </ol>
       </div>
-    </DashboardCard>
+    </SectionCard>
   )
 }

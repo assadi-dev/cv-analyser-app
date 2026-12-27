@@ -157,14 +157,9 @@ export interface Recommendation {
   impact: RecommendationImpact
 }
 
-export interface ChatMessage {
-  role: "user" | "assistant"
-  content: string
-}
-
 export interface Analyse {
   id: string
-  candidature_id?: string
+  /** Null when it ran on a file that was not kept. */
   cv_id?: string | null
   job_description?: string | null
   score_global: number
@@ -174,23 +169,20 @@ export interface Analyse {
   keywords_found: string[]
   keywords_missing: string[]
   recommandations: Recommendation[]
-  chat_history: ChatMessage[]
-  ai_provider: string
-  ai_model: string
-  created_at: string
-  updated_at?: string
+  /** The chat about this analysis, once a question has been asked. */
+  conversation_id?: string | null
 }
 
 // ─── SSE Events ──────────────────────────────────────────────────────────────
 
-export type SSEEventType = "progress" | "result" | "error" | "done"
 export type AnalyseStep = "parsing" | "ats" | "scoring" | "recommendations"
 
 export interface SSEProgressEvent {
   type: "progress"
   step: AnalyseStep
   progress: number
-  data: Record<string, unknown>
+  /** `keywords_found` comes with the "ats" step. */
+  data: Record<string, unknown> & { keywords_found?: string[] }
 }
 
 export interface SSEResultEvent {
@@ -209,6 +201,10 @@ export interface SSEErrorEvent {
   type: "error"
   message: string
   error_code: string
+  /** The three below come with the code AI_PROVIDER_ERROR: what is wrong, whose fault, and when. */
+  cause?: string
+  provider?: AIProvider
+  step?: AnalyseStep | null
 }
 
 export interface SSEDoneEvent {
@@ -222,6 +218,8 @@ export interface ChatMessageSSEStepEvent {
   conversation_id: string
   message: string | null
   error?: string
+  /** Same codes as the test of an AI service. */
+  error_code?: string
   data?: {
     id: string
     chunk: string | null
@@ -231,13 +229,13 @@ export interface ChatMessageSSEStepEvent {
      * Absent for a model that does not think, and on "token" frames.
      */
     reasoning?: string
-    role: ChatMessage['role']
+    role: "user" | "assistant"
     timestamp: string
   }
   complete?: boolean
 }
 
-export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent | ChatMessageSSEStepEvent
+export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent
 
 // ─── API responses ───────────────────────────────────────────────────────────
 

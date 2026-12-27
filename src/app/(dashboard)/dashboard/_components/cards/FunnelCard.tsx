@@ -4,7 +4,7 @@ import type { ApplicationStats } from "@/api/stats.api"
 import { MeterBar } from "@/components/ui/meter-bar"
 import { counted, plural } from "@/lib/plural"
 import { percent } from "../../_lib/overview"
-import { DashboardCard } from "../DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 
 interface Step {
   icon: LucideIcon
@@ -24,7 +24,7 @@ export function FunnelCard({ stats, className }: { stats: ApplicationStats; clas
   ]
 
   return (
-    <DashboardCard
+    <SectionCard
       icon={Route}
       title="Parcours"
       description={sent > 0 ? `De l'envoi à la réponse, sur ${counted(sent, "candidature")}.` : "Il commence à votre première candidature envoyée."}
@@ -70,6 +70,6 @@ export function FunnelCard({ stats, className }: { stats: ApplicationStats; clas
           )
         })}
       </ol>
-    </DashboardCard>
+    </SectionCard>
   )
 }

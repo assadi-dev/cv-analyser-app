@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { renderHook, act, waitFor } from "@testing-library/react"
 
 import { useChatMessage } from "../../app/(dashboard)/analyser/_hooks/useChatMessage"
-import { useAnalyseStore } from "@/store/analyse.store"
 import { useMessagesStore } from "@/store/useMessagesStore"
 
 /** Body of the first request the hook sent. */
@@ -13,7 +12,6 @@ function requestBody() {
 
 describe("useChatMessage", () => {
   beforeEach(() => {
-    useAnalyseStore.getState().reset()
     useMessagesStore.getState().reset()
     // A stream that never answers: only the request is under test.
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})))
@@ -21,27 +19,10 @@ describe("useChatMessage", () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
-  it("is not enabled without a saved analysis or a conversation", () => {
-    const { result } = renderHook(() => useChatMessage())
-
-    expect(result.current.isEnabled).toBe(false)
-  })
-
-  it("refuses a question it has nothing to ground, without leaving a bubble behind", () => {
-    const { result } = renderHook(() => useChatMessage())
-
-    expect(() => result.current.sendMessage("Bonjour ?")).toThrow("Analyse ID is required")
-
-    expect(result.current.messages).toEqual([])
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
   it("starts a thread from the saved analysis", () => {
-    act(() => useAnalyseStore.getState().setSavedAnalyseId("analyse-1"))
-    const { result } = renderHook(() => useChatMessage())
-    expect(result.current.isEnabled).toBe(true)
+    const { result } = renderHook(() => useChatMessage("analyse-1"))
 
-    act(() => result.current.sendMessage("Comment améliorer mon score ?"))
+    act(() => result.current.ask("Comment améliorer mon score ?"))
 
     expect(result.current.messages).toHaveLength(1)
     expect(result.current.messages[0]).toMatchObject({ role: "user", content: "Comment améliorer mon score ?" })
@@ -50,12 +31,11 @@ describe("useChatMessage", () => {
 
   it("resumes a running conversation without resending the analysis", () => {
     act(() => {
-      useAnalyseStore.getState().setSavedAnalyseId("analyse-1")
       useMessagesStore.getState().setConversationId("conv-1")
     })
-    const { result } = renderHook(() => useChatMessage())
+    const { result } = renderHook(() => useChatMessage("analyse-1"))
 
-    act(() => result.current.sendMessage("Et pour l'expérience ?"))
+    act(() => result.current.ask("Et pour l'expérience ?"))
 
     expect(requestBody()).toEqual({ question: "Et pour l'expérience ?", conversation_id: "conv-1" })
   })
@@ -96,14 +76,12 @@ describe("useChatMessage — thinking", () => {
   function asking() {
     stream = sseStream()
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, body: stream.body })))
-    act(() => useAnalyseStore.getState().setSavedAnalyseId("analyse-1"))
-    const hook = renderHook(() => useChatMessage())
-    act(() => hook.result.current.sendMessage("Quel mot-clé ajouter ?"))
+    const hook = renderHook(() => useChatMessage("analyse-1"))
+    act(() => hook.result.current.ask("Quel mot-clé ajouter ?"))
     return hook
   }
 
   beforeEach(() => {
-    useAnalyseStore.getState().reset()
     useMessagesStore.getState().reset()
   })
 
@@ -208,3 +186,43 @@ describe("useChatMessage — thinking", () => {
   })
 })
 
+describe("useChatMessage — an answer lost", () => {
+  const answering = (...frames: object[]) => async () => {
+    const stream = sseStream()
+    frames.forEach(stream.push)
+    stream.end()
+    return { ok: true, body: stream.body } as unknown as Response
+  }
+  const ANSWER = [frame("start"), frame("complete", { content: "Docker." }, { message: "Docker." })]
+
+  beforeEach(() => useMessagesStore.getState().reset())
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    ["the network is down", async () => Promise.reject(new TypeError("Failed to fetch")), null],
+    ["the stream ends early", answering(frame("start"), frame("token", { chunk: "Doc" })), null],
+    [
+      "the service refuses",
+      answering(frame("start"), { type: "error", conversation_id: "conv-1", message: null, error: "boom", error_code: "key_rejected" }),
+      "key_rejected",
+    ],
+  ])("says so when %s, and asks the same question again", async (_case, lose, cause) => {
+    vi.stubGlobal("fetch", vi.fn(lose))
+    const { result } = renderHook(() => useChatMessage("analyse-1"))
+
+    act(() => result.current.ask("Quel mot-clé ajouter ?"))
+    await waitFor(() => expect(result.current.isAnswerLost).toBe(true))
+    expect(result.current.lostCause).toBe(cause)
+
+    const again = vi.fn(answering(...ANSWER))
+    vi.stubGlobal("fetch", again)
+    act(() => result.current.retry())
+    expect(result.current.isAnswerLost).toBe(false)
+    await waitFor(() => expect(result.current.messages).toHaveLength(2))
+
+    // Not shown twice, and sent as it was.
+    expect(result.current.messages.map(({ role }) => role)).toEqual(["user", "assistant"])
+    expect(requestBody().question).toBe("Quel mot-clé ajouter ?")
+    expect(result.current.isAnswerLost).toBe(false)
+  })
+})

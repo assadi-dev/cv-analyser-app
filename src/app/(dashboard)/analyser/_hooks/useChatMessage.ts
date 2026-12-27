@@ -1,115 +1,108 @@
 "use client"
 
-import { useAnalyseStore } from "@/store/analyse.store"
-import { useEffect, useState, useTransition } from "react"
-import { ChatMessageItem } from "../_types"
-import { useToast } from "@/hooks/useToast"
-import { ChatMessageSSEStepEvent, SSEEvent, SSEResultEvent } from "@/types"
+import { useEffect, useRef, useState } from "react"
+import { postForEvents } from "@/lib/event-stream"
 import { logError } from "@/lib/logger"
 import { useMessagesStore } from "@/store/useMessagesStore"
-import { useChatSSE } from "@/hooks/useChatSSE"
+import type { ChatMessageSSEStepEvent } from "@/types"
+import { CHAT_STREAM_ENDPOINT } from "../_api/chat-message.api"
 
-export const CHAT_STREAM_ENDPOINT = "/api/ia/chat/stream"
-
-
-export const useChatMessage = () => {
-    const [isPending, setIsPending] = useState<boolean>(false)
-    // The thinking of the answer on its way, and whether the answer itself has
-    // started — the point where the model is done thinking.
-    const [reasoning, setReasoning] = useState("")
-    const [isAnswering, setIsAnswering] = useState(false)
-    const toast = useToast()
-    const { conversation_id, messages, addMessage, setConversationId } = useMessagesStore()
-
-
-    function handleEvent(event: ChatMessageSSEStepEvent) {
-
-        if (event.type === "start") {
-            if (!conversation_id) {
-                setConversationId(event.conversation_id)
-            }
-            setIsPending(true)
-            setReasoning("")
-            setIsAnswering(false)
-
-
-        } else if (event.type === "reasoning") {
-            // data.reasoning is the thinking so far: it wins over adding up the
-            // chunks, so a frame that never arrived leaves no hole in the text.
-            setReasoning((current) => event.data?.reasoning ?? current + (event.data?.chunk ?? ""))
-        } else if (event.type === "token") {
-            setIsAnswering(true)
-        } else if (event.type === "complete") {
-            setIsPending(false)
-            setReasoning("")
-            setIsAnswering(false)
-            const thought = event.data?.reasoning
-            const message: ChatMessageItem = {
-                id: event.data?.id ?? crypto.randomUUID(),
-                role: event.data?.role ?? "assistant",
-                content: String(event.data?.content),
-                timestamp: event.data?.timestamp ?? new Date().toISOString(),
-                // Left out for a model that does not think.
-                ...(thought ? { reasoning: thought } : {}),
-            }
-            addMessage(message)
-        } else if (event.type === "error") {
-            logError(event.message, "useChatMessage")
-            toast.error("L'agent n'est pas disponible", "Veuillez réessayer plus tard")
-            setIsPending(false)
-            setReasoning("")
-            setIsAnswering(false)
-        }
-    }
-
-    const { state, start, reset: resetStream } = useChatSSE(handleEvent)
-
-
-
-    const savedAnalyseId = useAnalyseStore((s) => s.savedAnalyseId)
-
-
-    // A thread needs something to talk about: a running conversation, or a saved
-    // analysis to start one from.
-    const isEnabled = Boolean(conversation_id || savedAnalyseId)
-
-    const sendMessage = (question: string) => {
-
-        // Checked before the message is added, so a refused question does not
-        // leave an unanswered bubble behind.
-        if (!isEnabled) throw new Error("Analyse ID is required")
-
-        addMessage({
-            role: "user",
-            content: question,
-            id: crypto.randomUUID(),
-            timestamp: new Date().toISOString(),
-        })
-
-        start(CHAT_STREAM_ENDPOINT, {
-            // Omitted rather than sent as "": the API schema treats
-            // conversation_id as an optional uuid, not an optional string —
-            // an empty string fails validation instead of being ignored.
-            ...(conversation_id ? { conversation_id } : {}),
-            question,
-            // Once a conversation exists, its snapshot already carries the
-            // analysis context — resending analyse_id would just point back
-            // at the same one.
-            ...(!conversation_id ? { analyse_id: savedAnalyseId! } : {}),
-        })
-    }
-
-
-
-
-
-
-
-    // Still thinking until the answer starts. A model that sends no thinking is
-    // never "done thinking": the wait stays one single step for it.
-    const isReasoning = isPending && !(isAnswering && reasoning.length > 0)
-
-    return { messages, isPending, isEnabled, reasoning, isReasoning, sendMessage }
-
-
+/** The answer on its way. */
+interface PendingAnswer {
+  /** What the model has thought so far, when it sends it. */
+  reasoning: string
+  /** Past the thinking: the answer itself is being written. */
+  isAnswering: boolean
 }
+
+const ASKED: PendingAnswer = { reasoning: "", isAnswering: false }
+
+/** Asks questions about an analysis, and follows the answers. */
+export function useChatMessage(analyseId: string) {
+  const messages = useMessagesStore((state) => state.messages)
+  const [pending, setPending] = useState<PendingAnswer | null>(null)
+  /** What the API said of the last answer lost, when it did. */
+  const [lostCause, setLostCause] = useState<string | null>(null)
+  const request = useRef<AbortController | null>(null)
+
+  useEffect(() => () => request.current?.abort(), [])
+
+  async function requestAnswer(question: string) {
+    request.current?.abort()
+    const controller = new AbortController()
+    request.current = controller
+    const { signal } = controller
+    const { conversation_id, setConversationId, addMessage } = useMessagesStore.getState()
+    setPending(ASKED)
+    setLostCause(null)
+
+    try {
+      const body = JSON.stringify(
+        // An existing conversation knows its analysis already.
+        conversation_id ? { question, conversation_id } : { question, analyse_id: analyseId },
+      )
+      for await (const event of postForEvents<ChatMessageSSEStepEvent>(CHAT_STREAM_ENDPOINT, body, signal)) {
+        if (signal.aborted) return
+        const { data } = event
+        if (event.type === "start") {
+          setConversationId(event.conversation_id)
+        } else if (event.type === "reasoning") {
+          // The thinking so far wins over adding up the chunks: a lost frame leaves no hole.
+          setPending((current) => current && {
+            ...current,
+            reasoning: data?.reasoning ?? current.reasoning + (data?.chunk ?? ""),
+          })
+        } else if (event.type === "token") {
+          setPending((current) => current && { ...current, isAnswering: true })
+        } else if (event.type === "complete" && data) {
+          addMessage({
+            id: data.id,
+            role: "assistant",
+            content: data.content,
+            timestamp: data.timestamp,
+            // Left out for a model that does not think.
+            ...(data.reasoning ? { reasoning: data.reasoning } : {}),
+          })
+          break
+        } else if (event.type === "error") {
+          logError(event.error ?? event.message, "useChatMessage")
+          setLostCause(event.error_code ?? null)
+          break
+        }
+      }
+    } catch (error) {
+      if (signal.aborted) return
+      logError(error, "useChatMessage")
+    }
+    if (!signal.aborted) setPending(null)
+  }
+
+  const lastMessage = messages.at(-1)
+  const lostQuestion = !pending && lastMessage?.role === "user" ? lastMessage.content : null
+
+  return {
+    messages,
+    isPending: pending !== null,
+    reasoning: pending?.reasoning ?? "",
+    // A model that sends no thinking is never "done thinking": its wait stays one step.
+    isReasoning: pending !== null && !(pending.isAnswering && pending.reasoning),
+    /** The last question has no answer, and none is coming: cut, refused, or left behind. */
+    isAnswerLost: lostQuestion !== null,
+    lostCause,
+    ask: (question: string) => {
+      useMessagesStore.getState().addMessage({
+        id: crypto.randomUUID(),
+        role: "user",
+        content: question,
+        timestamp: new Date().toISOString(),
+      })
+      void requestAnswer(question)
+    },
+    /** Asks the last question again, without typing it nor showing it twice. */
+    retry: () => {
+      if (lostQuestion !== null) void requestAnswer(lostQuestion)
+    },
+  }
+}
+
+export type Chat = ReturnType<typeof useChatMessage>

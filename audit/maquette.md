@@ -223,6 +223,15 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 
 L'assistant ne pousse jamais à inventer une expérience : « Je ne l'ai pas pratiqué » est une réponse normale.
 
+Précisions apportées en codant (TASK-8) :
+
+- **Adresse** : l'analyse affichée et le chat sont dans l'adresse. Le bouton Retour du navigateur ramène du chat aux résultats.
+- **Analyse arrêtée** : le CV et l'offre restent, même après un passage par les Paramètres. Le bouton principal dépend de la cause : vérifier la clé, régler le service d'IA, relancer ou changer de CV.
+- **CV illisible** : signalé sous le champ CV, qui reçoit le focus. Le même fichier est refusé tant qu'un autre n'est pas choisi.
+- **Focus à l'ouverture du chat** : dans la question sur ordinateur, sur le titre au doigt, pour que le clavier ne couvre pas les messages.
+- **Réponse perdue** : « Réessayer » repose la même question, sans la ressaisir ni l'afficher deux fois.
+- **Demandes nombreuses** : au-delà de huit demandes déjà couvertes, les autres attendent derrière « Voir les N autres ».
+
 ### Dashboard (vue B)
 
 Page de statistiques, dans cet ordre :
@@ -394,7 +403,7 @@ La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces �
 | Onglets de statut | `ToggleGroup` |
 | Rubriques des Paramètres | Liens de navigation |
 
-Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, le tableau est écrit avec `@dnd-kit/core` (`candidatures/_components/board`) et la zone de dépôt est un champ de fichier (`CvDropzone`). `file-upload.tsx` ne sert plus qu'à Analyser.
+Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, le tableau est écrit avec `@dnd-kit/core` (`candidatures/_components/board`) et la zone de dépôt est un champ de fichier (`CvDropzone`). Depuis TASK-8, Analyser importe le PDF par un champ de fichier lui aussi : `file-upload.tsx` n'est plus utilisé.
 
 ## Ce que l'API doit fournir
 
@@ -410,7 +419,9 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, l
 | Plateformes favorites, son de réussite | Rien n'est enregistré. Le stockage du navigateur peut suffire |
 | CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
 | Aperçu du CV dans la fiche | Fait dans TASK-7 : `GET /cvs/{id}/file`, réservé au propriétaire du CV |
-| Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
+| Cause d'une analyse interrompue | Fait dans TASK-8 : l'événement `error` donne `error_code`, `cause`, `provider` et `step`. Une panne du service d'IA arrête l'analyse, qui n'est pas enregistrée. Avant, elle affichait des scores et des conseils inventés |
+| Conseil pour chaque demande | L'API n'en donne pas. L'application reprend la recommandation IA qui cite le mot, sinon un texte neutre. Un vrai conseil par mot demanderait de changer la consigne donnée à l'IA |
+| Réponses aux demandes (ajoutée, pas pratiqué) | Gardées dans le navigateur depuis TASK-8, pour les 50 dernières analyses. Elles ne suivent pas sur un autre appareil |
 | Première utilisation | Fait dans TASK-6 : `GET /stats/setup` dit si un service d'IA a été réglé, si un CV et une analyse existent |
 | Service d'IA personnalisé | Fait dans TASK-5, dans une branche à part de l'API : `custom`, lecture des modèles sur `GET /models`, test d'un réglage sans l'enregistrer. En production, une adresse privée est refusée. L'écran des Paramètres reste à refaire dans TASK-9 avec les champs de `src/components/ai-provider` |
 | Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |

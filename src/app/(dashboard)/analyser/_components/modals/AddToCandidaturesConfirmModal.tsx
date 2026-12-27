@@ -1,6 +1,6 @@
 "use client"
 
-import { Save } from "lucide-react"
+import { BriefcaseBusiness } from "lucide-react"
 import { Modal, ModalDescription } from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 
@@ -21,12 +21,12 @@ export function AddToCandidaturesConfirmModal({
       open={isOpen}
       onClose={onClose}
       title="Ajouter à mes candidatures"
-      icon={<Save size={18} className="text-primary" />}
+      icon={<BriefcaseBusiness size={18} className="text-primary" />}
       size="md"
       alert
       footer={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Annuler
           </Button>
           <div className="flex-1" />

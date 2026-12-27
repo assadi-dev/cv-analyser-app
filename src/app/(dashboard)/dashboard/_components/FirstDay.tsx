@@ -13,7 +13,7 @@ import { useRetry } from "../_hooks/useRetry"
 import { toGoalContext } from "../_lib/goal-context"
 import { buildSetupSteps } from "../_lib/setup-steps"
 import type { GoalQuery } from "../_types"
-import { DashboardCard } from "./DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 import { LoadError } from "./LoadError"
 
 const COMING = [
@@ -48,7 +48,7 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
       </div>
 
       <div className="grid gap-4 *:min-w-0 lg:grid-cols-3">
-        <DashboardCard
+        <SectionCard
           title="Pour commencer"
           description={
             <p className="text-base">
@@ -89,7 +89,7 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
               </li>
             ))}
           </ol>
-        </DashboardCard>
+        </SectionCard>
 
         <div ref={zoneRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
           <Card padding="sm">
@@ -107,7 +107,7 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
               </GoalHeading>
             )}
           </Card>
-          <DashboardCard title="Ici, bientôt" className="flex-1">
+          <SectionCard title="Ici, bientôt" className="flex-1">
             <ul className="flex flex-col gap-3">
               {COMING.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
                 </li>
               ))}
             </ul>
-          </DashboardCard>
+          </SectionCard>
         </div>
       </div>
     </div>

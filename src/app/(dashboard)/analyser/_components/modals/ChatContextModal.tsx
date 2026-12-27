@@ -8,7 +8,7 @@ import {
   formatPercent,
   formatTokens,
   providerLabel,
-  ringFill,
+  gaugeFill,
   type ContextLevel,
 } from "../../_lib/chat-context"
 import type { ChatContextApiResponse } from "../../_types/api"
@@ -30,19 +30,19 @@ interface ChatContextModalProps {
 function Characteristic({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-[13px] text-text-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-[14px] font-medium text-text-primary">{children}</dd>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate text-right font-bold text-foreground">{children}</dd>
     </div>
   )
 }
 
-/** The model the discussion runs on, and how much of its context window is taken. */
+/** The model the conversation runs on, and how much of what it can hold is taken. */
 export function ChatContextModal({ isOpen, onClose, context, isLoading, isError }: ChatContextModalProps) {
   return (
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="Fenêtre de contexte"
+      title="Mémoire de la conversation"
       icon={<Gauge size={18} className="text-primary" />}
       size="md"
     >
@@ -55,7 +55,7 @@ export function ChatContextModal({ isOpen, onClose, context, isLoading, isError 
 
 function Placeholder({ isLoading, isError }: { isLoading: boolean; isError: boolean }) {
   return (
-    <p className="text-[14px] text-text-muted" role={isError ? "alert" : "status"}>
+    <p className="text-muted-foreground" role={isError ? "alert" : "status"}>
       {isLoading && !isError ? "Chargement…" : "Impossible de récupérer les informations du modèle."}
     </p>
   )
@@ -69,8 +69,8 @@ function Details({ context }: { context: ChatContextApiResponse }) {
     <div className="flex flex-col gap-5">
       <section aria-label="Utilisation">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="text-[14px] font-medium text-text-primary">Utilisation</span>
-          <span className="font-mono text-[14px] tabular-nums text-text-secondary">
+          <span className="font-bold text-foreground">Utilisation</span>
+          <span className="tabular-nums text-muted-foreground">
             {hasShare ? `${formatTokens(used)} / ${formatTokens(window)}` : formatTokens(used)}
           </span>
         </div>
@@ -79,38 +79,38 @@ function Details({ context }: { context: ChatContextApiResponse }) {
           <>
             <div
               role="progressbar"
-              aria-label="Part de la fenêtre de contexte utilisée"
+              aria-label="Part de la mémoire utilisée"
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={Math.round(ringFill(percent))}
-              className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+              aria-valuenow={Math.round(gaugeFill(percent))}
+              className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-muted"
             >
               <div
                 className={cn("h-full rounded-full transition-[width] duration-500", LEVEL_BAR[contextLevel(percent)])}
                 // The one dynamic value of the bar: a class cannot carry it.
-                style={{ width: `${ringFill(percent)}%` }}
+                style={{ width: `${gaugeFill(percent)}%` }}
               />
             </div>
-            <p className="mt-2 text-[13px] text-text-muted">{formatPercent(percent)} utilisé</p>
+            <p className="mt-2 text-sm text-muted-foreground">{formatPercent(percent)} utilisés</p>
           </>
         ) : (
-          <p className="mt-2 text-[13px] text-text-muted">
-            Pourcentage indisponible : ce fournisseur ne publie pas la taille de la fenêtre de contexte.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Pourcentage indisponible : ce service ne dit pas combien son modèle peut retenir.
           </p>
         )}
       </section>
 
       <dl className="divide-y divide-border border-y border-border">
         <Characteristic label="Modèle">{context.model}</Characteristic>
-        <Characteristic label="Fournisseur">{providerLabel(context.provider)}</Characteristic>
-        <Characteristic label="Contexte">
-          {window !== null ? formatTokens(window) : <span className="font-normal text-text-muted">Non communiqué</span>}
+        <Characteristic label="Service d'IA">{providerLabel(context.provider)}</Characteristic>
+        <Characteristic label="Mémoire du modèle">
+          {window !== null ? formatTokens(window) : <span className="font-normal text-muted-foreground">Non communiqué</span>}
         </Characteristic>
       </dl>
 
-      <p className="text-[12px] text-text-subtle">
-        Estimation de ce que le prochain message enverrait au modèle : CV, offre, score, résumé des échanges
-        anciens et derniers messages.
+      <p className="text-sm text-muted-foreground">
+        Une estimation de ce que votre prochain message enverra au modèle : le CV, l&apos;offre, le score, un
+        résumé des anciens échanges et les derniers messages.
       </p>
     </div>
   )

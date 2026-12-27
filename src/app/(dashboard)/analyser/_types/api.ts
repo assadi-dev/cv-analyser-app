@@ -1,56 +1,38 @@
-import { Recommendation } from "@/types";
+import type { Analyse } from "@/types"
 
-
-export type RecommendationItemType = Recommendation
-
-export type AnalyseDetailsApiResponse = {
-    id: string;
-    job_description: string;
-    keywords_found: string[];
-    keywords_missing: string[];
-    conversation_id: string;
-    score_ats: number;
-    score_competences: number;
-    score_experience: number;
-    score_global: number;
-    recommandations: RecommendationItemType[];
-    ai_model: string
-    ai_provider: string
-    cv_id: string | null;
-    created_at: string
-    updated_at: string
-
+export interface AnalyseDetailsApiResponse extends Analyse {
+  ai_provider: string
+  ai_model: string
+  created_at: string
+  updated_at: string
 }
 
-
 export interface MessageApiResponse {
-    id: string;
-    conversation_id: string;
-    content: string;
-    role: string;
-    /** What the model thought before answering; null for a model that does not think. */
-    reasoning?: string | null;
-    created_at: string;
+  id: string
+  conversation_id: string
+  role: "user" | "assistant"
+  content: string
+  /** What the model thought before answering; null for a model that does not think. */
+  reasoning?: string | null
+  /** The answer was cut short. */
+  is_partial?: boolean
+  created_at: string
 }
 
 export interface ChatHistoryApiResponse {
-    conversation_id: string | null;
-    title: string | null;
-    messages: MessageApiResponse[];
+  messages: MessageApiResponse[]
 }
 
-
-
-/** Modèle d'une discussion, taille de sa fenêtre de contexte et part utilisée. */
+/** The model of a conversation, how much it can hold, and how much of it is taken. */
 export interface ChatContextApiResponse {
-    /** null avant le premier message : la discussion n'existe pas encore. */
-    conversation_id: string | null;
-    provider: string;
-    model: string;
-    /** En tokens ; null quand le fournisseur ne la publie pas (OpenAI) ou ne répond pas. */
-    context_window: number | null;
-    /** Estimation de la taille du prochain prompt, pas un décompte du fournisseur. */
-    used_tokens: number;
-    /** Part de la fenêtre utilisée ; null quand la fenêtre est inconnue. */
-    usage_percent: number | null;
+  /** null before the first message: the conversation does not exist yet. */
+  conversation_id: string | null
+  provider: string
+  model: string
+  /** In tokens; null when the service does not publish it (OpenAI) or does not answer. */
+  context_window: number | null
+  /** An estimate of the next prompt, not a count from the service. */
+  used_tokens: number
+  /** null when the size of the window is unknown. */
+  usage_percent: number | null
 }

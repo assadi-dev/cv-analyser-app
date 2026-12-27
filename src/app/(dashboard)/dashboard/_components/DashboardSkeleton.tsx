@@ -2,7 +2,7 @@ import { CalendarCheck, FilePenLine, Gauge, Globe, MapPin, MessagesSquare, Route
 import { Card } from "@/components/ui/Card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AnalyseLink } from "./AnalyseLink"
-import { DashboardCard } from "./DashboardCard"
+import { SectionCard } from "@/components/layout/SectionCard"
 
 const FIGURES = [
   { icon: Send, label: "Envoyées" },
@@ -52,19 +52,19 @@ export function DashboardSkeleton() {
         </div>
       </Card>
 
-      <DashboardCard icon={TrendingUp} title="Évolution du score" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
+      <SectionCard icon={TrendingUp} title="Évolution du score" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
         <div className="flex flex-col gap-5">
           <Skeleton className="h-11 rounded-[14px]" />
           <Skeleton className="h-64 rounded-xl" />
         </div>
-      </DashboardCard>
-      <DashboardCard icon={CalendarCheck} title="Rythme" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
+      </SectionCard>
+      <SectionCard icon={CalendarCheck} title="Rythme" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
         {/* All the same height: uneven bars would look like a result. */}
         <div className="grid min-h-44 flex-1 grid-cols-8 items-end gap-3 border-b px-1">
           {Array.from({ length: 8 }, (_, bar) => <Skeleton key={bar} className="mx-auto h-1/2 w-full max-w-9 rounded-b-none" />)}
         </div>
-      </DashboardCard>
-      <DashboardCard icon={Route} title="Parcours" description={<Skeleton className="h-5 w-64" />} footer={<Skeleton className="h-5 w-56" />} className="col-span-full">
+      </SectionCard>
+      <SectionCard icon={Route} title="Parcours" description={<Skeleton className="h-5 w-64" />} footer={<Skeleton className="h-5 w-56" />} className="col-span-full">
         <div className="grid gap-5 md:grid-cols-3">
           {[1, 2, 3].map((step) => (
             <div key={step} className="flex flex-col gap-3">
@@ -73,13 +73,13 @@ export function DashboardSkeleton() {
             </div>
           ))}
         </div>
-      </DashboardCard>
+      </SectionCard>
       {DISTRIBUTIONS.map(({ icon, title }) => (
-        <DashboardCard key={title} icon={icon} title={title} description={<Skeleton className="h-5 w-48" />} footer={<Skeleton className="h-5 w-32" />} className="last:md:col-span-full lg:col-span-2 last:lg:col-span-2">
+        <SectionCard key={title} icon={icon} title={title} description={<Skeleton className="h-5 w-48" />} footer={<Skeleton className="h-5 w-32" />} className="last:md:col-span-full lg:col-span-2 last:lg:col-span-2">
           <div className="flex flex-col gap-3">
             {ROW_WIDTHS.map((width, row) => <Skeleton key={row} className={`h-5 ${width}`} />)}
           </div>
-        </DashboardCard>
+        </SectionCard>
       ))}
     </div>
   )
