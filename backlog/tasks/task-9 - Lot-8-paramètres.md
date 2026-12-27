@@ -4,7 +4,7 @@ title: 'Lot 8 : paramètres'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:14Z'
-updated_date: '2026-12-27T15:38:10Z'
+updated_date: '2026-12-27T16:10:43Z'
 labels:
   - refonte
 dependencies:
@@ -38,4 +38,7 @@ L'API exige aujourd'hui la clé à chaque enregistrement du service d'IA, même 
 - [ ] #7 La langue des analyses et le niveau des conseils sont modifiables
 - [ ] #8 La suppression du compte demande d'écrire SUPPRIMER
 - [ ] #9 Chargement et erreur de chargement ont chacun leur écran
+- [ ] #10 Un service personnalisé se règle avec un endpoint, une clé API facultative et un modèle saisi librement
+- [ ] #11 Changer l'endpoint demande de ressaisir la clé
+- [ ] #12 En production, l'API refuse un endpoint privé ou local
 <!-- AC:END -->

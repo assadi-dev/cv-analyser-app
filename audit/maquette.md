@@ -17,6 +17,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Paramètres | **Validé** | S23 à S30 |
 | Connexion, inscription | **Validé** | S31 à S36 |
 | Chargement, erreurs, premier jour | **Validé** | S37 à S58 |
+| Première connexion, service d'IA personnalisé | **Validé** | S59 à S66, S25 et S30 |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
 
@@ -337,6 +338,18 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 | Session expirée | Message neutre sur la page de connexion |
 | Page introuvable, page en erreur | `not-found.tsx` et `error.tsx`, absents de l'application aujourd'hui |
 
+### Première connexion
+
+Écrans S59 à S66. Page affichée après la création du compte, avant le dashboard, tant qu'aucun service d'IA n'est réglé. Elle reprend les champs de la rubrique IA des Paramètres : un seul composant pour les deux.
+
+- **En développement** : Ollama est présélectionné, avec `http://localhost:11434`.
+- **En production** : rien n'est présélectionné et la tuile Ollama est masquée. L'appel part du serveur, où `localhost` désigne le serveur et non l'ordinateur de l'utilisateur. Un Ollama distant se règle avec « Personnalisé ».
+- **Personnalisé**, aussi dans Paramètres : deux champs, endpoint et clé API (facultative). API compatible avec celle d'OpenAI.
+- **Modèle du service personnalisé** : champ de saisie, visible dès le choix du service. Le nom tapé est gardé tel quel, même s'il n'est pas annoncé par l'adresse. Une fois l'endpoint rempli, les modèles annoncés apparaissent en suggestions : Entrée garde le nom tapé, les flèches choisissent une suggestion.
+- **Adresse** : `https` obligatoire, sauf pour `http://localhost` en développement. Changer l'adresse oblige à ressaisir la clé, pour ne pas l'envoyer à un autre serveur.
+- **« Tester la connexion »** : rien n'est enregistré tant que le test échoue. En cas de succès, « Continuer » mène au dashboard.
+- **« Plus tard »** : mène au dashboard du premier jour, où l'étape 1 reste à faire et ramène ici.
+
 ## Éléments natifs de la maquette
 
 La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces éléments y sont refaits à la main. En code, prendre le composant shadcn et ne pas recopier le remplacement.
@@ -372,6 +385,9 @@ Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanba
 | Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
 | Cause d'une analyse interrompue | L'API renvoie `ANALYSIS_FAILED` pour toute erreur survenue pendant l'analyse. Il faut un code distinct pour une clé refusée, et l'étape où l'analyse s'est arrêtée |
 | Première utilisation | Savoir si un service d'IA est réglé et si un CV existe. Le service par défaut est Ollama en local, qui ne répond pas sur un serveur sans Ollama |
+| Service d'IA personnalisé | N'existe pas. L'API connaît six services et n'utilise l'adresse que pour Ollama. Ajouter `custom`, avec la lecture des modèles sur `GET /models`. Cette lecture peut échouer : accepter tout nom de modèle saisi |
+| Protection de l'adresse saisie | Pour Ollama, l'API vérifie seulement que l'adresse commence par `http` ou `https` : elle accepte une adresse interne. En production, refuser les adresses privées et locales, et ne pas suivre les redirections vers elles |
+| Environnement connu de l'interface | L'API a `environment`, l'application doit le connaître pour présélectionner Ollama |
 | Tri du tableau | L'API garde un ordre manuel (`position`), la maquette trie automatiquement |
 
 L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.

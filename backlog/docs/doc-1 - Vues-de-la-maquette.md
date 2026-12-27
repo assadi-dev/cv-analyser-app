@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T15:38:10Z'
+updated_date: '2026-12-27T16:10:42Z'
 tags:
   - refonte
   - maquette
@@ -111,6 +111,21 @@ Ces états ont été validés le 27 décembre 2026. Tâches : TASK-4 à TASK-9, 
 | Chargement sur mobile | S56 | [dashboard-chargement-390.png](../../audit/captures/maquette/dashboard-chargement-390.png) |
 | Analyse interrompue, mobile | S57 | [analyser-interrompue-390.png](../../audit/captures/maquette/analyser-interrompue-390.png) |
 | Aucune candidature, mobile | S58 | [candidatures-aucune-390.png](../../audit/captures/maquette/candidatures-aucune-390.png) |
+
+### Première connexion et service personnalisé
+
+La page et le service personnalisé ont été validés le 27 décembre 2026, avec un modèle à saisir librement. S25 et S30 ont reçu la tuile « Personnalisé ». Tâches : TASK-5, TASK-6 et TASK-9.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| En développement, Ollama présélectionné | S59 | [premiere-connexion-dev-1440.png](../../audit/captures/maquette/premiere-connexion-dev-1440.png) |
+| En production | S60 | [premiere-connexion-prod-1440.png](../../audit/captures/maquette/premiere-connexion-prod-1440.png) |
+| Service personnalisé | S61 | [premiere-connexion-personnalise-1440.png](../../audit/captures/maquette/premiere-connexion-personnalise-1440.png) |
+| Ollama ne répond pas | S62 | [premiere-connexion-ollama-ne-repond-pas-1440.png](../../audit/captures/maquette/premiere-connexion-ollama-ne-repond-pas-1440.png) |
+| Paramètres, service personnalisé | S63 | [parametres-ia-personnalise-1440.png](../../audit/captures/maquette/parametres-ia-personnalise-1440.png) |
+| Premier jour, aucune étape faite | S64 | [dashboard-premier-jour-vide-1440.png](../../audit/captures/maquette/dashboard-premier-jour-vide-1440.png) |
+| Première connexion, mobile | S65 | [premiere-connexion-390.png](../../audit/captures/maquette/premiere-connexion-390.png) |
+| Service personnalisé, mobile | S66 | [premiere-connexion-personnalise-390.png](../../audit/captures/maquette/premiere-connexion-personnalise-390.png) |
 
 ## Vues à ne pas reproduire
 

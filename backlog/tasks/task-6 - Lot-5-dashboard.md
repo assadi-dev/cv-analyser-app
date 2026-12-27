@@ -4,7 +4,7 @@ title: 'Lot 5 : dashboard'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
-updated_date: '2026-12-27T15:38:10Z'
+updated_date: '2026-12-27T16:10:43Z'
 labels:
   - refonte
 dependencies:
@@ -34,4 +34,5 @@ L'API ne fournit aujourd'hui ni statistiques, ni historique des statuts, ni obje
 - [ ] #4 Un échec de chargement n'affiche pas 0
 - [ ] #5 Une panne partielle ne touche que la carte concernée, avec un bouton Réessayer
 - [ ] #6 Le premier jour, trois étapes remplacent les graphiques vides
+- [ ] #7 L'étape du service d'IA du premier jour ouvre la page de réglage tant qu'aucun service n'est réglé
 <!-- AC:END -->

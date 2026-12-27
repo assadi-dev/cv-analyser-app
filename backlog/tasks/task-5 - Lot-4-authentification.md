@@ -4,7 +4,7 @@ title: 'Lot 4 : authentification'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:12Z'
-updated_date: '2026-12-27T15:38:09Z'
+updated_date: '2026-12-27T16:10:43Z'
 labels:
   - refonte
 dependencies:
@@ -36,4 +36,7 @@ Les pages de connexion et d'inscription ne sont pas utilisables au clavier et af
 - [ ] #6 Une adresse déjà utilisée renvoie vers la connexion, et les autres erreurs ne sont pas présentées comme un compte existant
 - [ ] #7 Les conditions d'utilisation et la politique de confidentialité sont de vrais liens
 - [ ] #8 Une session expirée est expliquée sur la page de connexion
+- [ ] #9 Après l'inscription, une page propose de régler le service d'IA, avec Plus tard pour passer
+- [ ] #10 Ollama est présélectionné en développement et masqué en production
+- [ ] #11 À la première connexion, rien n'est enregistré tant que le test de connexion échoue
 <!-- AC:END -->
