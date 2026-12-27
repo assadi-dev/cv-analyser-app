@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-27T18:57:05Z'
+updated_date: '2026-12-27T17:09:49Z'
 id: decision-8
 title: Confettis et son dans le kanban
 date: '2026-12-27T11:06:47Z'
@@ -21,7 +21,7 @@ Librairie canvas-confetti. Un tir quand une carte arrive dans Entretien, trois t
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
 - Dépendance à ajouter : canvas-confetti 1.9.4, licence ISC.
-- Le son est un extrait de 2,95 s du fichier fourni par le propriétaire du projet, avec un fondu à la fin : audit/sons/candidature-acceptee.mp3.
+- Le son fourni par le propriétaire du projet dure 1,8 s et s'utilise tel quel : audit/sons/candidature-acceptee.mp3.
 - Les confettis sont coupés si le système demande moins d'animations.
 <!-- SECTION:CONSEQUENCES:END -->
 
