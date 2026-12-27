@@ -4,8 +4,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import postcss from "postcss"
 import tailwind from "@tailwindcss/postcss"
-import { contrastRatio, readableInk } from "@/lib/contrast"
-import { AI_PROVIDERS } from "@/lib/ai-provider/config"
+import { contrastRatio } from "./contrast"
 
 /**
  * Checks the compiled stylesheet, not the source: a class that Tailwind does
@@ -70,14 +69,13 @@ describe("contrast", () => {
     ["muted-foreground", "background"],
     ["muted-foreground", "muted"],
     ["muted-foreground", "color-neutral-light"],
-    ["color-text-secondary", "muted"],
+    ["color-neutral-text", "muted"],
     ["primary", "background"],
     ["primary", "secondary"],
     ["primary-foreground", "primary"],
     ["secondary-foreground", "secondary"],
     ["destructive", "background"],
     ["destructive-foreground", "destructive"],
-    ["color-text-on-dark-muted", "color-surface-dark"],
     ...["neutral", "info", "purple", "success", "warning", "danger"].flatMap(
       (tone): [string, string][] => [
         [`color-${tone}-text`, `color-${tone}-light`],
@@ -101,9 +99,5 @@ describe("contrast", () => {
 
   it("the focus ring shows at 3:1", () => {
     expect(contrastRatio(token("ring"), token("background"))).toBeGreaterThanOrEqual(3)
-  })
-
-  it.each(AI_PROVIDERS.map((p) => [p.label, p.color]))("%s's badge is readable", (_, color) => {
-    expect(contrastRatio(readableInk(color), color)).toBeGreaterThanOrEqual(4.5)
   })
 })

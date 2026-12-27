@@ -4,7 +4,6 @@ export interface AIProviderConfig {
   id: AIProvider
   label: string
   models: string[]
-  color: string
   /** Runs on the user's own machine: out of reach of a server in production. */
   local?: boolean
   /** The user types the address of the server. The others ignore it. */
@@ -16,12 +15,12 @@ export interface AIProviderConfig {
 }
 
 export const AI_PROVIDERS: AIProviderConfig[] = [
-  { id: "openai", label: "OpenAI", models: ["gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"], color: "#10B981", keyUrl: "https://platform.openai.com/api-keys" },
-  { id: "anthropic", label: "Anthropic", models: ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"], color: "#CC785C", keyUrl: "https://console.anthropic.com/settings/keys" },
-  { id: "mistral", label: "Mistral", models: ["ministral-8-b-latest", "ministral-14b-latest", "mistral-small-latest", "mistral-large-latest"], color: "#FF7000", keyUrl: "https://console.mistral.ai/api-keys" },
-  { id: "groq", label: "Groq", models: ["llama-3.1-70b-versatile", "mixtral-8x7b-32768"], color: "#F97316", keyUrl: "https://console.groq.com/keys" },
+  { id: "openai", label: "OpenAI", models: ["gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"], keyUrl: "https://platform.openai.com/api-keys" },
+  { id: "anthropic", label: "Anthropic", models: ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"], keyUrl: "https://console.anthropic.com/settings/keys" },
+  { id: "mistral", label: "Mistral", models: ["ministral-8-b-latest", "ministral-14b-latest", "mistral-small-latest", "mistral-large-latest"], keyUrl: "https://console.mistral.ai/api-keys" },
+  { id: "groq", label: "Groq", models: ["llama-3.1-70b-versatile", "mixtral-8x7b-32768"], keyUrl: "https://console.groq.com/keys" },
   {
-    id: "openrouter", label: "OpenRouter", color: "#4F46E5", keyUrl: "https://openrouter.ai/keys",
+    id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys",
     // Cheap, tool-calling-capable models — excludes OpenAI/Anthropic/Amazon and Google's
     // proprietary Gemini, but keeps Gemma (open-weight) as a deliberate exception.
     models: [
@@ -52,9 +51,9 @@ export const AI_PROVIDERS: AIProviderConfig[] = [
       "cohere/command-r-08-2024",
     ],
   },
-  { id: "ollama", label: "Ollama", models: ["llama3.2:latest", "llama3.2:1b", "mistral:7b", "mistral-small3.2:latest", "mistral-large-3:675b-cloud", "gemma4:latest", "gemma4:e4b", "gemma4:cloud", "deepseek-r1:latest", "glm-5.3:cloud", "kimi-k3:cloud", "codellama:latest"], color: "#1E293B", local: true, hasAddress: true, isKeyOptional: true, defaultBaseUrl: "http://localhost:11434" },
+  { id: "ollama", label: "Ollama", models: ["llama3.2:latest", "llama3.2:1b", "mistral:7b", "mistral-small3.2:latest", "mistral-large-3:675b-cloud", "gemma4:latest", "gemma4:e4b", "gemma4:cloud", "deepseek-r1:latest", "glm-5.3:cloud", "kimi-k3:cloud", "codellama:latest"], local: true, hasAddress: true, isKeyOptional: true, defaultBaseUrl: "http://localhost:11434" },
   // Any API compatible with OpenAI's. Its models are only known once its address is.
-  { id: "custom", label: "Personnalisé", models: [], color: "#475569", hasAddress: true, isKeyOptional: true },
+  { id: "custom", label: "Personnalisé", models: [], hasAddress: true, isKeyOptional: true },
 ]
 
 export function getAIProvider(id: AIProvider): AIProviderConfig {

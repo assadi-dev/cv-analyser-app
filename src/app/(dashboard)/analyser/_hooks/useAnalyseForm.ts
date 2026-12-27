@@ -122,4 +122,3 @@ export function useAnalyseForm(cvs: CVSummary[]) {
   }
 }
 
-export type AnalyseFormState = ReturnType<typeof useAnalyseForm>

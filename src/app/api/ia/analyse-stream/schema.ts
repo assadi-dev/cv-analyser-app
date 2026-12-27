@@ -9,8 +9,6 @@ export const analyseStreamSchema = z.object({
     candidature_id: z.string().uuid().optional(),
 })
 
-export type AnalyseStreamSchemaInfer = z.infer<typeof analyseStreamSchema>
-
 
 export const analyseStreamDecoder = {
     temporary_analyse_input: (inputs: FormData) => analyseStreamSchema.safeParse({

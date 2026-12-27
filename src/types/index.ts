@@ -241,14 +241,6 @@ export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDo
 
 // ─── API responses ───────────────────────────────────────────────────────────
 
-export interface PaginatedResponse<T> {
-  items: T[]
-  total: number
-  page: number
-  page_size: number
-  pages: number
-}
-
 export interface ApiError {
   error: {
     code: string
@@ -258,26 +250,6 @@ export interface ApiError {
   request_id: string
 }
 
-
-
-// ─── Settings ──────────────────────────────────────────────────────────────
-
-export interface Profile {
-  id: string
-  user_id: string
-  first_name: string
-  last_name: string
-  professional_title: string
-  avatar_url: string
-  ai_provider: AIProvider
-  ai_model: string
-  preferred_language: "fr" | "en"
-  ats_threshold: number
-  recommendation_detail: "concise" | "detailed"
-  is_active: boolean
-  created_at: string
-  updated_at: string
-}
 
 
 export interface CustomUserSession {
@@ -302,4 +274,4 @@ export interface CustomUserSession {
   token: string;
   ipAddress?: string | null | undefined;
   userAgent?: string | null | undefined;
-} 
+}

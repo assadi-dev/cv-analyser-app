@@ -52,7 +52,7 @@ export function CvDropzone({
         </span>
         <p className="flex flex-col gap-0.5">
           <b className="text-lg break-all">{state.fileName}</b>
-          <span className="text-text-secondary">Importé, et ajouté à vos CV enregistrés</span>
+          <span className="text-neutral-text">Importé, et ajouté à vos CV enregistrés</span>
         </p>
         <Button variant="outline" size="sm" onClick={again}>Importer un autre fichier</Button>
       </div>
@@ -90,11 +90,11 @@ export function CvDropzone({
         </span>
         <span className="flex flex-col gap-0.5">
           <b className="text-lg">{isOver ? "Déposez votre CV ici" : title}</b>
-          <span className="text-text-secondary">
+          <span className="text-neutral-text">
             ou <span className="font-bold text-accent-foreground underline underline-offset-4">parcourez vos fichiers</span>
           </span>
         </span>
-        <span id="cv-file-help" className="text-sm text-text-secondary">{help}</span>
+        <span id="cv-file-help" className="text-sm text-neutral-text">{help}</span>
         <input
           type="file"
           data-cv-file

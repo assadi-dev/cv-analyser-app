@@ -102,7 +102,7 @@ export function Modal({
             {icon && (
               <div
                 aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-primary-light has-[>.text-danger-text]:bg-danger-light"
+                className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-secondary has-[>.text-danger-text]:bg-danger-light"
               >
                 {icon}
               </div>
@@ -133,5 +133,5 @@ export function Modal({
 
 /** The sentence a screen reader reads out with the title when the modal opens. */
 export function ModalDescription({ className, ...props }: Omit<Dialog.Description.Props, "className"> & { className?: string }) {
-  return <Dialog.Description className={cn("text-[15px] text-text-secondary", className)} {...props} />
+  return <Dialog.Description className={cn("text-[15px] text-neutral-text", className)} {...props} />
 }

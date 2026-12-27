@@ -8,15 +8,10 @@
  * Dark variant — déclenché par une classe, jamais par le système
  *
  * Convention shadcn v4, absente jusqu'ici. Sans cette ligne, `dark:` retombe
- * sur le défaut Tailwind, `@media (prefers-color-scheme: dark)` : les 19
- * classes `dark:` des composants vendorisés (kanban, bubble, input-group,
- * Button…) s'activent dès que l'OS est en thème sombre, alors que
- * l'application n'a aucune palette sombre — `body` est peint en clair en dur.
- *
- * Le symptôme visible était le board : `KanbanColumn` embarque
- * `dark:bg-zinc-900`, qui repeignait les cinq colonnes du même gris et
- * effaçait leurs couleurs. Neutraliser la variante ici corrige les 19 d'un
- * coup, sans toucher aux composants d'origine.
+ * sur le défaut Tailwind, `@media (prefers-color-scheme: dark)` : les classes
+ * `dark:` des composants venus de shadcn (bubble, code-block) s'activent dès
+ * que l'OS est en thème sombre, alors que l'application n'a aucune palette
+ * sombre — `body` est peint en clair en dur.
  *
  * `.dark` n'est posée nulle part : la variante ne matche donc jamais. Le jour
  * où un thème sombre arrivera, il suffira de poser la classe sur `<html>`.
@@ -148,30 +143,6 @@
   --color-kanban-accepted: #DBF7E9;
 
   /* -----------------------------------------------------------------------
-   * Anciens noms
-   *
-   * Encore utilisés par les pages que la refonte n'a pas atteintes. Ils
-   * suivent la palette, mais aucun nouveau code ne doit s'en servir. À
-   * retirer avec leurs derniers usages (TASK-10).
-   * --------------------------------------------------------------------- */
-  --color-primary-end: #2563EB;
-  --color-primary-light: var(--secondary);
-  --color-surface: var(--card);
-  --color-surface-muted: var(--muted);
-  --color-border-muted: #EFEBFF;
-  --color-text-primary: var(--foreground);
-  --color-text-secondary: #374151;
-  --color-text-muted: var(--muted-foreground);
-  --color-text-subtle: var(--muted-foreground);
-
-  /* Barre latérale sombre, remplacée par TASK-4 */
-  --color-surface-dark: #0F172A;
-  --color-surface-dark-2: #1E293B;
-  --color-border-dark: #334155;
-  --color-text-on-dark: #F1F5F9;
-  --color-text-on-dark-muted: #94A3B8;
-
-  /* -----------------------------------------------------------------------
    * Border radius
    * --------------------------------------------------------------------- */
   --radius-sm: 6px;
@@ -184,12 +155,8 @@
   /* -----------------------------------------------------------------------
    * Shadows
    * --------------------------------------------------------------------- */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.18);
-  --shadow-primary: 0 4px 12px rgba(124, 58, 237, 0.20);
-  --shadow-primary-lg: 0 8px 20px rgba(124, 58, 237, 0.30);
-
 }
 
 /* -------------------------------------------------------------------------
@@ -237,7 +204,7 @@
  *
  * Hors couche et en `!important` : la règle doit gagner sur toutes les
  * animations, y compris celles des bibliothèques. 1 ms plutôt que `none`,
- * car Radix et motion attendent `animationend` pour démonter un élément.
+ * car motion attend `animationend` pour démonter un élément.
  * Les animations écrites avec motion/react passent par MotionProvider.
  * ----------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
@@ -272,17 +239,6 @@
 }
 
 /* -------------------------------------------------------------------------
- * Utility: primary gradient (button, badges)
- * ----------------------------------------------------------------------- */
-.bg-gradient-primary {
-  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-end));
-}
-
-.bg-gradient-primary-diagonal {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-end));
-}
-
-/* -------------------------------------------------------------------------
  * Scrollbar
  * ----------------------------------------------------------------------- */
 .scrollbar-thin::-webkit-scrollbar {
@@ -294,27 +250,8 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--color-border-dark);
+  background: var(--color-neutral-text);
   border-radius: 2px;
-}
-
-/* -------------------------------------------------------------------------
- * SSE progress animation
- * ----------------------------------------------------------------------- */
-@keyframes pulse-soft {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.6;
-  }
-}
-
-.animate-pulse-soft {
-  animation: pulse-soft 1.5s ease-in-out infinite;
 }
 
 /* -------------------------------------------------------------------------

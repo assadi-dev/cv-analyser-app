@@ -26,7 +26,7 @@ export function OfferStep({ cvs, onEdited, onFillExample }: OfferStepProps) {
   return (
     <>
       {cv && (
-        <p className="flex min-w-0 items-center gap-2 text-text-secondary">
+        <p className="flex min-w-0 items-center gap-2 text-neutral-text">
           <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 truncate">Avec <b className="text-foreground">{cv.name}</b></span>
         </p>

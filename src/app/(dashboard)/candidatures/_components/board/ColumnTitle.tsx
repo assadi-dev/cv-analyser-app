@@ -13,7 +13,7 @@ export function ColumnTitle({ status, count }: { status: StatusConfig; count?: n
     <h2 className="flex items-center gap-2 px-1.5 pt-1 text-lg leading-snug font-bold">
       <span aria-hidden="true" className={cn("size-2.5 rounded-full", status.dot)} />
       {status.label}
-      {count !== undefined && <span className="ml-auto font-sans text-base text-text-secondary tabular-nums">{count}</span>}
+      {count !== undefined && <span className="ml-auto font-sans text-base text-neutral-text tabular-nums">{count}</span>}
     </h2>
   )
 }

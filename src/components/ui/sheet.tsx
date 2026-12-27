@@ -22,24 +22,15 @@ function SheetBackdrop() {
   )
 }
 
-const SIDES = {
-  left: "left-0 border-r data-ending-style:-translate-x-full data-starting-style:-translate-x-full",
-  right: "right-0 border-l data-ending-style:translate-x-full data-starting-style:translate-x-full",
-}
-
-function SheetContent({
-  className,
-  side = "right",
-  ...props
-}: SheetPrimitive.Popup.Props & { side?: keyof typeof SIDES }) {
+/** The panel that opens on the right: the sheet of an application. */
+function SheetContent({ className, ...props }: SheetPrimitive.Popup.Props) {
   return (
     <SheetPrimitive.Portal>
       <SheetBackdrop />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 z-50 flex h-dvh flex-col overflow-y-auto bg-popover text-popover-foreground shadow-lg outline-none transition-transform duration-240 ease-out",
-          SIDES[side],
+          "fixed inset-y-0 right-0 z-50 flex h-dvh flex-col overflow-y-auto border-l bg-popover text-popover-foreground shadow-lg outline-none transition-transform duration-240 ease-out data-ending-style:translate-x-full data-starting-style:translate-x-full",
           className
         )}
         {...props}
