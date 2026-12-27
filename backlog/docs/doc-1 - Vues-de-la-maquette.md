@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T11:43:23Z'
+updated_date: '2026-12-27T14:33:03Z'
 tags:
   - refonte
   - maquette
@@ -55,9 +55,23 @@ La page a été validée le 27 décembre 2026. Le son de la colonne Acceptée at
 | Ajout 4, contacts | S18 | [candidatures-ajout-4-contacts-1440.png](../../audit/captures/maquette/candidatures-ajout-4-contacts-1440.png) |
 | Ajout 5, notes | S20 | [candidatures-ajout-5-notes-1440.png](../../audit/captures/maquette/candidatures-ajout-5-notes-1440.png) |
 
+### Paramètres
+
+La page a été validée le 27 décembre 2026. Tâche : TASK-9.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| Profil | S23 | [parametres-profil-1440.png](../../audit/captures/maquette/parametres-profil-1440.png) |
+| CV | S24 | [parametres-cv-1440.png](../../audit/captures/maquette/parametres-cv-1440.png) |
+| CV, mobile | S29 | [parametres-cv-390.png](../../audit/captures/maquette/parametres-cv-390.png) |
+| IA | S25 | [parametres-ia-1440.png](../../audit/captures/maquette/parametres-ia-1440.png) |
+| IA, mobile | S30 | [parametres-ia-390.png](../../audit/captures/maquette/parametres-ia-390.png) |
+| Candidatures | S26 | [parametres-candidatures-1440.png](../../audit/captures/maquette/parametres-candidatures-1440.png) |
+| Compte | S27 | [parametres-compte-1440.png](../../audit/captures/maquette/parametres-compte-1440.png) |
+| Supprimer le compte | S28 | [parametres-compte-supprimer-1440.png](../../audit/captures/maquette/parametres-compte-supprimer-1440.png) |
+
 ## Vues à faire
 
-- Paramètres (TASK-9)
 - Connexion et inscription (TASK-5)
 - États de chargement et d'erreur, et dashboard du premier jour, en version shadcn
 

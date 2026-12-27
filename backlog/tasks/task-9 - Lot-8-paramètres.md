@@ -4,6 +4,7 @@ title: 'Lot 8 : paramètres'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:14Z'
+updated_date: '2026-12-27T14:33:03Z'
 labels:
   - refonte
 dependencies:
@@ -11,6 +12,9 @@ dependencies:
   - TASK-4
 references:
   - audit/inspection.md
+  - audit/maquette.md
+documentation:
+  - doc-1
 priority: medium
 ordinal: 9000
 ---
@@ -18,10 +22,19 @@ ordinal: 9000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Page Paramètres.
+La page actuelle présente des boutons sans effet et des libellés trop techniques. La maquette la réorganise en cinq rubriques : Profil, CV, IA, Candidatures, Compte.
+
+L'API exige aujourd'hui la clé à chaque enregistrement du service d'IA, même pour changer de modèle. Les plateformes favorites et le son de réussite ne sont enregistrés nulle part.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Aucun contrôle sans effet n'est présenté comme actif
+- [ ] #2 Les cinq rubriques sont accessibles au clavier et restent lisibles à 360 px
+- [ ] #3 Une saisie non enregistrée est signalée et conservée quand on change de rubrique
+- [ ] #4 Un CV peut être importé, renommé, supprimé et mis par défaut
+- [ ] #5 Changer de modèle ne demande pas de ressaisir la clé, et changer de service prévient que la clé actuelle sera effacée
+- [ ] #6 Le résultat du test de connexion s'affiche en français, en cas de succès comme d'échec
+- [ ] #7 La langue des analyses et le niveau des conseils sont modifiables
+- [ ] #8 La suppression du compte demande d'écrire SUPPRIMER
 <!-- AC:END -->

@@ -14,7 +14,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Analyser, résultats, chat | Contenu validé sur la première version. Version shadcn affichée, sans validation explicite | S1 à S4, S7 |
 | Dashboard | **Validé**, vue B | S9, S10, S6 pour la modale |
 | Candidatures | **Validé** | S11 à S22 |
-| Paramètres | À faire | |
+| Paramètres | **Validé** | S23 à S30 |
 | Connexion, inscription | À faire | |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
@@ -282,6 +282,43 @@ Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4
 - `disableForReducedMotion: true` coupe les confettis si le système demande moins d'animations.
 - **Son** : fichier fourni par le propriétaire du projet, volume à 60 %, coupé à 3 secondes. Le navigateur peut le bloquer avant la première interaction avec la page : ignorer cette erreur.
 
+### Paramètres
+
+Cinq rubriques, une à la fois : Profil, CV, IA, Candidatures, Compte. Menu à gauche sur ordinateur, onglets en haut sous 1024 px. Un point violet signale une rubrique modifiée mais non enregistrée, et la saisie est gardée quand on change de rubrique.
+
+- **Profil** : prénom, nom, titre professionnel (facultatif). « Enregistrer » s'active dès qu'un champ change.
+- **CV** : liste avec « Mettre par défaut », renommer, supprimer (confirmation dans la ligne), et zone de dépôt (PDF, 5 Mo).
+- **IA** :
+  - choix du service, clé, modèle. La liste des modèles se filtre au clavier et accepte un nom libre ;
+  - une clé enregistrée n'est jamais réaffichée : « Remplacer » ouvre un champ vide ;
+  - changer de service prévient que la clé actuelle sera effacée ;
+  - « Enregistrer et tester » remplace les deux boutons actuels. Sans modification, le bouton devient « Tester la connexion » ;
+  - langue des analyses et niveau des conseils, enregistrés au clic.
+- **Candidatures** : plateformes favorites et son de réussite, enregistrés au clic.
+- **Compte** : adresse et mode de connexion, déconnexion, effacement des candidatures, suppression du compte en écrivant SUPPRIMER.
+
+La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre.
+
+Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo », export JSON et CSV, « Supprimer toutes les analyses », « Réinitialiser l'application ».
+
+## Éléments natifs de la maquette
+
+La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces éléments y sont refaits à la main. En code, prendre le composant shadcn et ne pas recopier le remplacement.
+
+| Élément | Composant shadcn à utiliser |
+|---|---|
+| Modales d'ajout et d'objectif | `Dialog` |
+| Suppression du compte, effacement des candidatures | `AlertDialog` |
+| Fiche latérale, menu mobile | `Sheet` |
+| Curseur du score visé | `Slider` |
+| Interrupteur du son | `Switch` |
+| Recherche de modèle | `Combobox` |
+| Messages en bas d'écran | `Toast` |
+| Onglets de statut | `ToggleGroup` |
+| Rubriques des Paramètres | Liens de navigation |
+
+Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn : restyler `kanban.tsx` et `file-upload.tsx`, déjà dans l'application.
+
 ## Ce que l'API doit fournir
 
 | Besoin de la maquette | Aujourd'hui |
@@ -292,6 +329,10 @@ Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4
 | Score dans la liste des candidatures | Absent du résumé : l'application affiche un tiret |
 | Contrat et mode « À préciser » | `contract_type` et `work_mode` sont obligatoires en base |
 | Recherche sur toutes les candidatures | L'application ne filtre que la page chargée |
+| Changer de modèle sans ressaisir la clé | `PUT /preferences/ai-provider` exige la clé à chaque enregistrement |
+| Plateformes favorites, son de réussite | Rien n'est enregistré. Le stockage du navigateur peut suffire |
+| CV par défaut après suppression de l'ancien | La maquette choisit le premier CV restant. À vérifier côté API |
+| Aperçu du CV dans la fiche | Aucun point d'accès ne renvoie le fichier |
 | Tri du tableau | L'API garde un ordre manuel (`position`), la maquette trie automatiquement |
 
 L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.
@@ -301,8 +342,7 @@ L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parc
 1. **Base UI dans l'application.** La maquette l'utilise, mais le code repose sur Radix et l'inspection conseillait d'y rester. Migrer, ou garder Radix avec le même style ?
 2. **Ordre du tableau.** Manuel comme aujourd'hui, ou trié ?
 3. **Bordure des champs.** `#D5CDF6` sur blanc donne 1,5 pour 1, sous le minimum de 3 recommandé pour un contrôle. La foncer changerait un peu l'aspect.
-4. **Son de réussite.** Prévoir un réglage pour le couper dans Paramètres ?
-5. **Contrôles de moins de 44 px** au doigt : pastille de statut (36 px), petit bouton « Analyser » (32 px). Les agrandir sur mobile ?
+4. **Contrôles de moins de 44 px** au doigt : pastille de statut (36 px), petit bouton « Analyser » (32 px). Les agrandir sur mobile ?
 
 ## Correspondance avec les tâches
 
