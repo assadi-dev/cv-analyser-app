@@ -1,0 +1,327 @@
+# Maquette de la refonte : directions et décisions
+
+Ce document sert à reproduire la maquette en code. Il consigne ce qui a été validé, ce qui a été écarté et ce qui reste à décider.
+
+- **Maquette** : [MatchCV, refonte](https://claude.ai/artifact/8qZdNzH4trwRVghnuF8gmq) (privée, visible par son propriétaire)
+- **Dernière mise à jour** : 27 décembre 2026
+- **Voir aussi** : [inspection UI/UX](inspection.md), qui liste les défauts à corriger pendant la refonte
+- **Suivi** : les décisions et l'état des vues sont aussi dans Backlog (`backlog decision list`, `backlog doc view doc-1`)
+
+## État des pages
+
+| Page | État | Écrans de référence |
+|---|---|---|
+| Analyser, résultats, chat | Contenu validé sur la première version. Version shadcn affichée, sans validation explicite | S1 à S4, S7 |
+| Dashboard | **Validé**, vue B | S9, S10, S6 pour la modale |
+| Candidatures | Proposée, **à valider** | S11 à S22 |
+| Paramètres | À faire | |
+| Connexion, inscription | À faire | |
+
+Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
+
+## Direction retenue
+
+Une interface chaleureuse et un peu ludique, construite avec les composants shadcn/ui sur Base UI.
+
+- Fond clair en dégradé doux, sans image ni décor.
+- Tous les boutons en relief, qui s'enfoncent au clic.
+- Progression montrée par des checks circulaires.
+- Icônes Lucide uniquement.
+- Vouvoiement, phrases courtes.
+
+### Ce qui a été écarté
+
+| Piste | Décision |
+|---|---|
+| Pâte à modeler, points d'expérience | Refusés |
+| 3D animée | Refusée |
+| Décor illustré, bougies, image de fond | Refusés, remplacés par un dégradé et des checks circulaires |
+| Vocabulaire des « lumières » | Retiré de tous les textes |
+| Radix dans la maquette | Remplacé par Base UI |
+| Kanban sur le dashboard | Déplacé dans Candidatures. Le dashboard est réservé aux statistiques |
+| Blocs « Vos CV » et compétences manquantes sur le dashboard | Retirés : une offre peut recevoir un nouveau CV. Remplacés par la répartition des offres |
+
+## Fondations
+
+### Couleurs
+
+À placer dans `src/app/globals.css`. Les teintes de marque reprennent celles de l'application.
+
+```css
+:root {
+  --radius: .625rem;
+  --background: #FFFFFF;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --primary: #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EDE9FE;
+  --secondary-foreground: #5B21B6;
+  --muted: #F5F3FF;
+  --muted-foreground: #5B6478;
+  --accent: #EDE9FE;
+  --accent-foreground: #5B21B6;
+  --border: #E4DFFA;
+  --input: #D5CDF6;
+  --ring: #8B5CF6;
+  --destructive: oklch(.577 .245 27.325);
+  --warning: #FEF3C7;
+  --warning-foreground: #92400E;
+  --relief-fort: #4C1D95; /* tranche du bouton principal */
+  --relief-doux: #C4B5FD; /* tranche des boutons blancs */
+}
+```
+
+L'ambre (`--warning`) signale ce qui reste à ajouter au CV. Il ne sert pas de décoration.
+
+**Statuts de candidature**
+
+| Statut | Libellé | Point | Texte | Pastille | Fond de colonne |
+|---|---|---|---|---|---|
+| `to_send` | À envoyer | `#64748B` | `#334155` | `#E8ECF2` | `#E9EDF4` |
+| `sent` | Envoyée | `#3B82F6` | `#1D4ED8` | `#DBEAFE` | `#E0ECFF` |
+| `interview` | Entretien | `#8B5CF6` | `#5B21B6` | `#EDE9FE` | `#E6DEFF` |
+| `accepted` | Acceptée | `#10B981` | `#065F46` | `#D1FAE5` | `#DBF7E9` |
+| `rejected` | Refusée | `#EF4444` | `#B91C1C` | `#FEE2E2` | `#FFE6E6` |
+
+Les couples texte et fond mesurés vont de 4,6 à 8,7 pour 1, au-dessus du minimum de 4,5.
+
+### Fond de page
+
+Deux couches derrière le contenu, sur toute la hauteur de la page :
+
+```css
+.page  { background: linear-gradient(180deg, #F8F7FF 0%, #EFEBFF 55%, #E3E9FF 100%); }
+.chaud { background: linear-gradient(180deg, rgba(253,232,243,0) 0%, #FDE8F1 34%, #FFE9D9 62%, #FEF3C7 100%);
+         transition: transform 1.2s cubic-bezier(.3,.8,.3,1); }
+```
+
+La couche chaude monte quand l'utilisateur progresse : demandes couvertes sur Analyser, objectif de la semaine sur Dashboard et Candidatures. Elle se déplace avec `translateY`, de 100 % (rien de fait) à 30 % (objectif tenu).
+
+### Typographie
+
+- **Titres et grands chiffres** : Shantell Sans, 700.
+- **Texte** : Nunito, 400 à 800. Boutons en 800.
+- À charger avec `next/font/google`.
+- Titre de page 30 px sur mobile, 36 px à partir de 768 px. Titre de carte 18 px. Texte courant 16 px, texte de carte 14 px.
+- Chiffres en `tabular-nums`.
+
+### Mise en page
+
+- Largeur maximale de 1 240 px, marges de 16 px sur mobile et 32 px à partir de 768 px.
+- 16 px entre les cartes.
+- Vérifiée de 390 à 1 440 px, sans défilement horizontal de la page.
+
+### Mouvement
+
+- Bouton : 100 ms. Menu et fiche latérale : 240 ms. Barre de navigation : 320 ms.
+- `prefers-reduced-motion` coupe toutes les animations et transitions.
+
+## Composants
+
+### Bouton en relief
+
+Style unique pour **tous** les boutons. L'effet vient d'une ombre pleine sous le bouton (`--tranche`), qui disparaît quand il descend au clic.
+
+```tsx
+const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center font-extrabold whitespace-nowrap shadow-[0_var(--tranche)_0_var(--relief)] transition-[translate,box-shadow,background-color] duration-100 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-(--tranche) active:shadow-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground [--relief:var(--relief-fort)] hover:bg-primary-hover",
+        outline: "border-2 border-input bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
+        secondary: "bg-secondary text-secondary-foreground [--relief:var(--relief-doux)] hover:bg-input",
+        ghost: "border-2 border-input bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
+        destructive: "border-2 border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] [--relief:#FCA5A5] hover:bg-[#FEE2E2]",
+        link: "text-primary shadow-none underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-11 gap-2 rounded-[15px] px-4 text-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-4.5",
+        xs: "h-8 gap-1.5 rounded-[11px] px-2.5 text-xs [--tranche:2px] [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-10 gap-1.5 rounded-[14px] px-3.5 text-sm [--tranche:3px] [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-13 gap-2.5 rounded-[18px] px-5 text-[17px] [--tranche:5px] [&_svg:not([class*='size-'])]:size-5.5",
+        icon: "size-11 rounded-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-5",
+        "icon-xs": "size-8 rounded-[11px] [--tranche:2px] [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-10 rounded-[14px] [--tranche:3px] [&_svg:not([class*='size-'])]:size-4.5",
+        "icon-lg": "size-11 rounded-[15px] [--tranche:4px] [&_svg:not([class*='size-'])]:size-5",
+      },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  }
+)
+```
+
+- Une seule action principale violette par zone. Les autres boutons sont blancs.
+- L'icône `Zap` est réservée à l'analyse d'une offre.
+- Dans une pile, laisser au moins 12 px : la tranche dépasse sous le bouton.
+- Un lien qui a l'allure d'un bouton utilise `render={<Link />}` et `nativeButton={false}` (API Base UI).
+
+### Autres éléments
+
+| Élément | Règle |
+|---|---|
+| Champs et listes | 44 px de haut, coins de 15 px, bordure de 2 px, texte de 16 px dans Candidatures |
+| Choix segmenté (Liste / Tableau, type de score) | `ToggleGroup` plat sur fond lavande, option active en blanc. Ce n'est pas un bouton d'action, donc pas de relief |
+| Choix en pastilles (échéance, demandes de l'offre) | `ToggleGroup` en relief, enfoncé quand il est actif |
+| Check circulaire | Plein violet avec `Check` si c'est fait, contour pointillé sinon. Sur Analyser, le pointillé est ambre |
+| Carte | `Card` complet : en-tête, contenu, pied |
+| Modale | `Dialog`. Échap et la croix la ferment, avec confirmation si une saisie est en cours dans l'ajout. Le focus revient au bouton d'origine |
+| Fiche latérale | `Sheet` à droite, pleine largeur sur mobile |
+| Confirmation d'un geste | Message en bas de l'écran, avec « Annuler » quand le geste est réversible |
+| État vide | `Empty`, avec le bouton qui permet d'en sortir |
+
+Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause des limites de l'outil. En code, utiliser `Dialog` et `Sheet`.
+
+## Navigation
+
+- Barre horizontale en haut : Dashboard, Analyser, Candidatures, Paramètres. Elle remplace la barre latérale actuelle sur ordinateur.
+- Elle reste visible au défilement. Un fond blanc descend derrière elle après 8 px et le logo rétrécit à 94 %.
+- Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre à gauche. Échap, un clic à côté ou un clic sur un lien le ferment.
+
+## Pages
+
+### Analyser
+
+1. **Préparer** : choix d'un CV enregistré ou import d'un PDF, puis texte de l'offre. L'import fonctionne au clavier. Les erreurs s'affichent sous chaque champ.
+2. **Analyse en cours** : quatre étapes, une barre de progression et les compétences trouvées au fur et à mesure.
+3. **Résultats** :
+   - score global, puis ATS, Compétences et Expérience ;
+   - demandes de l'offre en pastilles. En choisir une affiche son conseil ;
+   - deux réponses possibles : « C'est ajouté à mon CV » ou « Je ne l'ai pas pratiqué ». Les deux s'annulent ;
+   - quatre recommandations IA, reprises de l'ancienne page de résultats ;
+   - ajout de l'offre aux candidatures, et relance de l'analyse une fois tout traité.
+4. **Chat** : sujet choisi parmi les demandes, questions suggérées, ligne de CV proposée avec « Copier la ligne », dictée et part de mémoire utilisée. Sur mobile, le bouton d'ouverture se réduit à son icône.
+
+L'assistant ne pousse jamais à inventer une expérience : « Je ne l'ai pas pratiqué » est une réponse normale.
+
+### Dashboard (vue B)
+
+Page de statistiques, dans cet ordre :
+
+1. **Bloc d'accueil** : une phrase sur la tendance et trois chiffres (envoyées, entretiens, score moyen). À droite, l'objectif et « Analyser une offre ».
+2. **Évolution du score** : courbe par analyse, quatre scores au choix, ligne d'objectif. Se lit à la souris et avec les flèches gauche et droite.
+3. **Rythme** : candidatures envoyées par semaine ou par mois, avec la ligne d'objectif.
+4. **Parcours** : envoyées, entretiens, acceptées, et le taux de passage entre chaque étape.
+5. **Répartition des offres** : zone géographique, plateforme, type de contrat. Les offres sans information sont comptées à part.
+
+**Objectif**, défini dans une modale :
+
+- un nombre de candidatures saisi au clavier ou avec + et −, par semaine (50 maximum) ou par mois (200 maximum) ;
+- un score visé, de 50 à 100 ;
+- une échéance : 1, 2 ou 3 mois, ou aucune ;
+- une estimation du total et des entretiens attendus ;
+- modification et suppression possibles.
+
+Jusqu'à 8 candidatures, l'objectif s'affiche en checks circulaires. Au-delà, en barre.
+
+### Candidatures (à valider)
+
+- **Deux affichages** des mêmes données : Liste (par défaut) et Tableau (kanban). Recherche, contrat et tri s'appliquent aux deux.
+- **Liste** : entreprise, poste, score, date d'envoi, statut. Le statut se change sur la ligne. Sur mobile, chaque ligne devient un bloc.
+- **Tableau** : cinq colonnes. Une carte se déplace en la glissant ou avec son bouton « Déplacer », utilisable au clavier et au doigt. Sur mobile, les colonnes défilent horizontalement.
+- **Fiche latérale** : ouverte par le nom de l'entreprise. Elle regroupe statut, score, documents, informations, modification et suppression, à la place des cinq icônes de chaque ligne.
+- **Offre sans score** : le bouton « Analyser » prend la place du score.
+- **Objectif de la semaine** repris en haut de page. Il avance quand une candidature passe à « Envoyée ».
+- **Ajout en cinq étapes**, détaillé ci-dessous.
+- **Confettis** quand une carte avance dans le tableau, détaillés ci-dessous.
+- **Déplacement** annulable. **Suppression** confirmée dans la fiche.
+
+#### Documents de la fiche
+
+Trois lignes : L'offre, CV, Notes. Le texte est à gauche (titre et aperçu sur une ligne), le bouton tout à droite avec son icône.
+
+| État | Bouton | Effet |
+|---|---|---|
+| Présent | « Voir », icône `Eye` | Le contenu s'ouvre dans la fiche, avec un bouton de retour |
+| Absent | « Ajouter », icône `Plus` | Offre et CV : la modale s'ouvre sur la bonne étape. Notes : le champ s'ouvre dans la fiche |
+
+- **Offre** : texte complet, « Modifier », et « Ouvrir l'annonce » si un lien est enregistré.
+- **CV** : aperçu du PDF et « Changer de CV ». L'aperçu de la maquette est dessiné : en code, afficher le vrai fichier.
+- **Notes** : modifiables sur place, enregistrées pendant la saisie.
+- Échap revient d'abord à la fiche, puis la ferme.
+- Le texte de l'offre n'est renvoyé que par la lecture d'une seule candidature, pas par la liste. Le charger à l'ouverture de la fiche.
+
+#### Modale d'ajout
+
+L'assistant actuel (`CandidatureWizardModal`) est conservé, avec deux étapes de plus : le CV se sépare de l'offre, et les notes se séparent des contacts.
+
+| Étape | Contenu | Obligatoire |
+|---|---|---|
+| 1. L'offre | Fiche de poste, lien de l'offre | Fiche de poste |
+| 2. Votre CV | Liste des CV enregistrés, puis zone de dépôt | Rien |
+| 3. Entreprise | Entreprise, ville, poste, statut, contrat, mode, plateforme, nom de l'offre | Entreprise et poste |
+| 4. Contacts | Nom, puis téléphone ou e-mail. Plusieurs contacts possibles | Rien, mais un contact ajouté doit être complet |
+| 5. Notes | Notes personnelles | Rien, étape facultative |
+
+- **Étapes** : check circulaire si l'étape est faite, numéro sinon. On revient librement en arrière. « Suivant » vérifie l'étape avant d'avancer.
+- **Zone de dépôt** : glisser, parcourir ou coller un PDF. Le fichier est importé aussitôt, rejoint les CV enregistrés et devient le CV choisi. Elle montre quatre états : repos, survol, import en cours, importé. Les erreurs de format ou de taille s'affichent dessous.
+- **Clavier** : la zone de dépôt est un vrai champ de fichier, ce qui règle le critère 1 de TASK-7.
+- **Taille maximale** : 5 Mo, comme sur Analyser. L'application limite cette modale à 2 Mo et l'API accepte 10 Mo par défaut.
+- **Hauteur fixe** : la modale ne change pas de taille entre les étapes.
+- **Quitter** : un clic à côté ne ferme rien. Échap, la croix ou « Annuler » demandent confirmation si une saisie est en cours.
+- **Valeurs de départ** : contrat, mode et plateforme sur « À préciser ». CDI et LinkedIn choisis d'office fausseraient les statistiques.
+- **Modification** : même modale, toutes les étapes accessibles, « Enregistrer » toujours visible. Elle s'ouvre sur « Entreprise ».
+
+#### Confettis du tableau
+
+Librairie : [`canvas-confetti`](https://github.com/catdad/canvas-confetti) 1.9.4, licence ISC, sans dépendance. À ajouter au projet.
+
+| Carte déposée dans | Effet |
+|---|---|
+| Entretien | Un tir de 80 confettis depuis la colonne, tons violets |
+| Acceptée | Trois tirs espacés de 260 ms : 110 depuis la colonne, 90 depuis chaque bord, tons verts et violets. Un son l'accompagne |
+| Autres colonnes | Rien |
+
+- Même effet avec le bouton « Déplacer », pour ne pas réserver la fête à la souris. Aucun effet depuis la vue Liste.
+- « Annuler » arrête les confettis et le son.
+- `disableForReducedMotion: true` coupe les confettis si le système demande moins d'animations.
+- **Son** : fichier fourni par le propriétaire du projet, volume à 60 %, coupé à 3 secondes. Le navigateur peut le bloquer avant la première interaction avec la page : ignorer cette erreur.
+
+## Ce que l'API doit fournir
+
+| Besoin de la maquette | Aujourd'hui |
+|---|---|
+| Statistiques du dashboard | Aucun point d'accès dédié |
+| Date d'envoi et entretiens obtenus | Pas d'historique des statuts : seules la création et la dernière modification sont connues |
+| Objectif de l'utilisateur | N'existe pas |
+| Score dans la liste des candidatures | Absent du résumé : l'application affiche un tiret |
+| Contrat et mode « À préciser » | `contract_type` et `work_mode` sont obligatoires en base |
+| Recherche sur toutes les candidatures | L'application ne filtre que la page chargée |
+| Tri du tableau | L'API garde un ordre manuel (`position`), la maquette trie automatiquement |
+
+L'historique des statuts est le plus urgent : sans lui, ni le rythme, ni le parcours, ni l'objectif ne peuvent être calculés correctement. Les changements passés ne seront pas récupérables.
+
+## Décisions à prendre avant de coder
+
+1. **Base UI dans l'application.** La maquette l'utilise, mais le code repose sur Radix et l'inspection conseillait d'y rester. Migrer, ou garder Radix avec le même style ?
+2. **Ordre du tableau.** Manuel comme aujourd'hui, ou trié ?
+3. **Bordure des champs.** `#D5CDF6` sur blanc donne 1,5 pour 1, sous le minimum de 3 recommandé pour un contrôle. La foncer changerait un peu l'aspect.
+4. **Son de réussite.** Prévoir un réglage pour le couper dans Paramètres ?
+5. **Contrôles de moins de 44 px** au doigt : pastille de statut (36 px), petit bouton « Analyser » (32 px). Les agrandir sur mobile ?
+
+## Correspondance avec les tâches
+
+La maquette remplace trois choix de l'inspection : la police (Inter), le rayon des boutons et la barre latérale sur ordinateur.
+
+| Partie de ce document | Tâche |
+|---|---|
+| Fondations | TASK-1 |
+| Bouton, champs, cartes | TASK-2 |
+| Modales, menus, fiche latérale | TASK-3 |
+| Navigation | TASK-4 |
+| Connexion, inscription | TASK-5 |
+| Dashboard | TASK-6 |
+| Candidatures | TASK-7 |
+| Analyser et chat | TASK-8 |
+| Paramètres | TASK-9 |
+
+## Limites de la maquette
+
+- Les données sont fictives.
+- Les écrans ont été testés dans Chrome, sur ordinateur, à plusieurs largeurs. Ni téléphone réel ni lecteur d'écran.
+- Les états de chargement et d'erreur ne sont pas redessinés dans la version shadcn, ni le dashboard du premier jour.
