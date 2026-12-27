@@ -8,6 +8,7 @@ export type CandidatureStepId = "offer" | "cv" | "company" | "contacts" | "notes
 export interface CandidatureStep {
   id: CandidatureStepId
   label: string
+  isOptional?: boolean
   /** Checked by "Suivant", and where a refused form comes back to. */
   fields: FieldPath<CandidatureFormValues>[]
 }
@@ -30,7 +31,7 @@ export const CANDIDATURE_STEPS: CandidatureStep[] = [
     ],
   },
   { id: "contacts", label: "Contacts", fields: ["contacts"] },
-  { id: "notes", label: "Notes", fields: ["notes"] },
+  { id: "notes", label: "Notes", isOptional: true, fields: ["notes"] },
 ]
 
 export const stepIndexOf = (id: CandidatureStepId) => CANDIDATURE_STEPS.findIndex((step) => step.id === id)

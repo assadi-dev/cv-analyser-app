@@ -1,34 +1,40 @@
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { CandidatureMode, CandidatureStep } from "../../../_lib/candidature-steps"
 
-interface CandidatureStepperProps {
-  steps: CandidatureStep[]
+export interface Step {
+  id: string
+  label: string
+  isOptional?: boolean
+}
+
+interface StepperProps {
+  steps: Step[]
   currentIndex: number
-  mode: CandidatureMode
+  /** Any step, in any order: what is there is already complete. */
+  isFree?: boolean
   onStepClick: (index: number) => void
 }
 
-/**
- * Where the user is. Adding: back to any step already done, forward with
- * "Suivant", which checks each one. Editing: any step, in any order.
- */
-export function CandidatureStepper({ steps, currentIndex, mode, onStepClick }: CandidatureStepperProps) {
+/** Where the user is. Back to any step already done; forward with "Suivant", which checks each one. */
+export function Stepper({ steps, currentIndex, isFree = false, onStepClick }: StepperProps) {
+  // On a phone, only two names fit next to their numbers.
+  const isLong = steps.length > 2
+
   return (
     <nav aria-label="Étapes" className="shrink-0 border-b px-5 py-4 sm:px-6">
       <ol className="flex items-center gap-1 sm:gap-3">
         {steps.map((step, index) => {
           const isCurrent = index === currentIndex
-          const isDone = mode === "create" && index < currentIndex
+          const isDone = !isFree && index < currentIndex
           const hasLine = index < steps.length - 1
 
           return (
             <li key={step.id} className={cn("flex items-center gap-1 sm:gap-3", hasLine && "flex-1")}>
               <button
                 type="button"
-                disabled={mode === "create" && index > currentIndex}
+                disabled={!isFree && index > currentIndex}
                 aria-current={isCurrent ? "step" : undefined}
-                aria-label={`Étape ${index + 1}, ${step.label}${step.id === "notes" ? ", facultatif" : ""}${isDone ? ", faite" : ""}`}
+                aria-label={`Étape ${index + 1}, ${step.label}${step.isOptional ? ", facultatif" : ""}${isDone ? ", faite" : ""}`}
                 onClick={() => onStepClick(index)}
                 className={cn(
                   "zone-tactile relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full font-bold text-muted-foreground disabled:cursor-default sm:gap-2 sm:pr-1",
@@ -45,7 +51,7 @@ export function CandidatureStepper({ steps, currentIndex, mode, onStepClick }: C
                 >
                   {isDone ? <Check className="size-4" strokeWidth={3.5} /> : index + 1}
                 </span>
-                <span aria-hidden="true" className={cn("text-sm whitespace-nowrap max-md:hidden", isCurrent && "max-md:inline")}>
+                <span aria-hidden="true" className={cn("text-sm whitespace-nowrap", isLong && !isCurrent && "max-md:hidden")}>
                   {step.label}
                 </span>
               </button>

@@ -232,6 +232,13 @@ Précisions apportées en codant (TASK-8) :
 - **Réponse perdue** : « Réessayer » repose la même question, sans la ressaisir ni l'afficher deux fois.
 - **Demandes nombreuses** : au-delà de huit demandes déjà couvertes, les autres attendent derrière « Voir les N autres ».
 
+**Formulaire en deux étapes (TASK-11, demandé après la maquette).** Il remplace la carte unique dessinée au départ.
+
+1. **Votre CV** : liste des CV enregistrés, absente s'il n'y en a pas, puis la zone de dépôt. Un PDF se glisse, se choisit ou se colle n'importe où dans la page. Il rejoint les CV enregistrés et devient celui de l'analyse.
+2. **L'offre** : rappel du CV choisi, texte simple ou Markdown, bascule Écrire / Aperçu. La fiche d'une candidature affiche l'offre avec la même mise en forme.
+
+Une candidature qui a déjà son CV ouvre directement la deuxième étape. Un CV illisible ramène à la première. L'étape, le CV et le texte restent si l'on quitte la page.
+
 ### Dashboard (vue B)
 
 Page de statistiques, dans cet ordre :
@@ -403,7 +410,7 @@ La maquette est du HTML figé, où le JavaScript de Base UI ne tourne pas. Ces �
 | Onglets de statut | `ToggleGroup` |
 | Rubriques des Paramètres | Liens de navigation |
 
-Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, le tableau est écrit avec `@dnd-kit/core` (`candidatures/_components/board`) et la zone de dépôt est un champ de fichier (`CvDropzone`). Depuis TASK-8, Analyser importe le PDF par un champ de fichier lui aussi : `file-upload.tsx` n'est plus utilisé.
+Le kanban et la zone de dépôt n'ont pas d'équivalent shadcn. Depuis TASK-7, le tableau est écrit avec `@dnd-kit/core` (`candidatures/_components/board`) et la zone de dépôt est un champ de fichier (`CvDropzone`). Analyser utilise la même zone depuis TASK-11 : `file-upload.tsx` n'est plus utilisé.
 
 ## Ce que l'API doit fournir
 
@@ -452,7 +459,7 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 | Connexion, inscription | TASK-5 |
 | Dashboard | TASK-6 |
 | Candidatures | TASK-7 |
-| Analyser et chat | TASK-8 |
+| Analyser et chat | TASK-8, formulaire en deux étapes dans TASK-11 |
 | Paramètres | TASK-9 |
 | Chargement, erreurs, premier jour | TASK-5 à TASK-9, selon la page. TASK-4 pour les pages introuvable et en erreur |
 

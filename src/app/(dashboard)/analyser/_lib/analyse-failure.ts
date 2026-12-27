@@ -1,5 +1,5 @@
 import { getAIProvider } from "@/lib/ai-provider/config"
-import type { AnalyseFailure, CvChoice } from "@/store/analyse.store"
+import type { AnalyseFailure } from "@/store/analyse.store"
 import { STEPS } from "./analyse-steps"
 
 /** What gets the user out of it. */
@@ -18,13 +18,11 @@ export const CONNECTION_LOST = "CONNECTION_LOST"
 const CV_CODES = ["CV_TEXT_UNREADABLE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE"]
 
 /** Why this CV is refused, or null when the CV is not at fault. */
-export function describeCvError(code: string, cv: CvChoice | null): string | null {
+export function describeCvError(code: string): string | null {
   if (!CV_CODES.includes(code)) return null
   if (code === "FILE_TOO_LARGE") return "Ce fichier dépasse 5 Mo."
   if (code === "UNSUPPORTED_FILE_TYPE") return "Ce fichier n'est pas un PDF."
-  return typeof cv === "string"
-    ? "Aucun texte lisible dans ce CV : c'est peut-être un scan. Choisissez-en un autre, ou importez une version dont le texte peut être sélectionné."
-    : "Aucun texte lisible dans ce PDF : c'est peut-être un scan. Importez une version dont le texte peut être sélectionné."
+  return "Aucun texte lisible dans ce CV : c'est peut-être un scan. Choisissez-en un autre, ou importez une version dont le texte peut être sélectionné."
 }
 
 /** Words the API's codes. Its own message, technical and in English, is never shown. */

@@ -1,16 +1,16 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { StepTransition } from "@/components/steps/StepTransition"
+import { Stepper } from "@/components/steps/Stepper"
 import { Form } from "@/components/ui/form"
 import type { CandidatureWizard } from "../../../_hooks/useCandidatureWizard"
 import type { CandidatureStepId } from "../../../_lib/candidature-steps"
-import { CandidatureStepper } from "./CandidatureStepper"
 import { CompanyStep } from "./CompanyStep"
 import { ContactsStep } from "./ContactsStep"
 import { CvStep } from "./CvStep"
 import { NotesStep } from "./NotesStep"
 import { OfferStep } from "./OfferStep"
-import { StepTransition } from "./StepTransition"
 
 export function CandidatureForm({ formId, wizard }: { formId: string; wizard: CandidatureWizard }) {
   const { form, mode, steps, stepIndex, current, direction, stepRef, cvImport, goTo, submit } = wizard
@@ -41,7 +41,7 @@ export function CandidatureForm({ formId, wizard }: { formId: string; wizard: Ca
         }}
         className="flex h-full min-h-0 flex-col"
       >
-        <CandidatureStepper steps={steps} currentIndex={stepIndex} mode={mode} onStepClick={goTo} />
+        <Stepper steps={steps} currentIndex={stepIndex} isFree={mode === "edit"} onStepClick={goTo} />
         <div
           ref={stepRef}
           role="group"
@@ -49,7 +49,9 @@ export function CandidatureForm({ formId, wizard }: { formId: string; wizard: Ca
           aria-label={`Étape ${stepIndex + 1} sur ${steps.length}, ${current.label}`}
           className="relative min-h-0 flex-1 overflow-hidden outline-none"
         >
-          <StepTransition stepKey={current.id} direction={direction}>{content[current.id]}</StepTransition>
+          <StepTransition stepKey={current.id} direction={direction} className="h-full overflow-y-auto">
+            {content[current.id]}
+          </StepTransition>
         </div>
         {/* Gives Enter something to press on every step. The visible buttons are in the footer. */}
         <button type="submit" hidden tabIndex={-1} aria-hidden="true" />

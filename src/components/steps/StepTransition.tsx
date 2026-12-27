@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { AnimatePresence, motion, type Variants } from "motion/react"
+import { cn } from "@/lib/utils"
 
 const DISTANCE = 32
 
@@ -16,10 +17,11 @@ interface StepTransitionProps {
   stepKey: string
   direction: number
   children: ReactNode
+  className?: string
 }
 
-/** Slides from one step to the next. Each one scrolls on its own. */
-export function StepTransition({ stepKey, direction, children }: StepTransitionProps) {
+/** Slides from one step to the next. */
+export function StepTransition({ stepKey, direction, children, className }: StepTransitionProps) {
   return (
     <AnimatePresence mode="wait" custom={direction} initial={false}>
       <motion.div
@@ -29,7 +31,7 @@ export function StepTransition({ stepKey, direction, children }: StepTransitionP
         initial="enter"
         animate="center"
         exit="exit"
-        className="flex h-full flex-col gap-5 overflow-y-auto p-5 sm:px-6"
+        className={cn("flex flex-col gap-5 p-5 sm:px-6", className)}
       >
         {children}
       </motion.div>

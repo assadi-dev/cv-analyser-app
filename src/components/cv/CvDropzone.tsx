@@ -3,6 +3,7 @@
 import { useState, type DragEvent } from "react"
 import { Check, FileUp, LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/Button"
+import { focusVisible } from "@/lib/focus"
 import { cn } from "@/lib/utils"
 import type { CvImport } from "@/hooks/useCvImport"
 
@@ -13,6 +14,8 @@ interface CvDropzoneProps {
   cvImport: CvImport
   title?: string
   help?: string
+  /** Why the form around needs a file. What went wrong with the last one comes first. */
+  error?: string
 }
 
 /** Drop or choose a PDF; the form around can also take a pasted one. A real file field: Tab reaches it, Space opens it. */
@@ -20,8 +23,14 @@ export function CvDropzone({
   cvImport: { state, importFile, reset },
   title = "Glissez votre CV ici",
   help = "PDF, 5 Mo maximum. Vous pouvez aussi le coller.",
+  error,
 }: CvDropzoneProps) {
   const [isOver, setIsOver] = useState(false)
+
+  function again() {
+    reset()
+    focusVisible("[data-cv-file]")
+  }
 
   if (state.phase === "importing") {
     return (
@@ -45,10 +54,12 @@ export function CvDropzone({
           <b className="text-lg break-all">{state.fileName}</b>
           <span className="text-text-secondary">Importé, et ajouté à vos CV enregistrés</span>
         </p>
-        <Button variant="outline" size="sm" onClick={reset}>Importer un autre fichier</Button>
+        <Button variant="outline" size="sm" onClick={again}>Importer un autre fichier</Button>
       </div>
     )
   }
+
+  const problem = state.error ?? error
 
   function drop(event: DragEvent) {
     event.preventDefault()
@@ -89,8 +100,8 @@ export function CvDropzone({
           data-cv-file
           accept=".pdf,application/pdf"
           aria-label="Importer un CV en PDF"
-          aria-describedby="cv-file-help"
-          aria-invalid={state.error ? true : undefined}
+          aria-describedby={problem ? "cv-file-help cv-file-error" : "cv-file-help"}
+          aria-invalid={problem ? true : undefined}
           onChange={(event) => {
             void importFile(event.target.files?.[0])
             // The same file can be chosen again.
@@ -99,7 +110,7 @@ export function CvDropzone({
           className="sr-only"
         />
       </label>
-      {state.error && <p role="alert" className="text-sm font-medium text-destructive">{state.error}</p>}
+      {problem && <p id="cv-file-error" role="alert" className="text-sm font-medium text-destructive">{problem}</p>}
     </div>
   )
 }

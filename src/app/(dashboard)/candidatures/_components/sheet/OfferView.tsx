@@ -1,4 +1,5 @@
 import { ExternalLink, Pencil } from "lucide-react"
+import { OfferText } from "@/components/offer/OfferText"
 import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { SheetSubView } from "./SheetSubView"
@@ -11,11 +12,10 @@ interface OfferViewProps {
   onEdit: () => void
 }
 
-/** The text of the offer, as it was pasted. */
 export function OfferView({ subtitle, text, url, onBack, onEdit }: OfferViewProps) {
   return (
     <SheetSubView title="L'offre" subtitle={subtitle} onBack={onBack}>
-      <p className="rounded-[18px] bg-muted p-5 leading-relaxed text-pretty wrap-anywhere whitespace-pre-line">{text}</p>
+      <OfferText text={text} className="rounded-[18px] bg-muted p-5" />
       <div className="mt-auto flex flex-wrap gap-3">
         {url && /^https?:\/\//.test(url) && (
           <a href={url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>

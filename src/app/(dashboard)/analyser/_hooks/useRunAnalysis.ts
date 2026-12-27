@@ -36,7 +36,7 @@ export function useRunAnalysis() {
     const stop = (failure: Omit<AnalyseFailure, "step"> & Partial<Pick<AnalyseFailure, "step">>) => {
       const store = current()
       if (!store) return
-      const cvError = describeCvError(failure.code, draft.cv)
+      const cvError = describeCvError(failure.code)
       if (cvError) store.rejectCv(cvError)
       else store.fail({ ...failure, step: failure.step ?? stepAfter(store.run?.step ?? null) })
     }

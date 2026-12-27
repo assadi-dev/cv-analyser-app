@@ -100,4 +100,14 @@ describe("answers store", () => {
     expect(kept).not.toContain("a1")
     expect(kept).toContain("a51")
   })
+
+  it("opens the form on the offer when the CV is known, and back on the CV when it is refused", () => {
+    store().resolve({ draft: { cv: null, jobDescription: OFFER } })
+    expect(store().step).toBe("cv")
+    store().resolve({ draft })
+    expect(store().step).toBe("offer")
+    store().start()
+    store().rejectCv("Illisible")
+    expect(store()).toMatchObject({ phase: "form", step: "cv", rejectedCv: { cv: "cv-1" } })
+  })
 })

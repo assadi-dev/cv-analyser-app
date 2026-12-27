@@ -16,8 +16,8 @@ export function PrepareScreen() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <ScreenTitle title="Installez-vous">
-        Ajoutez votre CV et une offre. Vous verrez ce qui correspond et ce qui manque.
+      <ScreenTitle title="Décrochez l'entretien">
+        Comparez votre CV à l&apos;offre : votre score, ce qui manque et quoi changer avant de postuler.
       </ScreenTitle>
       {candidature && (
         <p className="-mb-2 flex items-center gap-2">

@@ -17,11 +17,12 @@ export interface AnalyserTarget {
   analyseId: string | null
 }
 
-/** A file just chosen, or the id of a stored CV. */
-export type CvChoice = File | string
+/** The two steps of the form. */
+export type AnalyseFormStep = "cv" | "offer"
 
 export interface AnalyseDraft {
-  cv: CvChoice | null
+  /** The id of a stored CV. */
+  cv: string | null
   jobDescription: string
 }
 
@@ -52,7 +53,7 @@ export interface AnalyseFailure {
 }
 
 export interface RejectedCv {
-  cv: CvChoice | null
+  cv: string | null
   message: string
 }
 
@@ -74,6 +75,7 @@ interface AnalyseState {
   candidature: AnalysedCandidature | null
   missing: MissingTarget | null
   draft: AnalyseDraft
+  step: AnalyseFormStep
   /** The user typed or chose something: not to be replaced by what is stored. */
   isEdited: boolean
   /** The CV the server could not read: refused until another one is chosen. */
@@ -90,6 +92,7 @@ interface AnalyseStore extends AnalyseState {
   open: (target: AnalyserTarget, isArriving?: boolean) => void
   resolve: (opened: Opened) => void
   setDraft: (draft: AnalyseDraft) => void
+  setStep: (step: AnalyseFormStep) => void
   /** Returns the id of the run. */
   start: () => number
   advance: (step: AnalyseStep, progress: number, found?: string[]) => void
@@ -112,6 +115,7 @@ const INITIAL: AnalyseState = {
   candidature: null,
   missing: null,
   draft: { cv: null, jobDescription: "" },
+  step: "cv",
   isEdited: false,
   rejectedCv: null,
   run: null,
@@ -158,9 +162,19 @@ export const useAnalyseStore = create<AnalyseStore>((set, get) => {
     },
 
     resolve: ({ draft, analyse = null, candidature = null, missing = null }) =>
-      set({ phase: analyse ? "results" : "form", draft, analyse, candidature, missing }),
+      set({
+        phase: analyse ? "results" : "form",
+        draft,
+        // Its CV is already known: on to the offer, which names it.
+        step: draft.cv ? "offer" : "cv",
+        analyse,
+        candidature,
+        missing,
+      }),
 
     setDraft: (draft) => set({ draft, isEdited: true }),
+
+    setStep: (step) => set({ step }),
 
     start: () => {
       forgetConversation()
@@ -194,7 +208,7 @@ export const useAnalyseStore = create<AnalyseStore>((set, get) => {
             ...scores,
             id: analyseId,
             job_description: draft.jobDescription,
-            cv_id: typeof draft.cv === "string" ? draft.cv : null,
+            cv_id: draft.cv,
           },
         }
       }),
@@ -202,11 +216,11 @@ export const useAnalyseStore = create<AnalyseStore>((set, get) => {
     fail: (failure) => set({ phase: "failed", failure, run: null }),
 
     rejectCv: (message) =>
-      set(({ draft }) => ({ phase: "form", run: null, rejectedCv: { cv: draft.cv, message } })),
+      set(({ draft }) => ({ phase: "form", step: "cv", run: null, rejectedCv: { cv: draft.cv, message } })),
 
     markSaved: () => set({ isSaved: true }),
 
-    edit: () => set({ phase: "form", failure: null, analyse: null, isEdited: true }),
+    edit: () => set({ phase: "form", step: "cv", failure: null, analyse: null, isEdited: true }),
 
     // The target stays: it is the address still on screen, which the page then clears.
     reset: () => {

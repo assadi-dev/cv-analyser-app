@@ -35,9 +35,8 @@ describe("describeFailure", () => {
 
 describe("describeCvError", () => {
   it("speaks of the CV only when the CV is at fault", () => {
-    expect(describeCvError("CV_TEXT_UNREADABLE", new File([], "cv.pdf"))).toMatch(/^Aucun texte lisible dans ce PDF/)
-    expect(describeCvError("CV_TEXT_UNREADABLE", "cv-1")).toMatch(/^Aucun texte lisible dans ce CV/)
-    expect(describeCvError("FILE_TOO_LARGE", null)).toBe("Ce fichier dépasse 5 Mo.")
-    expect(describeCvError(AI, "cv-1")).toBeNull()
+    expect(describeCvError("CV_TEXT_UNREADABLE")).toMatch(/^Aucun texte lisible dans ce CV/)
+    expect(describeCvError("FILE_TOO_LARGE")).toBe("Ce fichier dépasse 5 Mo.")
+    expect(describeCvError(AI)).toBeNull()
   })
 })
