@@ -1,8 +1,9 @@
 ---
+updated_date: '2026-12-27T11:43:23Z'
 id: decision-10
 title: 'Page Candidatures : affichage en liste ou en tableau'
 date: '2026-12-27T11:06:48Z'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -19,7 +20,7 @@ Une seule page avec deux affichages des mêmes données : Liste par défaut, Tab
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-- En attente de validation de la page complète.
+- Page validée le 27 décembre 2026.
 - Reste à trancher : ordre manuel comme aujourd'hui, ou tri automatique.
 - Concerne TASK-7.
 <!-- SECTION:CONSEQUENCES:END -->

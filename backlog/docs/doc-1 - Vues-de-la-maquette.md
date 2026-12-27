@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T11:07:06Z'
+updated_date: '2026-12-27T11:43:23Z'
 tags:
   - refonte
   - maquette
@@ -36,19 +36,24 @@ Le contenu a été validé sur la première maquette. Ces écrans en sont la ver
 | Résultats, mobile | S7 | [analyser-resultats-390.png](../../audit/captures/maquette/analyser-resultats-390.png) |
 | Chat | S4 | [analyser-chat-1440.png](../../audit/captures/maquette/analyser-chat-1440.png) |
 
-## Vues en attente de validation
-
 ### Candidatures
 
-Tâche : TASK-7. Les captures seront ajoutées après validation.
+La page a été validée le 27 décembre 2026. Le son de la colonne Acceptée attend son fichier audio. Tâche : TASK-7.
 
-| Écran | Repère dans la maquette |
-|---|---|
-| Liste, ordinateur et mobile | S11, S15 |
-| Tableau (kanban) | S12 |
-| Fiche, voir l'offre, voir le CV | S13, S21, S22 |
-| Ajout : offre, CV, entreprise, contacts, notes | S14, S16, S17, S18, S20 |
-| Étape CV sur mobile | S19 |
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
+| Liste, ordinateur | S11 | [candidatures-liste-1440.png](../../audit/captures/maquette/candidatures-liste-1440.png) |
+| Liste, mobile | S15 | [candidatures-liste-390.png](../../audit/captures/maquette/candidatures-liste-390.png) |
+| Tableau (kanban) | S12 | [candidatures-tableau-1440.png](../../audit/captures/maquette/candidatures-tableau-1440.png) |
+| Fiche | S13 | [candidatures-fiche-1440.png](../../audit/captures/maquette/candidatures-fiche-1440.png) |
+| Fiche, voir l'offre | S21 | [candidatures-fiche-offre-1440.png](../../audit/captures/maquette/candidatures-fiche-offre-1440.png) |
+| Fiche, voir le CV | S22 | [candidatures-fiche-cv-1440.png](../../audit/captures/maquette/candidatures-fiche-cv-1440.png) |
+| Ajout 1, l'offre | S14 | [candidatures-ajout-1-offre-1440.png](../../audit/captures/maquette/candidatures-ajout-1-offre-1440.png) |
+| Ajout 2, votre CV | S16 | [candidatures-ajout-2-cv-1440.png](../../audit/captures/maquette/candidatures-ajout-2-cv-1440.png) |
+| Ajout 2, mobile | S19 | [candidatures-ajout-2-cv-390.png](../../audit/captures/maquette/candidatures-ajout-2-cv-390.png) |
+| Ajout 3, entreprise | S17 | [candidatures-ajout-3-entreprise-1440.png](../../audit/captures/maquette/candidatures-ajout-3-entreprise-1440.png) |
+| Ajout 4, contacts | S18 | [candidatures-ajout-4-contacts-1440.png](../../audit/captures/maquette/candidatures-ajout-4-contacts-1440.png) |
+| Ajout 5, notes | S20 | [candidatures-ajout-5-notes-1440.png](../../audit/captures/maquette/candidatures-ajout-5-notes-1440.png) |
 
 ## Vues à faire
 

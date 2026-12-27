@@ -4,12 +4,16 @@ title: 'Lot 5 : dashboard'
 status: To Do
 assignee: []
 created_date: '2026-12-26T21:19:13Z'
+updated_date: '2026-12-27T11:43:23Z'
 labels:
   - refonte
 dependencies:
   - TASK-4
 references:
   - audit/inspection.md
+  - audit/maquette.md
+documentation:
+  - doc-1
 priority: medium
 ordinal: 6000
 ---
@@ -17,11 +21,15 @@ ordinal: 6000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Statistiques et kanban.
+Le dashboard ne sert plus qu'aux statistiques : le kanban passe dans la page Candidatures (TASK-7). La vue à reproduire est la vue B de la maquette, avec la modale pour définir un objectif.
+
+L'API ne fournit aujourd'hui ni statistiques, ni historique des statuts, ni objectif de l'utilisateur. Sans eux, le rythme, le parcours et l'objectif ne peuvent pas être calculés.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Annonces du kanban en français
-- [ ] #2 Un échec de chargement n'affiche pas 0
+- [ ] #1 Le dashboard ne contient plus de kanban
+- [ ] #2 La page reprend les blocs de la vue B : scores, objectif, évolution, rythme, parcours, zone géographique, plateforme, type de contrat
+- [ ] #3 L'objectif se définit dans une modale, avec un nombre saisi par semaine ou par mois
+- [ ] #4 Un échec de chargement n'affiche pas 0
 <!-- AC:END -->

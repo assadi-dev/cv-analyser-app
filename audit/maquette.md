@@ -13,7 +13,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 |---|---|---|
 | Analyser, résultats, chat | Contenu validé sur la première version. Version shadcn affichée, sans validation explicite | S1 à S4, S7 |
 | Dashboard | **Validé**, vue B | S9, S10, S6 pour la modale |
-| Candidatures | Proposée, **à valider** | S11 à S22 |
+| Candidatures | **Validé** | S11 à S22 |
 | Paramètres | À faire | |
 | Connexion, inscription | À faire | |
 
@@ -219,7 +219,7 @@ Page de statistiques, dans cet ordre :
 
 Jusqu'à 8 candidatures, l'objectif s'affiche en checks circulaires. Au-delà, en barre.
 
-### Candidatures (à valider)
+### Candidatures
 
 - **Deux affichages** des mêmes données : Liste (par défaut) et Tableau (kanban). Recherche, contrat et tri s'appliquent aux deux.
 - **Liste** : entreprise, poste, score, date d'envoi, statut. Le statut se change sur la ligne. Sur mobile, chaque ligne devient un bloc.
