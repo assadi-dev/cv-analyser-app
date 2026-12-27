@@ -38,7 +38,7 @@ export function RowActionButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded-[6px] transition-opacity",
+        "flex size-7 doigt:size-11 items-center justify-center rounded-[6px] transition-opacity",
         TONES[tone],
         disabled ? "cursor-not-allowed opacity-45" : "hover:opacity-80"
       )}

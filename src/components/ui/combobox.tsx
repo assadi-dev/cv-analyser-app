@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react"
 import { Check, ChevronDown } from "lucide-react"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { fieldSurface } from "@/components/ui/field-surface"
 import { cn } from "@/lib/utils"
 
 interface ComboboxProps extends Omit<ComponentPropsWithoutRef<"button">, "value" | "onChange" | "defaultValue"> {
@@ -61,17 +62,15 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           type="button"
           disabled={disabled}
           className={cn(
-            "h-10 w-full px-3 rounded-[8px] text-[13px] border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed",
+            fieldSurface,
+            "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-left",
+            !value && "text-muted-foreground",
             className
           )}
-          style={{
-            background: "var(--color-surface-muted)",
-            color: value ? "var(--color-text-secondary)" : "var(--color-text-subtle)",
-          }}
           {...triggerProps}
         >
           <span className="truncate">{value || placeholder}</span>
-          <ChevronDown size={14} className="shrink-0" style={{ color: "var(--color-text-subtle)" }} />
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -93,7 +92,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             }
           }}
           placeholder={searchPlaceholder}
-          className="h-8 px-2.5 rounded-[6px] text-[12px] border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none"
+          className="h-8 doigt:h-11 px-2.5 rounded-[6px] text-[12px] doigt:text-base border border-input focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring outline-none"
         />
         <div className="max-h-[220px] overflow-y-auto flex flex-col gap-0.5">
           {filtered.length === 0 && (
@@ -104,7 +103,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
               key={option}
               type="button"
               onClick={() => commit(option)}
-              className="flex items-center gap-2 h-8 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)]"
+              className="flex items-center gap-2 h-8 shrink-0 doigt:h-11 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)]"
               style={{ color: "var(--color-text-secondary)" }}
             >
               <Check size={12} className={option === value ? "opacity-100" : "opacity-0"} style={{ color: "var(--color-primary)" }} />
@@ -115,7 +114,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             <button
               type="button"
               onClick={() => commit(normalizedQuery)}
-              className="flex items-center gap-2 h-8 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)] font-medium"
+              className="flex items-center gap-2 h-8 shrink-0 doigt:h-11 px-2.5 rounded-[6px] text-[12px] text-left hover:bg-[var(--color-surface-muted)] font-medium"
               style={{ color: "var(--color-primary)" }}
             >
               Utiliser « {normalizedQuery} »

@@ -20,7 +20,8 @@ export function NotesSection() {
               <Textarea
                 {...field}
                 placeholder="Remarques, motivations, points à préparer..."
-                className="min-h-[160px] flex-1 rounded-[10px] bg-white border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 resize-none"
+                aria-label="Notes personnelles"
+                className="min-h-40 flex-1 resize-none"
               />
             </FormControl>
           </FormItem>

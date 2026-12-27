@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { Key, Eye, EyeOff } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import type { AiProviderFormValues } from "../../../_lib/ai-provider.schema"
 
@@ -24,25 +24,26 @@ export function ApiKeyField() {
           <FormLabel className={LABEL_CLS} style={LABEL_STYLE}>
             Clé API{isOllama ? " (Ollama Cloud)" : ""}
           </FormLabel>
-          <FormControl>
-            <div className="relative">
-              <Key size={14} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--color-text-subtle)" }} />
-              <Input
+          <InputGroup>
+            <InputGroupAddon>
+              <Key />
+            </InputGroupAddon>
+            <FormControl>
+              <InputGroupInput
                 type={showKey ? "text" : "password"}
                 placeholder={isOllama ? "Laisser vide pour un serveur local" : "sk-••••••••••••••••••••"}
-                className="pl-9 pr-9"
                 {...field}
               />
-              <button
-                type="button"
+            </FormControl>
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
                 onClick={() => setShowKey((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-                style={{ color: "var(--color-text-subtle)" }}
+                aria-label={showKey ? "Masquer la clé" : "Afficher la clé"}
               >
-                {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
-              </button>
-            </div>
-          </FormControl>
+                {showKey ? <EyeOff /> : <Eye />}
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
           <p className="text-[11px]" style={{ color: "var(--color-text-subtle)" }}>
             {isOllama
               ? "Requise uniquement pour Ollama Cloud — laissez vide pour un serveur local. Comme les autres clés, elle doit être ressaisie à chaque enregistrement."

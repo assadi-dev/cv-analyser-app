@@ -31,7 +31,8 @@ export function JobDescriptionSection({ required = true }: JobDescriptionSection
                 {...field}
                 placeholder="Collez la description du poste ici (missions, compétences, expérience requise)..."
                 aria-required={required}
-                className="min-h-[200px] flex-1 rounded-[10px] bg-white border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 resize-none leading-[1.5]"
+                aria-label="Fiche de poste"
+                className="min-h-50 flex-1 resize-none leading-normal"
               />
             </FormControl>
             <FormMessage className="mt-1 text-[11px]" />

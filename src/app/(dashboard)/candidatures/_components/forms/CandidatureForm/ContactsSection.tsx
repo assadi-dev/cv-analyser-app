@@ -2,7 +2,9 @@
 
 import { useFormContext, useFieldArray } from "react-hook-form"
 import { Plus, Trash2, User, Phone, Mail } from "lucide-react"
+import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -18,17 +20,17 @@ import {
 } from "@/components/ui/form"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
 
-const INPUT_CLS = "h-[36px] rounded-[8px] bg-white border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
-const SELECT_TRIGGER_CLS = "h-[36px] rounded-[8px] bg-white border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0"
-const SELECT_CONTENT_CLS = "bg-white border-border rounded-[8px] shadow-[var(--shadow-md)]"
-const SELECT_ITEM_CLS = "text-[12px] text-text-secondary focus:bg-secondary focus:text-primary cursor-pointer"
+const CONTACT_TYPE_OPTIONS = [
+  { value: "phone", label: "Téléphone" },
+  { value: "email", label: "Email" },
+]
 
 function ContactTypeIcon({ index }: { index: number }) {
   const { watch } = useFormContext<CandidatureFormValues>()
   const type = watch(`contacts.${index}.contact_type`)
   return type === "email"
-    ? <Mail size={13} className="text-primary" />
-    : <Phone size={13} className="text-primary" />
+    ? <Mail className="text-primary" />
+    : <Phone className="text-primary" />
 }
 
 export function ContactsSection() {
@@ -40,14 +42,9 @@ export function ContactsSection() {
       <div className="flex items-center">
         <p className="text-[12px] font-bold text-text-secondary tracking-[0.3px]">Contacts</p>
         <div className="flex-1" />
-        <button
-          type="button"
-          onClick={() => append({ name: "", contact_type: "phone", value: "" })}
-          className="flex items-center gap-1 px-[10px] py-1 rounded-[6px] bg-secondary"
-        >
-          <Plus size={12} className="text-primary" />
-          <span className="text-[11px] font-semibold text-primary">Ajouter</span>
-        </button>
+        <Button variant="secondary" size="sm" onClick={() => append({ name: "", contact_type: "phone", value: "" })}>
+          <Plus /> Ajouter
+        </Button>
       </div>
 
       {fields.length === 0 && (
@@ -69,48 +66,41 @@ export function ContactsSection() {
               name={`contacts.${i}.name`}
               render={({ field: f }) => (
                 <FormItem className="flex-1 space-y-0">
-                  <FormControl>
-                    <div className="flex items-center gap-2 h-[36px] px-[10px] rounded-[8px] bg-white border border-input focus-within:ring-2 focus-within:ring-ring">
-                      <User size={13} className="text-muted-foreground shrink-0" />
-                      <input
-                        {...f}
-                        placeholder="Nom du contact"
-                        className="flex-1 text-[12px] text-text-secondary placeholder:text-muted-foreground bg-transparent outline-none"
-                      />
-                    </div>
-                  </FormControl>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <User />
+                    </InputGroupAddon>
+                    <FormControl>
+                      <InputGroupInput {...f} aria-label="Nom du contact" placeholder="Nom du contact" />
+                    </FormControl>
+                  </InputGroup>
                   <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
-            <button
-              type="button"
-              onClick={() => remove(i)}
-              className="w-[30px] h-[30px] rounded-[6px] bg-danger-light flex items-center justify-center shrink-0"
-            >
-              <Trash2 size={13} className="text-danger-text" />
-            </button>
+            <Button variant="danger" size="icon" onClick={() => remove(i)} aria-label="Supprimer le contact">
+              <Trash2 />
+            </Button>
           </div>
 
           {/* Type + value */}
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <FormField
               control={form.control}
               name={`contacts.${i}.contact_type`}
               render={({ field: f }) => (
-                <FormItem className="w-[130px] shrink-0 space-y-0">
-                  <Select onValueChange={f.onChange} value={f.value}>
+                <FormItem className="shrink-0 space-y-0 sm:w-40">
+                  <Select items={CONTACT_TYPE_OPTIONS} onValueChange={f.onChange} value={f.value}>
                     <FormControl>
-                      <SelectTrigger className={SELECT_TRIGGER_CLS}>
-                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                          <ContactTypeIcon index={i} />
-                          <SelectValue />
-                        </div>
+                      <SelectTrigger aria-label="Type de contact">
+                        <ContactTypeIcon index={i} />
+                        <SelectValue />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className={SELECT_CONTENT_CLS}>
-                      <SelectItem value="phone" className={SELECT_ITEM_CLS}>Téléphone</SelectItem>
-                      <SelectItem value="email" className={SELECT_ITEM_CLS}>Email</SelectItem>
+                    <SelectContent>
+                      {CONTACT_TYPE_OPTIONS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </FormItem>
@@ -124,8 +114,8 @@ export function ContactsSection() {
                   <FormControl>
                     <Input
                       {...f}
+                      aria-label="Téléphone ou email"
                       placeholder="+33 6 00 00 00 00"
-                      className={INPUT_CLS}
                     />
                   </FormControl>
                   <FormMessage className="text-[11px]" />

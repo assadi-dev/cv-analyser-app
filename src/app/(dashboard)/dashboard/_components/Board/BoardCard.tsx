@@ -39,7 +39,7 @@ export default function BoardCard({ card, onOpen }: BoardCardProps) {
       <KanbanItemHandle
         aria-label={`Déplacer la candidature ${card.company_name}`}
         className={cn(
-          "flex w-full items-center gap-2 rounded-[6px] text-left",
+          "flex w-full items-center gap-2 rounded-[6px] text-left doigt:min-h-11",
           "cursor-grab active:cursor-grabbing",
           "focus-visible:outline-2 focus-visible:outline-offset-2"
         )}
@@ -72,7 +72,7 @@ export default function BoardCard({ card, onOpen }: BoardCardProps) {
           // The visible label repeats across every card; screen readers need
           // to know which application this one opens.
           aria-label={`Revoir la candidature ${card.company_name}`}
-          className="rounded-[6px] bg-primary-light px-2 py-0.5 text-[10px] font-semibold text-primary hover:brightness-95"
+          className="rounded-[6px] bg-primary-light px-2 py-0.5 text-[10px] font-semibold text-primary doigt:h-11 doigt:px-3 hover:brightness-95"
         >
           Revoir
         </button>

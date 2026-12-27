@@ -10,16 +10,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { FormField, FormItem, FormControl } from "@/components/ui/form"
+import { cvOptions } from "@/components/cv/cv-options"
 import { useCvs } from "@/app/(dashboard)/parametres/_hooks/useCvs"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
 import { CVUploadZone } from "./CVUploadZone"
 
-/** Radix Select cannot hold an empty value, so "no CV" needs a stand-in. */
+/** What the list holds for "no CV": an empty field would read as "nothing chosen yet". */
 const NO_CV = "none"
 
 export function CVSection() {
   const form = useFormContext<CandidatureFormValues>()
-  const { cvs, isLoading } = useCvs()
+  const { cvs } = useCvs()
+  const options = [{ value: NO_CV, label: "Aucun CV sélectionné" }, ...cvOptions(cvs)]
 
   return (
     <div className="flex flex-col gap-3">
@@ -32,43 +34,31 @@ export function CVSection() {
         render={({ field }) => (
           <FormItem className="space-y-0">
             <Select
+              items={options}
               // The form keeps "no CV" as an empty string, which is what the
               // payload turns into null.
               onValueChange={(value) => {
-                // Radix's hidden native <select> reports "" when it is handed a
-                // value whose option has not mounted yet — right after a CV is
-                // imported and selected, before the list has caught up. No item
-                // carries "", so it is never a choice: taking it would unselect
-                // the CV that was just linked.
-                if (!value) return
+                // Base UI reports null when the selected choice leaves the
+                // list. That is never the user choosing "no CV", which has its
+                // own value.
+                if (value === null) return
                 field.onChange(value === NO_CV ? "" : value)
               }}
               value={field.value || NO_CV}
             >
               <FormControl>
-                <SelectTrigger className="h-[44px] rounded-[10px] bg-white border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0">
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                    <FileText size={16} className="text-primary shrink-0" />
-                    <SelectValue placeholder={isLoading ? "Chargement des CV…" : "Sélectionner un CV existant"} />
-                  </div>
+                <SelectTrigger aria-label="CV utilisé">
+                  <FileText className="text-primary" />
+                  <SelectValue>
+                    {/* A CV just imported is selected before the list has caught
+                        up: without this, the field would show its raw id. */}
+                    {(value: string) => options.find((o) => o.value === value)?.label ?? "Chargement des CV…"}
+                  </SelectValue>
                 </SelectTrigger>
               </FormControl>
-              <SelectContent className="bg-white border-border rounded-[8px] shadow-[var(--shadow-md)]">
-                <SelectItem
-                  value={NO_CV}
-                  className="text-[12px] text-muted-foreground focus:bg-secondary"
-                >
-                  Aucun CV sélectionné
-                </SelectItem>
-                {cvs.map((cv) => (
-                  <SelectItem
-                    key={cv.id}
-                    value={cv.id}
-                    className="text-[12px] text-text-secondary focus:bg-secondary focus:text-primary"
-                  >
-                    {cv.name}
-                    {cv.is_default && <span className="ml-2 text-muted-foreground">par défaut</span>}
-                  </SelectItem>
+              <SelectContent>
+                {options.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

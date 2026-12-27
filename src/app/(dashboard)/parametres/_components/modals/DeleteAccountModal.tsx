@@ -57,10 +57,11 @@ export function DeleteAccountModal({ isOpen, onClose, onConfirm, isPending }: De
           </p>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>
+          <label htmlFor="confirm-delete-account" className="text-[12px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>
             Tapez <span className="font-black">{CONFIRM_WORD}</span> pour confirmer
           </label>
           <Input
+            id="confirm-delete-account"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
             placeholder={CONFIRM_WORD}

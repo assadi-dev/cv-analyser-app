@@ -15,7 +15,8 @@ interface ChatSuggestionsProps {
 /**
  * A row of questions sent without typing. It scrolls sideways when they do not
  * fit: `scroll-fade-x` fades the edge that has more to show, and `shrink-0`
- * keeps each label on one line.
+ * keeps each label on one line. `pb-1` leaves room for the raised edge of the buttons,
+ * which the scrolling box would otherwise cut.
  */
 export function ChatSuggestions({
   onSelect,
@@ -28,7 +29,7 @@ export function ChatSuggestions({
       role="group"
       aria-label="Questions suggérées"
       className={cn(
-        "flex w-full scroll-fade-x no-scrollbar gap-2 overflow-x-auto overscroll-x-contain",
+        "flex w-full scroll-fade-x no-scrollbar gap-2 overflow-x-auto overscroll-x-contain pb-1",
         className,
       )}
     >
@@ -39,7 +40,6 @@ export function ChatSuggestions({
           variant="outline"
           size="sm"
           disabled={disabled}
-          className="shrink-0 font-medium"
           onClick={() => onSelect(suggestion)}
         >
           {suggestion}

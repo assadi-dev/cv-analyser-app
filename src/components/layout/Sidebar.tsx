@@ -61,7 +61,7 @@ export function Sidebar() {
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-2.5 h-[42px] rounded-[10px] px-3.5 text-[13px] transition-all",
+                "flex items-center gap-2.5 h-[42px] doigt:h-11 rounded-[10px] px-3.5 text-[13px] transition-all",
                 active
                   ? "bg-gradient-primary text-white font-semibold"
                   : "text-[var(--color-text-on-dark-muted)] hover:bg-[var(--color-surface-dark-2)]",

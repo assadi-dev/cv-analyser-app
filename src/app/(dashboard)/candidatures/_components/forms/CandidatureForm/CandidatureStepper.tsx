@@ -26,7 +26,7 @@ export function CandidatureStepper({
   return (
     <nav
       aria-label="Progression"
-      className="shrink-0 border-b border-border-muted bg-white px-6 py-4"
+      className="shrink-0 border-b border-border-muted bg-white px-6 py-4 doigt:py-2"
     >
       <ol className="flex items-center">
         {steps.map((step, index) => {
@@ -41,7 +41,7 @@ export function CandidatureStepper({
                   disabled={index > currentIndex}
                   onClick={() => onStepClick(index)}
                   aria-current={isCurrent ? "step" : undefined}
-                  className="group flex items-center gap-2.5 rounded-[8px] disabled:cursor-default"
+                  className="group flex items-center justify-center gap-2.5 rounded-[8px] disabled:cursor-default doigt:min-h-11 doigt:min-w-11"
                 >
                   <span
                     className={cn(
@@ -70,7 +70,7 @@ export function CandidatureStepper({
               {index < steps.length - 1 && (
                 <li
                   role="presentation"
-                  className="mx-3 h-[2px] flex-1 overflow-hidden rounded-full bg-border"
+                  className="mx-3 h-[2px] doigt:mx-1 flex-1 overflow-hidden rounded-full bg-border"
                 >
                   <motion.span
                     className="block h-full origin-left bg-primary"

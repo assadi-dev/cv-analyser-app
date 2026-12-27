@@ -33,11 +33,10 @@ export function ChatContextButton({ context, isLoading, onClick }: ChatContextBu
     <InputGroupButton
       type="button"
       variant="ghost"
-      size="sm"
+      size="icon-sm"
       onClick={onClick}
       title={label}
       aria-haspopup="dialog"
-      className="rounded-full p-1.5! size-6.5"
     >
       <svg
         viewBox="0 0 18 18"

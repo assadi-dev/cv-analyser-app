@@ -17,16 +17,20 @@ import { cn } from "@/lib/utils"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
 
 const STATUS_OPTIONS = [
-  { value: "to_send",   label: "À envoyer",  dot: "bg-neutral" },
-  { value: "sent",      label: "Envoyée",    dot: "bg-info" },
-  { value: "interview", label: "Entretien",  dot: "bg-purple" },
-  { value: "rejected",  label: "Refusée",    dot: "bg-danger" },
-  { value: "accepted",  label: "Acceptée",   dot: "bg-success" },
-]
-
-const SELECT_TRIGGER_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0"
-const SELECT_CONTENT_CLS = "bg-white border-border rounded-[8px] shadow-[var(--shadow-md)]"
-const SELECT_ITEM_CLS = "text-[12px] text-text-secondary focus:bg-secondary focus:text-primary cursor-pointer"
+  { value: "to_send", name: "À envoyer", dot: "bg-neutral" },
+  { value: "sent", name: "Envoyée", dot: "bg-info" },
+  { value: "interview", name: "Entretien", dot: "bg-purple" },
+  { value: "rejected", name: "Refusée", dot: "bg-danger" },
+  { value: "accepted", name: "Acceptée", dot: "bg-success" },
+].map(({ value, name, dot }) => ({
+  value,
+  label: (
+    <span className="flex items-center gap-2">
+      <span className={cn("size-2 shrink-0 rounded-full", dot)} />
+      {name}
+    </span>
+  ),
+}))
 
 interface StatusSectionProps {
   /** Section title — "initial" only makes sense while creating. */
@@ -45,20 +49,15 @@ export function StatusSection({ label = "Statut initial" }: StatusSectionProps) 
         name="status"
         render={({ field }) => (
             <FormItem className="space-y-0">
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select items={STATUS_OPTIONS} onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className={SELECT_TRIGGER_CLS}>
+                  <SelectTrigger aria-label={label}>
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className={SELECT_CONTENT_CLS}>
+                <SelectContent>
                   {STATUS_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value} className={SELECT_ITEM_CLS}>
-                      <span className="flex items-center gap-2">
-                        <span className={cn("w-[7px] h-[7px] rounded-full shrink-0", o.dot)} />
-                        {o.label}
-                      </span>
-                    </SelectItem>
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

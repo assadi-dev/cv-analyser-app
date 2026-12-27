@@ -12,6 +12,7 @@ import {
 import { signIn, signUp } from "@/lib/auth-client"
 import { exchangeToken, api, apiExternal } from "@/lib/api"
 import { Button } from "@/components/ui/Button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import { registerSchema, passwordStrength, type RegisterFormValues } from "@/lib/schemas"
 import { useState } from "react"
@@ -237,10 +238,10 @@ export default function RegisterPage() {
 
           {/* Social */}
           <div className="flex gap-2.5">
-            <Button variant="ghost" className="flex-1 h-11" onClick={() => handleOAuth("google")}>
+            <Button variant="ghost" className="flex-1" onClick={() => handleOAuth("google")}>
               <Globe size={17} /> Google
             </Button>
-            <Button variant="ghost" className="flex-1 h-11" onClick={() => handleOAuth("linkedin")}>
+            <Button variant="ghost" className="flex-1" onClick={() => handleOAuth("linkedin")}>
               <Linkedin size={17} /> LinkedIn
             </Button>
           </div>
@@ -268,7 +269,7 @@ export default function RegisterPage() {
                     placeholder="Votre prénom"
                     autoComplete="given-name"
                     className={cn(
-                      "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
+                      "w-full h-11 pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
                       "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
                       errors.firstName ? "border-[var(--color-danger)]" : "border-input",
@@ -291,7 +292,7 @@ export default function RegisterPage() {
                     placeholder="Votre nom"
                     autoComplete="family-name"
                     className={cn(
-                      "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
+                      "w-full h-11 pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
                       "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
                       errors.lastName ? "border-[var(--color-danger)]" : "border-input",
@@ -316,7 +317,7 @@ export default function RegisterPage() {
                   placeholder="vous@exemple.com"
                   autoComplete="email"
                   className={cn(
-                    "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
+                    "w-full h-11 pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
                     "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
                     errors.email ? "border-[var(--color-danger)]" : "border-input",
@@ -348,7 +349,7 @@ export default function RegisterPage() {
                   placeholder="Ex: Développeur Full Stack"
                   autoComplete="organization-title"
                   className={cn(
-                    "w-full h-[42px] pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
+                    "w-full h-11 pl-9 pr-3 rounded-[8px] text-[12px] outline-none transition-all border",
                     "border-input bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                     "placeholder:text-[var(--color-text-subtle)]",
                   )}
@@ -371,7 +372,7 @@ export default function RegisterPage() {
                     placeholder="••••••••"
                     autoComplete="new-password"
                     className={cn(
-                      "w-full h-[42px] pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
+                      "w-full h-11 pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
                       "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
                       errors.password ? "border-[var(--color-danger)]" : "border-input",
@@ -380,7 +381,8 @@ export default function RegisterPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3"
+                    className="absolute right-3 zone-tactile"
+                    aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                     onClick={() => setShowPwd(!showPwd)}
                     style={{ color: "var(--color-text-subtle)" }}
                   >
@@ -403,7 +405,7 @@ export default function RegisterPage() {
                     placeholder="••••••••"
                     autoComplete="new-password"
                     className={cn(
-                      "w-full h-[42px] pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
+                      "w-full h-11 pl-9 pr-9 rounded-[8px] text-[12px] outline-none transition-all border",
                       "bg-[var(--color-surface-muted)] focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-ring",
                       "placeholder:text-[var(--color-text-subtle)]",
                       errors.confirmPassword
@@ -416,7 +418,8 @@ export default function RegisterPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3"
+                    className="absolute right-3 zone-tactile"
+                    aria-label={showConfirm ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                     onClick={() => setShowConfirm(!showConfirm)}
                     style={{ color: "var(--color-text-subtle)" }}
                   >
@@ -441,17 +444,11 @@ export default function RegisterPage() {
             {/* Terms */}
             <div>
               <label className="flex items-start gap-3 cursor-pointer">
-                <div
-                  className={cn(
-                    "w-[18px] h-[18px] rounded-[5px] mt-0.5 shrink-0 flex items-center justify-center transition-colors border",
-                    acceptTerms
-                      ? "bg-[var(--color-primary)] border-[var(--color-primary)]"
-                      : "border-input bg-[var(--color-surface-muted)]",
-                  )}
-                  onClick={() => setValue("acceptTerms", !acceptTerms, { shouldValidate: true })}
-                >
-                  {acceptTerms && <Check size={11} className="text-white" />}
-                </div>
+                <Checkbox
+                  checked={acceptTerms}
+                  onCheckedChange={(checked) => setValue("acceptTerms", checked, { shouldValidate: true })}
+                  aria-invalid={!!errors.acceptTerms}
+                />
                 <span className="text-[12px] leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>
                   J&apos;accepte les{" "}
                   <span className="font-semibold" style={{ color: "var(--color-primary)" }}>Conditions d&apos;utilisation</span>

@@ -33,7 +33,7 @@ export function ResultsCard({ result, onAddToCandidatures }: ResultsCardProps) {
     <Card>
       <CardHeader
         icon={<Target size={15} className="text-[var(--color-success-text)]" />}
-        iconBg="var(--color-success-light)"
+        iconBg="bg-success-light"
         title="Résultats de l'analyse"
         action={
           hasResult && onAddToCandidatures ? (

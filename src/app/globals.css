@@ -66,6 +66,8 @@
   /* Tranche des boutons en relief */
   --relief-fort: #4C1D95;
   --relief-doux: #C4B5FD;
+  --relief-danger: #FCA5A5;
+  --contour-danger: #FECACA;
 
   --fond-page: linear-gradient(180deg, #F8F7FF 0%, #EFEBFF 55%, #E3E9FF 100%);
 }
@@ -255,6 +257,24 @@
     transition-duration: 1ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Zone tactile de 44 px autour d'un petit contrôle, sans changer son aspect.
+ * L'élément doit être positionné (`relative` ou `absolute`).
+ * ----------------------------------------------------------------------- */
+@utility zone-tactile {
+  @variant doigt {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
   }
 }
 

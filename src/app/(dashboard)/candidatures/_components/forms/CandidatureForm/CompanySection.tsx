@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/form"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
 
-const FIELD_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
-
 export function CompanySection() {
   const form = useFormContext<CandidatureFormValues>()
 
@@ -32,7 +30,7 @@ export function CompanySection() {
             render={({ field }) => (
               <FormItem className="space-y-1">
                 <FormControl>
-                  <Input placeholder="Nom de l'entreprise" className={FIELD_CLS} {...field} />
+                  <Input aria-label="Nom de l'entreprise" placeholder="Nom de l'entreprise" {...field} />
                 </FormControl>
                 <FormMessage className="text-[11px]" />
               </FormItem>
@@ -44,7 +42,7 @@ export function CompanySection() {
             render={({ field }) => (
               <FormItem className="space-y-0">
                 <FormControl>
-                  <Input placeholder="Ville" className={FIELD_CLS} {...field} />
+                  <Input aria-label="Ville" placeholder="Ville" {...field} />
                 </FormControl>
               </FormItem>
             )}

@@ -178,6 +178,8 @@ const buttonVariants = cva(
 - Une seule action principale violette par zone. Les autres boutons sont blancs.
 - L'icône `Zap` est réservée à l'analyse d'une offre.
 - Dans une pile, laisser au moins 12 px : la tranche dépasse sous le bouton.
+- Dans l'application, les noms existants sont gardés : `primary` pour `default`, `danger` pour `destructive`, `md` pour `default`. Prop `loading` : icône qui tourne et bouton désactivé.
+- Dans un champ (œil du mot de passe, ouvrir le lien), la taille `icon-xs` reste à 32 px et seule sa zone tactile grandit : à 44 px, le bouton dépassait du cadre.
 - Un lien qui a l'allure d'un bouton utilise `render={<Link />}` et `nativeButton={false}` (API Base UI).
 
 ### Autres éléments

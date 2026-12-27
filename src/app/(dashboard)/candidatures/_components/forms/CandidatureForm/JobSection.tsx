@@ -17,10 +17,13 @@ import {
 } from "@/components/ui/form"
 import type { CandidatureFormValues } from "../../../_lib/candidature.schema"
 
-const FIELD_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
-const SELECT_TRIGGER_CLS = "h-[38px] rounded-[8px] bg-surface-muted border-input text-[12px] text-text-secondary focus:ring-2 focus:ring-ring focus:ring-offset-0"
-const SELECT_CONTENT_CLS = "bg-white border-border rounded-[8px] shadow-[var(--shadow-md)] text-[12px]"
-const SELECT_ITEM_CLS = "text-[12px] text-text-secondary focus:bg-secondary focus:text-primary cursor-pointer"
+const CONTRACT_OPTIONS = ["CDI", "CDD", "Freelance", "Stage", "Alternance"].map((v) => ({ value: v, label: v }))
+
+const WORK_MODE_OPTIONS = [
+  { value: "remote", label: "Télétravail" },
+  { value: "hybrid", label: "Hybride" },
+  { value: "on-site", label: "Présentiel" },
+]
 
 export function JobSection() {
   const form = useFormContext<CandidatureFormValues>()
@@ -35,7 +38,7 @@ export function JobSection() {
         render={({ field }) => (
           <FormItem className="space-y-1">
             <FormControl>
-              <Input placeholder="Intitulé du poste" className={FIELD_CLS} {...field} />
+              <Input aria-label="Intitulé du poste" placeholder="Intitulé du poste" {...field} />
             </FormControl>
             <FormMessage className="text-[11px]" />
           </FormItem>
@@ -48,15 +51,15 @@ export function JobSection() {
           name="contract_type"
           render={({ field }) => (
             <FormItem className="flex-1 space-y-0">
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select items={CONTRACT_OPTIONS} onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className={SELECT_TRIGGER_CLS}>
+                  <SelectTrigger aria-label="Type de contrat">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className={SELECT_CONTENT_CLS}>
-                  {["CDI", "CDD", "Freelance", "Stage", "Alternance"].map((v) => (
-                    <SelectItem key={v} value={v} className={SELECT_ITEM_CLS}>{v}</SelectItem>
+                <SelectContent>
+                  {CONTRACT_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -69,16 +72,16 @@ export function JobSection() {
           name="work_mode"
           render={({ field }) => (
             <FormItem className="flex-1 space-y-0">
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select items={WORK_MODE_OPTIONS} onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className={SELECT_TRIGGER_CLS}>
+                  <SelectTrigger aria-label="Mode de travail">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className={SELECT_CONTENT_CLS}>
-                  <SelectItem value="remote" className={SELECT_ITEM_CLS}>Télétravail</SelectItem>
-                  <SelectItem value="hybrid" className={SELECT_ITEM_CLS}>Hybride</SelectItem>
-                  <SelectItem value="on-site" className={SELECT_ITEM_CLS}>Présentiel</SelectItem>
+                <SelectContent>
+                  {WORK_MODE_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </FormItem>

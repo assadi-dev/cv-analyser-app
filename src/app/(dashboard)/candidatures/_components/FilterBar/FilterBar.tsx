@@ -9,7 +9,7 @@ interface FilterBarProps {
 
 export function FilterBar({ search, onSearchChange }: FilterBarProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <SearchInput value={search} onChange={onSearchChange} />
       <Button variant="ghost" size="md">
         <ArrowUpDown size={14} /> Trier par date

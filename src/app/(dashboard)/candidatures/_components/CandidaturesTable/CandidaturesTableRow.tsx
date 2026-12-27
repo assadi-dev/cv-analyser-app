@@ -1,5 +1,5 @@
 import { StatusBadge } from "@/components/ui/Badge"
-import { formatDate } from "@/lib/utils"
+import { cn, formatDate } from "@/lib/utils"
 import type { CandidatureSummary } from "@/types"
 import { TABLE_GRID } from "./CandidaturesTableHeader"
 import { CandidatureRowActions } from "./CandidatureRowActions"
@@ -16,9 +16,8 @@ interface CandidaturesTableRowProps {
 export function CandidaturesTableRow({ item, index, onDelete, onView, onEdit, onAnalyse }: CandidaturesTableRowProps) {
   return (
     <div
-      className="grid h-16 px-5 items-center border-b hover:bg-[var(--color-surface-muted)] transition-colors"
+      className={cn(TABLE_GRID, "h-16 px-5 items-center border-b hover:bg-[var(--color-surface-muted)] transition-colors")}
       style={{
-        gridTemplateColumns: TABLE_GRID,
         borderColor: "var(--color-border-muted)",
         background: index % 2 === 1 ? "var(--color-surface-muted)" : "white",
       }}

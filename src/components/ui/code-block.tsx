@@ -113,7 +113,7 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         aria-label={copied ? "Copié" : "Copier"}
         className={cn(
-          "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 dark:hover:bg-foreground/10 [&_svg]:pointer-events-none [&_svg]:size-3.5",
+          "relative zone-tactile inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 dark:hover:bg-foreground/10 [&_svg]:pointer-events-none [&_svg]:size-3.5",
           className
         )}
         onClick={(event) => {

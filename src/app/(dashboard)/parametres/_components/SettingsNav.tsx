@@ -23,7 +23,7 @@ export function SettingsNav({ active, onChange }: SettingsNavProps) {
           key={id}
           onClick={() => onChange(id)}
           className={cn(
-            "flex items-center gap-2.5 h-[38px] rounded-[8px] px-3 text-[13px] text-left transition-colors whitespace-nowrap shrink-0",
+            "flex items-center gap-2.5 h-[38px] doigt:h-11 rounded-[8px] px-3 text-[13px] text-left transition-colors whitespace-nowrap shrink-0",
             active === id
               ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"

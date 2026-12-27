@@ -22,16 +22,13 @@ export function ChatDictationButton({ listening, onToggle, disabled = false }: C
     <InputGroupButton
       type="button"
       variant="ghost"
-      size="sm"
+      size="icon-sm"
       disabled={disabled}
       onClick={onToggle}
       title={label}
-      className={cn(
-        "rounded-full p-1.5! size-6.5",
-        listening && "border-transparent! bg-[var(--color-primary-light)]! text-[var(--color-primary)]",
-      )}
+      className={cn(listening && "border-primary bg-primary-light text-primary")}
     >
-      {listening ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
+      {listening ? <Square className="fill-current" /> : <Mic />}
       <span className="sr-only">{label}</span>
     </InputGroupButton>
   )

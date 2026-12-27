@@ -207,7 +207,7 @@ export default function LoginPage() {
                 <label className="text-[13px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>
                   Mot de passe
                 </label>
-                <button type="button" className="text-[12px] hover:underline" style={{ color: "var(--color-primary)" }}>
+                <button type="button" className="text-[12px] hover:underline doigt:min-h-11" style={{ color: "var(--color-primary)" }}>
                   Mot de passe oublié ?
                 </button>
               </div>
@@ -228,7 +228,8 @@ export default function LoginPage() {
                 />
                 <button
                   type="button"
-                  className="absolute right-3"
+                  className="absolute right-3 zone-tactile"
+                  aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   onClick={() => setShowPwd(!showPwd)}
                   style={{ color: "var(--color-text-subtle)" }}
                 >
@@ -257,8 +258,7 @@ export default function LoginPage() {
             <label className="flex items-center gap-2">
               <Checkbox
                 checked={watch("rememberMe")}
-                onCheckedChange={(checked) => setValue("rememberMe", Boolean(checked))}
-
+                onCheckedChange={(checked) => setValue("rememberMe", checked)}
               />
               <span className="text-sm text-muted-foreground">Se souvenir de moi</span>
             </label>

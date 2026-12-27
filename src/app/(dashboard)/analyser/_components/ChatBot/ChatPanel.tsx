@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import { Maximize2, MessageCircle, Send, X } from "lucide-react"
+import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
 import { useModal } from "@/hooks/useModal"
@@ -76,13 +77,13 @@ export function ChatPanel(_props: ChatPanelProps) {
                 action={
                     <div className="flex gap-4">
 
-                        <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Agrandir">
-                            <Maximize2 size={14} />
-                        </button>
+                        <Button variant="ghost" size="icon-xs" onClick={close} aria-label="Agrandir">
+                            <Maximize2 />
+                        </Button>
 
-                        <button type="button" className="pointer-cursor p-2 hover:bg-[var(--color-surface-muted)] transition-colors rounded-full" onClick={close} aria-label="Fermer la discussion">
-                            <X size={14} />
-                        </button>
+                        <Button variant="ghost" size="icon-xs" onClick={close} aria-label="Fermer la discussion">
+                            <X />
+                        </Button>
 
 
                     </div>
@@ -134,8 +135,8 @@ export function ChatPanel(_props: ChatPanelProps) {
                                         disabled={!isEnabled}
                                     />
                                 )}
-                                <InputGroupButton type="submit" variant="primary" size="sm" disabled={!canSubmit} className="rounded-full p-1.5! size-6.5">
-                                    <Send className="size-5" />
+                                <InputGroupButton type="submit" variant="primary" size="icon-sm" disabled={!canSubmit}>
+                                    <Send />
                                     <span className="sr-only">Envoyer</span>
                                 </InputGroupButton>
                             </div>

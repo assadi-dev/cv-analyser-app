@@ -38,13 +38,11 @@ describe("ChatDictationButton", () => {
 
   it("takes the brand colour while it listens, and leaves the movement to the waveform", () => {
     const { rerender } = render(<ChatDictationButton listening={false} onToggle={() => {}} />)
-    const idle = screen.getByRole("button").className
-    expect(idle).not.toContain("--color-primary")
+    expect(screen.getByRole("button")).not.toHaveClass("bg-primary-light")
 
     rerender(<ChatDictationButton listening onToggle={() => {}} />)
     const active = screen.getByRole("button")
-    expect(active.className).toContain("bg-[var(--color-primary-light)]!")
-    expect(active.className).toContain("text-[var(--color-primary)]")
+    expect(active).toHaveClass("bg-primary-light", "text-primary")
     expect(active.className).not.toContain("animate-pulse")
   })
 })

@@ -27,7 +27,7 @@ export function CandidaturesPagination({ table, total }: CandidaturesPaginationP
       <div className="flex-1" />
 
       <button
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12px] border disabled:opacity-40"
+        className="flex items-center gap-1.5 px-3.5 py-1.5 doigt:h-11 rounded-[8px] text-[12px] border disabled:opacity-40"
         style={{ borderColor: "var(--color-contour)", color: "var(--color-text-muted)" }}
         disabled={!table.getCanPreviousPage()}
         onClick={() => table.previousPage()}
@@ -40,7 +40,7 @@ export function CandidaturesPagination({ table, total }: CandidaturesPaginationP
           key={p}
           onClick={() => table.setPageIndex(p - 1)}
           className={cn(
-            "w-8 h-8 rounded-[8px] text-[12px] font-semibold transition-colors",
+            "size-8 doigt:size-11 shrink-0 rounded-[8px] text-[12px] font-semibold transition-colors",
             p === page
               ? "bg-[var(--color-primary)] text-white"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
@@ -51,7 +51,7 @@ export function CandidaturesPagination({ table, total }: CandidaturesPaginationP
       ))}
 
       <button
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12px] border disabled:opacity-40"
+        className="flex items-center gap-1.5 px-3.5 py-1.5 doigt:h-11 rounded-[8px] text-[12px] border disabled:opacity-40"
         style={{ borderColor: "var(--color-contour)", color: "var(--color-text-muted)" }}
         disabled={!table.getCanNextPage()}
         onClick={() => table.nextPage()}

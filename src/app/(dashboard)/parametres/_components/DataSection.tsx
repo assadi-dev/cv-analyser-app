@@ -18,7 +18,7 @@ export function DataSection({ onDeleteAccountRequest }: DataSectionProps) {
   return (
     <Card>
       <CardHeader icon={<Shield size={15} style={{ color: "var(--color-danger)" }} />}
-        iconBg="var(--color-danger-light)" title="Données & Confidentialité"
+        iconBg="bg-danger-light" title="Données & Confidentialité"
         subtitle="Gérez vos données personnelles et les informations stockées" />
       <div className="flex flex-col gap-3">
         {DATA_ROWS.map((row) => (

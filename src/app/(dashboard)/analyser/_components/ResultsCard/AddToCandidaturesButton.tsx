@@ -17,7 +17,7 @@ export function AddToCandidaturesButton({ onClick }: AddToCandidaturesButtonProp
           type="button"
           aria-label={LABEL}
           onClick={onClick}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] bg-primary-light text-primary transition-opacity hover:opacity-80"
+          className="flex size-8 doigt:size-11 cursor-pointer items-center justify-center rounded-[8px] bg-primary-light text-primary transition-opacity hover:opacity-80"
         >
           <Save size={15} aria-hidden="true" />
         </button>

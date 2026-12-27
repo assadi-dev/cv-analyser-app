@@ -18,7 +18,7 @@ export function StatusTabs({ active, total, onTabChange }: StatusTabsProps) {
             key={tab.value}
             onClick={() => onTabChange(tab.value)}
             className={cn(
-              "flex items-center gap-2 px-4 py-1.5 rounded-[8px] text-[13px] transition-colors",
+              "flex items-center gap-2 px-4 py-1.5 doigt:h-11 rounded-[8px] text-[13px] transition-colors",
               isActive
                 ? "bg-[var(--color-primary)] text-white font-semibold"
                 : "bg-white border border-contour text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"

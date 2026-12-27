@@ -30,7 +30,7 @@ export function ChatBot({ isOpen, toggle, close }: ChatBotProps) {
               title="Assistant IA"
               subtitle={isEnabled ? "À propos de votre analyse" : "Analyse requise"}
               action={
-                <Button variant="ghost" size="sm" onClick={close} aria-label="Fermer la discussion">
+                <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Fermer la discussion">
                   <X size={14} />
                 </Button>
               }
@@ -46,7 +46,7 @@ export function ChatBot({ isOpen, toggle, close }: ChatBotProps) {
                 placeholder="Posez une question..."
                 disabled={!isEnabled}
               />
-              <Button type="submit" disabled={!canSend} aria-label="Envoyer">
+              <Button type="submit" size="icon" disabled={!canSend} aria-label="Envoyer">
                 <Send size={16} />
               </Button>
             </form>
@@ -56,7 +56,8 @@ export function ChatBot({ isOpen, toggle, close }: ChatBotProps) {
 
       <Button
         onClick={toggle}
-        className="w-12 h-12 p-0 rounded-full"
+        size="icon"
+        className="size-12 rounded-full"
         aria-label={isOpen ? "Fermer l'assistant" : "Ouvrir l'assistant"}
       >
         {isOpen ? <X size={20} /> : <Bot size={22} />}

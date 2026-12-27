@@ -12,13 +12,8 @@ const PADDING = { sm: "p-4", md: "p-5", lg: "p-6" }
 export function Card({ children, className, padding = "md" }: CardProps) {
   return (
     <div
-      className={cn(
-        "rounded-[var(--radius-xl)] border bg-[var(--color-surface)]",
-        "shadow-[var(--shadow-card)]",
-        PADDING[padding],
-        className,
-      )}
-      style={{ borderColor: "var(--color-border)" }}
+      data-slot="card"
+      className={cn("rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10", PADDING[padding], className)}
     >
       {children}
     </div>
@@ -27,6 +22,7 @@ export function Card({ children, className, padding = "md" }: CardProps) {
 
 interface CardHeaderProps {
   icon?: ReactNode
+  /** Tint of the square behind the icon. */
   iconBg?: string
   title: string
   subtitle?: string
@@ -34,32 +30,20 @@ interface CardHeaderProps {
   className?: string
 }
 
-export function CardHeader({ icon, iconBg = "var(--color-primary-light)", title, subtitle, action, className }: CardHeaderProps) {
+export function CardHeader({ icon, iconBg = "bg-primary-light", title, subtitle, action, className }: CardHeaderProps) {
   return (
-    <div className={cn("flex items-center gap-2.5 mb-4", className)}>
+    <div data-slot="card-header" className={cn("mb-4 flex items-center gap-2.5", className)}>
       {icon && (
-        <div
-          className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
-          style={{ background: iconBg }}
-        >
-          {icon}
-        </div>
+        <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-[11px]", iconBg)}>{icon}</div>
       )}
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="text-[14px] font-bold" style={{ color: "var(--color-text-primary)" }}>
-          {title}
-        </span>
-        {subtitle && (
-          <span className="text-[12px]" style={{ color: "var(--color-text-muted)" }}>
-            {subtitle}
-          </span>
-        )}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="text-base leading-snug font-bold text-foreground">{title}</h2>
+        {subtitle && <span className="text-sm text-muted-foreground">{subtitle}</span>}
       </div>
-      {action && <div className="ml-auto">{action}</div>}
+      {action && <div className="ml-auto shrink-0">{action}</div>}
     </div>
   )
 }
-
 
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -107,6 +91,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     />
   )
 }
+
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -119,7 +104,6 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     />
   )
 }
-
 
 export {
   CardFooter,

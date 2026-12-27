@@ -87,7 +87,7 @@ export function Modal({
             {title}
           </span>
           <button
-            className="ml-auto w-8 h-8 rounded-[8px] flex items-center justify-center hover:bg-[var(--color-surface-muted)] transition-colors"
+            className="ml-auto size-8 doigt:size-11 rounded-[8px] flex items-center justify-center hover:bg-[var(--color-surface-muted)] transition-colors"
             onClick={onClose}
             aria-label="Fermer"
           >
