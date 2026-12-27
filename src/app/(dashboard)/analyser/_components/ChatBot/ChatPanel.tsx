@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Maximize2, MessageCircle, Send, X } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
@@ -30,6 +30,12 @@ export function ChatPanel(_props: ChatPanelProps) {
     const { sendMessage, messages, isPending, isEnabled, reasoning, isReasoning } = useChatMessage()
     const [draft, setDraft] = useState("")
     const formRef = useRef<HTMLFormElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
+
+    // On a phone or a tablet the panel opens below the results, out of sight.
+    useEffect(() => {
+        if (window.matchMedia?.("(width < 64rem)").matches) panelRef.current?.scrollIntoView({ block: "start" })
+    }, [])
 
     const dictation = useChatDictation({ draft, onDraftChange: setDraft, enabled: isEnabled })
 
@@ -69,7 +75,7 @@ export function ChatPanel(_props: ChatPanelProps) {
     // far wider than the thread it holds.
     return (
         <>
-        <Card className="flex flex-col h-full justify-between w-full lg:w-[calc(18vw+2.5rem)]">
+        <Card ref={panelRef} className="flex h-[calc(100dvh-7rem)] w-full flex-col justify-between lg:sticky lg:top-20 lg:w-[calc(18vw+2.5rem)] lg:shrink-0">
             <CardHeader
                 icon={<MessageCircle size={15} className="text-[var(--color-primary)]" />}
                 title="Assistant IA"

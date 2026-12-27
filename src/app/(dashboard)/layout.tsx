@@ -1,13 +1,12 @@
 /**
- * Dashboard layout — sidebar + topbar.
+ * Layout of the signed-in pages.
  * Redirects unauthenticated users to /login.
  */
 
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
-import { Sidebar } from "@/components/layout/Sidebar"
-import { Topbar } from "@/components/layout/Topbar"
+import { AppShell } from "@/components/layout/AppShell"
 
 export default async function DashboardLayout({
   children,
@@ -20,15 +19,5 @@ export default async function DashboardLayout({
     redirect("/login")
   }
 
-  return (
-    <div className="flex h-screen overflow-hidden">
-      <Sidebar />
-      <div className="flex flex-col flex-1 overflow-hidden" style={{ marginLeft: "var(--spacing-sidebar)" }}>
-        <Topbar user={session.user} />
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-    </div>
-  )
+  return <AppShell>{children}</AppShell>
 }

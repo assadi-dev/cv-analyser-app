@@ -85,7 +85,7 @@ export default function BoardView({
       onDragStart={handleDragStart}
       onDragEnd={(event) => setDroppedCardId(String(event.active.id))}
     >
-      <KanbanBoard className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-cols-5 lg:grid-rows-[minmax(0,1fr)]">
+      <KanbanBoard className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {BOARD_COLUMNS.map((column) => {
           const cards = board[column.status] ?? []
           return (
@@ -93,7 +93,7 @@ export default function BoardView({
               key={column.status}
               value={column.status}
               className={cn(
-                "flex min-h-[400px] flex-col gap-2.5 rounded-[12px] p-3 lg:min-h-0 lg:overflow-hidden",
+                "flex min-h-40 flex-col gap-2.5 rounded-[12px] p-3 lg:min-h-[400px]",
                 column.surface
               )}
             >
@@ -115,12 +115,7 @@ export default function BoardView({
                 </span>
               </div>
 
-              {/*
-                Only the cards scroll — the column header stays put. The
-                -mx-1/px-1 pair gives card borders and shadows room so the
-                scroll container does not clip them at the edges.
-              */}
-              <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-2.5 px-1 lg:overflow-y-auto">
+              <div className="flex flex-1 flex-col gap-2.5">
                 {cards.map((card) => (
                   <BoardCard key={card.id} card={card} onOpen={onOpenCard} />
                 ))}

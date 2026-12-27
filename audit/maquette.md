@@ -180,7 +180,7 @@ const buttonVariants = cva(
 - Dans une pile, laisser au moins 12 px : la tranche dépasse sous le bouton.
 - Dans l'application, les noms existants sont gardés : `primary` pour `default`, `danger` pour `destructive`, `md` pour `default`. Prop `loading` : icône qui tourne et bouton désactivé.
 - Dans un champ (œil du mot de passe, ouvrir le lien), la taille `icon-xs` reste à 32 px et seule sa zone tactile grandit : à 44 px, le bouton dépassait du cadre.
-- Un lien qui a l'allure d'un bouton utilise `render={<Link />}` et `nativeButton={false}` (API Base UI).
+- Un lien qui a l'allure d'un bouton reste un lien : `<Link className={buttonVariants({ size: "lg" })}>`. Ne pas passer par `Button` et `render` : Base UI l'annoncerait comme un bouton aux lecteurs d'écran.
 
 ### Autres éléments
 
@@ -204,6 +204,8 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 - Barre horizontale en haut : Dashboard, Analyser, Candidatures, Paramètres. Elle remplace la barre latérale actuelle sur ordinateur.
 - Elle reste visible au défilement. Un fond blanc descend derrière elle après 8 px et le logo rétrécit à 94 %.
 - Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre à gauche. Échap, un clic à côté ou un clic sur un lien le ferment.
+- Dans le code : `AppShell` (barre et contenu), `PageHeader` (titre de page), `PageMessage` (page vide ou en erreur), dans `src/components/layout`. C'est la page qui défile, plus une zone à l'intérieur.
+- Une seule page d'erreur, `src/app/error.tsx`. En ajouter une dans `(dashboard)` casse l'hydratation d'environ un chargement sur dix sans cache (Next 16.1.6).
 
 ## Pages
 
@@ -321,7 +323,7 @@ Cinq rubriques, une à la fois : Profil, CV, IA, Candidatures, Compte. Menu à g
 - **Candidatures** : plateformes favorites et son de réussite, enregistrés au clic.
 - **Compte** : adresse et mode de connexion, déconnexion, effacement des candidatures, suppression du compte en écrivant SUPPRIMER.
 
-La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre.
+La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre. Depuis TASK-4, elle est dans la rubrique « Données & Confidentialité », en attendant la rubrique Compte.
 
 Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo », export JSON et CSV, « Supprimer toutes les analyses », « Réinitialiser l'application ».
 
@@ -431,7 +433,7 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 | Fondations | TASK-1 |
 | Bouton, champs, cartes | TASK-2 |
 | Modales, menus, infobulles | TASK-3 |
-| `Sheet` (menu mobile, puis fiche latérale) | TASK-4, puis TASK-7 |
+| `Sheet` : menu mobile fait dans TASK-4, fiche latérale | TASK-7 |
 | Navigation | TASK-4 |
 | Connexion, inscription | TASK-5 |
 | Dashboard | TASK-6 |

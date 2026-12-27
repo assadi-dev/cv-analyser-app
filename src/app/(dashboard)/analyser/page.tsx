@@ -1,5 +1,8 @@
+import type { Metadata } from "next"
 import { AnalyserClientProvider } from "./_components/AnalyseClientProvider"
 import { AnalyserClient } from "./_components/AnalyserClient"
+
+export const metadata: Metadata = { title: "Analyser" }
 export const dynamic = 'force-dynamic'
 
 interface AnalyserPageProps {

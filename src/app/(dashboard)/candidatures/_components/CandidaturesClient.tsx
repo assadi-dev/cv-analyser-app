@@ -83,8 +83,7 @@ export function CandidaturesClient() {
   }, [addMutation, addModal.close])
 
   return (
-    // h-full: the page fills the window so the table can take what is left.
-    <div className="flex h-full min-h-0 flex-col gap-5 p-4 sm:p-8">
+    <>
       <CandidaturesHeader onAdd={handleAdd} />
 
       <FilterBar search={search} onSearchChange={setSearch} />
@@ -122,6 +121,6 @@ export function CandidaturesClient() {
         onSubmit={handleEditSubmit}
         isPending={isUpdating}
       />
-    </div>
+    </>
   )
 }

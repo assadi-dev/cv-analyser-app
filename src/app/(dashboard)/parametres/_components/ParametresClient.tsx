@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useState } from "react"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { useModal } from "@/hooks/useModal"
 import { useParametresSection } from "../_hooks/useParametresSection"
 import { useDeleteAccount } from "../_hooks/useDeleteAccount"
@@ -31,19 +32,23 @@ export function ParametresClient() {
   }, [deleteAccount, deleteModal.close])
 
   return (
-    <div className="flex flex-col md:flex-row h-full overflow-hidden">
-      <SettingsNav active={section} onChange={setSection} />
+    <>
+      <PageHeader title="Paramètres" />
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col gap-5">
-        {section === "profile" && <ProfilSection />}
-        {section === "cvs" && <CvsSection />}
-        {section === "ai" && <AiProvidersSection />}
-        {section === "platforms" && (
-          <PlatformsSection favPlatforms={favPlatforms} onToggle={togglePlatform} />
-        )}
-        {section === "data" && (
-          <DataSection onDeleteAccountRequest={deleteModal.open} />
-        )}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <SettingsNav active={section} onChange={setSection} />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
+          {section === "profile" && <ProfilSection />}
+          {section === "cvs" && <CvsSection />}
+          {section === "ai" && <AiProvidersSection />}
+          {section === "platforms" && (
+            <PlatformsSection favPlatforms={favPlatforms} onToggle={togglePlatform} />
+          )}
+          {section === "data" && (
+            <DataSection onDeleteAccountRequest={deleteModal.open} />
+          )}
+        </div>
       </div>
 
       <DeleteAccountModal
@@ -52,6 +57,6 @@ export function ParametresClient() {
         onConfirm={handleDeleteConfirm}
         isPending={isDeleting}
       />
-    </div>
+    </>
   )
 }

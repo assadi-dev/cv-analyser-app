@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef } from "react"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { useAnalyse } from "../_hooks/useAnalyse"
 import { useAnalyseStore } from "@/store/analyse.store"
 import { useMessagesStore } from "@/store/useMessagesStore"
@@ -104,48 +105,59 @@ export function AnalyserClient({ candidatureId }: AnalyserClientProps) {
   })
 
   return (
-    <div className="relative flex flex-col lg:flex-row  sm:p-8 lg:h-full">
-      {/* ── Colonne gauche — saisie ── */}
-      <div className="flex flex-col gap-4 w-full lg:w-[500px] lg:shrink-0">
-        {candidatureId && (
-          <CandidatureContextBanner
-            candidature={candidature}
-            isLoading={isCandidatureLoading}
-            isError={isCandidatureError}
-            isJobDescriptionPrefilled={Boolean(candidatureJobDescription)}
+    <>
+      <PageHeader
+        title="Analyser votre CV"
+        description="Comparez votre CV avec une offre et obtenez votre score."
+      />
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        {/* ── Colonne gauche — saisie ── */}
+        <div className="flex flex-col gap-4 w-full lg:w-2/5 lg:shrink-0">
+          {candidatureId && (
+            <CandidatureContextBanner
+              candidature={candidature}
+              isLoading={isCandidatureLoading}
+              isError={isCandidatureError}
+              isJobDescriptionPrefilled={Boolean(candidatureJobDescription)}
+            />
+          )}
+
+          <CvUploadCard
+            onSelect={selectCv}
+            cvFile={cvFile}
+            linkedCv={linkedCv}
+            isLinkedCvUnreadable={isLinkedCvUnreadable}
+            storedCvs={storedCvs}
+            selectedCvId={selectedCvId}
+            onSelectStoredCv={handleSelectStoredCv}
           />
-        )}
 
-        <CvUploadCard
-          onSelect={selectCv}
-          cvFile={cvFile}
-          linkedCv={linkedCv}
-          isLinkedCvUnreadable={isLinkedCvUnreadable}
-          storedCvs={storedCvs}
-          selectedCvId={selectedCvId}
-          onSelectStoredCv={handleSelectStoredCv}
-        />
+          <JobDescriptionCard
+            value={jobDescription}
+            onChange={setJobDescription}
+            onAnalyse={analyse}
+            canAnalyse={canAnalyse}
+            isStreaming={isStreaming}
+            progress={progress}
+            currentStep={currentStep}
+          />
+        </div>
 
-        <JobDescriptionCard
-          value={jobDescription}
-          onChange={setJobDescription}
-          onAnalyse={analyse}
-          canAnalyse={canAnalyse}
-          isStreaming={isStreaming}
-          progress={progress}
-          currentStep={currentStep}
-        />
+        {/* ── Colonne droite — résultats ── */}
+        <div className="flex flex-col gap-4 w-full flex-1 min-w-0">
+          <ResultsCard
+            result={result}
+            // An analysis launched from a candidature is already attached to it.
+            onAddToCandidatures={candidatureId ? undefined : addToCandidatures.start}
+          />
+          <RecommendationsCard recommendations={result?.recommandations ?? []} />
+        </div>
+
+        {isOpen && <ChatPanel result={result} recommendations={result?.recommandations ?? []} />}
       </div>
 
-      {/* ── Colonne droite — résultats ── */}
-      <div className="flex flex-col gap-4  px-4 flex-1 min-w-0 overflow-y-auto">
-        <ResultsCard
-          result={result}
-          // An analysis launched from a candidature is already attached to it.
-          onAddToCandidatures={candidatureId ? undefined : addToCandidatures.start}
-        />
-        <RecommendationsCard recommendations={result?.recommandations ?? []} />
-      </div>
+      {!isOpen && <ChatBot isOpen={isOpen} toggle={toggle} close={close} />}
 
       <AddToCandidaturesConfirmModal
         isOpen={addToCandidatures.isConfirmOpen}
@@ -160,8 +172,6 @@ export function AnalyserClient({ candidatureId }: AnalyserClientProps) {
         isPending={addToCandidatures.isPending}
         initialValues={addToCandidatures.initialValues}
       />
-
-      {isOpen ? <ChatPanel result={result} recommendations={result?.recommandations ?? []} /> : <ChatBot isOpen={isOpen} toggle={toggle} close={close} />}
-    </div>
+    </>
   )
 }

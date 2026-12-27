@@ -168,7 +168,6 @@
   --color-text-subtle: var(--muted-foreground);
 
   /* Barre latérale sombre, remplacée par TASK-4 */
-  --color-sidebar: #080F1E;
   --color-surface-dark: #0F172A;
   --color-surface-dark-2: #1E293B;
   --color-border-dark: #334155;
@@ -194,11 +193,6 @@
   --shadow-primary: 0 4px 12px rgba(124, 58, 237, 0.20);
   --shadow-primary-lg: 0 8px 20px rgba(124, 58, 237, 0.30);
 
-  /* -----------------------------------------------------------------------
-   * Spacing scale
-   * --------------------------------------------------------------------- */
-  --spacing-sidebar: 220px;
-  --spacing-topbar: 58px;
 }
 
 /* -------------------------------------------------------------------------
@@ -222,6 +216,8 @@
   }
 
   html {
+    /* La barre du haut reste visible : une cible atteinte par ancre ou au clavier ne passe pas dessous. */
+    scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -290,7 +286,7 @@
 }
 
 /* -------------------------------------------------------------------------
- * Scrollbar (sidebar)
+ * Scrollbar
  * ----------------------------------------------------------------------- */
 .scrollbar-thin::-webkit-scrollbar {
   width: 4px;

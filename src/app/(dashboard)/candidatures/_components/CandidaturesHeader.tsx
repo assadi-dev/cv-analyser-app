@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { Button } from "@/components/ui/Button"
 
 interface CandidaturesHeaderProps {
@@ -7,11 +8,10 @@ interface CandidaturesHeaderProps {
 
 export function CandidaturesHeader({ onAdd }: CandidaturesHeaderProps) {
   return (
-    <div className="flex items-center">
-      <div className="flex-1" />
-      <Button size="sm" onClick={onAdd}>
-        <Plus size={14} /> Ajouter
+    <PageHeader title="Vos candidatures">
+      <Button onClick={onAdd}>
+        <Plus /> Ajouter
       </Button>
-    </div>
+    </PageHeader>
   )
 }

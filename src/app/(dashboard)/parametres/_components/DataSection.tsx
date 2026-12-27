@@ -1,8 +1,9 @@
 "use client"
 
-import { Shield, Trash2 } from "lucide-react"
+import { LogOut, Shield, Trash2 } from "lucide-react"
 import { Card, CardHeader } from "@/components/ui/Card"
 import { Button } from "@/components/ui/Button"
+import { useSignOut } from "@/hooks/useSignOut"
 
 const DATA_ROWS = [
   { label: "Exporter mes données", sub: "Télécharger toutes vos analyses et candidatures — JSON ou CSV", actions: ["JSON", "CSV"], danger: false },
@@ -15,12 +16,24 @@ interface DataSectionProps {
 }
 
 export function DataSection({ onDeleteAccountRequest }: DataSectionProps) {
+  const signOut = useSignOut()
+
   return (
     <Card>
       <CardHeader icon={<Shield size={15} style={{ color: "var(--color-danger)" }} />}
         iconBg="bg-danger-light" title="Données & Confidentialité"
         subtitle="Gérez vos données personnelles et les informations stockées" />
       <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 rounded-[10px] border bg-surface-muted px-4 py-3 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[13px] font-semibold text-text-secondary">Se déconnecter</span>
+            <span className="text-[11px] text-text-muted">Ferme votre session sur cet appareil.</span>
+          </div>
+          <Button variant="outline" size="sm" onClick={signOut}>
+            <LogOut /> Déconnexion
+          </Button>
+        </div>
+
         {DATA_ROWS.map((row) => (
           <div key={row.label}
             className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-[10px] border"

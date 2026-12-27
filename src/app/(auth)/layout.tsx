@@ -1,5 +1,5 @@
 /**
- * Auth layout — no sidebar, no topbar.
+ * Auth layout — no navigation.
  * Redirects authenticated users to /analyser.
  */
 

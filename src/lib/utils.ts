@@ -21,13 +21,3 @@ export function formatDate(date: string): string {
     year: "numeric",
   }).format(new Date(date))
 }
-
-/** Returns initials from a name string. */
-export function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2)
-}

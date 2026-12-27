@@ -77,7 +77,7 @@ describe("contrast", () => {
     ["secondary-foreground", "secondary"],
     ["destructive", "background"],
     ["destructive-foreground", "destructive"],
-    ["color-text-on-dark-muted", "color-sidebar"],
+    ["color-text-on-dark-muted", "color-surface-dark"],
     ...["neutral", "info", "purple", "success", "warning", "danger"].flatMap(
       (tone): [string, string][] => [
         [`color-${tone}-text`, `color-${tone}-light`],

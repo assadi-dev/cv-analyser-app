@@ -17,7 +17,7 @@ export function ChatBot({ isOpen, toggle, close }: ChatBotProps) {
   const { messages, input, setInput, send, isPending, isEnabled, canSend } = useAnalyseChat()
 
   return (
-    <div className="fixed lg:absolute bottom-6 right-6 z-20 flex flex-col items-end gap-3">
+    <div className="fixed bottom-6 right-6 z-20 flex flex-col items-end gap-3">
       {isOpen && (
         <motion.div
           initial={{ opacity: 0, scale: 0 }}

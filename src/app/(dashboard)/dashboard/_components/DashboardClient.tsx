@@ -3,6 +3,7 @@
 import { useCallback } from "react"
 import { useRouter } from "next/navigation"
 import type { CandidatureMovePayload } from "@/types"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { Button } from "@/components/ui/Button"
 import { useKanbanBoard, useMoveCandidature } from "../_hooks/useKanbanBoard"
 import { useDashboardStats } from "../_hooks/useDashboardStats"
@@ -33,13 +34,12 @@ export function DashboardClient() {
   }, [])
 
   return (
-    // From `lg` the page is exactly one viewport tall (the layout's <main> has
-    // a fixed height): the board takes whatever the stats leave and scrolls
-    // inside its columns, so the page itself never grows past the screen.
-    <div className="flex flex-col gap-6 p-4 sm:p-8 lg:h-full">
+    <>
+      <PageHeader title="Dashboard" description="Suivi de votre recherche d'emploi." />
+
       <StatsSection stats={stats} />
 
-      <div className="flex flex-col gap-4 lg:min-h-[360px] lg:flex-1">
+      <div className="flex flex-col gap-4">
         <BoardHeader
           total={candidatures.length}
           onNewAnalysis={handleNewAnalysis}
@@ -67,6 +67,6 @@ export function DashboardClient() {
           />
         )}
       </div>
-    </div>
+    </>
   )
 }

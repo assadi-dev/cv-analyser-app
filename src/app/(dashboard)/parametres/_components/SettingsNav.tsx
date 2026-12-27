@@ -12,24 +12,23 @@ interface SettingsNavProps {
 export function SettingsNav({ active, onChange }: SettingsNavProps) {
   return (
     <nav
-      className="w-full md:w-[220px] shrink-0 border-b md:border-b-0 md:border-r p-4 flex md:flex-col gap-1 overflow-x-auto"
-      style={{ borderColor: "var(--color-border)", background: "white" }}
+      aria-label="Rubriques des paramètres"
+      className="flex w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-card p-2 ring-1 ring-foreground/10 lg:sticky lg:top-20 lg:w-[240px] lg:flex-col"
     >
-      <span className="hidden md:block text-[9px] font-bold tracking-widest px-2 mb-1" style={{ color: "var(--color-text-subtle)" }}>
-        PARAMÈTRES
-      </span>
       {SETTINGS_NAV.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
+          type="button"
+          aria-current={active === id ? "true" : undefined}
           onClick={() => onChange(id)}
           className={cn(
-            "flex items-center gap-2.5 h-[38px] doigt:h-11 rounded-[8px] px-3 text-[13px] text-left transition-colors whitespace-nowrap shrink-0",
+            "flex items-center gap-2.5 h-[38px] doigt:h-11 rounded-[10px] px-3 text-sm text-left transition-colors whitespace-nowrap shrink-0",
             active === id
               ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
           )}
         >
-          <Icon size={15} />
+          <Icon className="size-4 shrink-0" aria-hidden="true" />
           {label}
         </button>
       ))}

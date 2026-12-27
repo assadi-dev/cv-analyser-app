@@ -16,7 +16,7 @@ export function CandidaturesTableHeader({ headerGroups }: CandidaturesTableHeade
       {headerGroups.map((headerGroup) => (
         <div
           key={headerGroup.id}
-          className={cn(TABLE_GRID, "sticky top-0 z-10 text-[11px] font-bold tracking-wide h-11 px-5 items-center border-b")}
+          className={cn(TABLE_GRID, "text-[11px] font-bold tracking-wide h-11 px-5 items-center border-b")}
           style={{
             borderColor: "var(--color-border)",
             background: "var(--color-surface-muted)",

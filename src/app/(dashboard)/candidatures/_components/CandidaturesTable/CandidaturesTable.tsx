@@ -43,18 +43,16 @@ export function CandidaturesTable({
   })
 
   return (
-    // flex-1: the card takes the height the page leaves, whatever the row count.
     <div
-      className="flex min-h-[280px] flex-1 flex-col overflow-hidden rounded-[14px] border shadow-[var(--shadow-card)]"
+      className="flex flex-col overflow-hidden rounded-[14px] border shadow-[var(--shadow-card)]"
       style={{ borderColor: "var(--color-border)", background: "white" }}
     >
       {/*
-        One scroll area for the header and the rows: the header sticks to its
-        top while the rows scroll, and the pagination stays below it. The
-        min-width keeps the columns readable on a narrow screen, where the
-        area scrolls sideways instead of clipping them.
+        The min-width keeps the columns readable on a narrow screen, where this
+        area scrolls sideways instead of clipping them. The pagination stays
+        out of it, always in view.
       */}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="overflow-x-auto">
         <div className="min-w-[1100px]">
           <CandidaturesTableHeader headerGroups={table.getHeaderGroups()} />
 
