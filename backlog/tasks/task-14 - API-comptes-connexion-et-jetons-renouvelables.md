@@ -1,10 +1,11 @@
 ---
 id: TASK-14
 title: 'API : comptes, connexion et jetons renouvelables'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-28T00:11:56Z'
-updated_date: '2026-12-28T00:43:55Z'
+updated_date: '2026-12-28T00:52:00Z'
 labels:
   - api
   - securite
@@ -29,14 +30,44 @@ Choix validés : outils intégrés de FastAPI, `pwdlib` (Argon2) et `PyJWT` à l
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Une inscription puis une connexion par e-mail et mot de passe donnent un jeton d'accès de 15 minutes et un jeton de renouvellement de 30 jours
-- [ ] #2 Aucune connexion ne réussit sans le bon mot de passe, quel que soit le fournisseur annoncé dans la demande
-- [ ] #3 Une inscription avec un e-mail déjà connu est refusée, même si ce compte n'a pas encore de mot de passe
-- [ ] #4 Le jeton de renouvellement est enregistré haché et remplacé à chaque usage ; réutiliser un ancien jeton ferme la session concernée
-- [ ] #5 Une déconnexion ferme la session d'un seul appareil, et une autre route ferme toutes les sessions du compte
-- [ ] #6 Chaque session garde le client d'origine, web ou mobile, et un client inconnu est refusé
-- [ ] #7 Les tentatives de connexion répétées sont limitées
-- [ ] #8 L'erreur de connexion est la même, que l'e-mail soit connu ou non
-- [ ] #9 Les clés des services d'IA déjà enregistrées restent lisibles
-- [ ] #10 Des tests couvrent chaque refus : mauvais mot de passe, jeton expiré, falsifié, révoqué ou réutilisé
+- [x] #1 Une inscription puis une connexion par e-mail et mot de passe donnent un jeton d'accès de 15 minutes et un jeton de renouvellement de 30 jours
+- [x] #2 Aucune connexion ne réussit sans le bon mot de passe, quel que soit le fournisseur annoncé dans la demande
+- [x] #3 Une inscription avec un e-mail déjà connu est refusée, même si ce compte n'a pas encore de mot de passe
+- [x] #4 Le jeton de renouvellement est enregistré haché et remplacé à chaque usage ; réutiliser un ancien jeton ferme la session concernée
+- [x] #5 Une déconnexion ferme la session d'un seul appareil, et une autre route ferme toutes les sessions du compte
+- [x] #6 Chaque session garde le client d'origine, web ou mobile, et un client inconnu est refusé
+- [x] #7 Les tentatives de connexion répétées sont limitées
+- [x] #8 L'erreur de connexion est la même, que l'e-mail soit connu ou non
+- [x] #9 Les clés des services d'IA déjà enregistrées restent lisibles
+- [x] #10 Des tests couvrent chaque refus : mauvais mot de passe, jeton expiré, falsifié, révoqué ou réutilisé
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bibliothèques : PyJWT et pwdlib (Argon2) remplacent python-jose, passlib et bcrypt.
+2. Table `auth_sessions` : une ligne par appareil, avec le client, l'empreinte du jeton de renouvellement en cours et son expiration. Suppression en cascade avec le compte. Migration additive.
+3. Jetons signés avec SECRET_KEY, inchangée : accès (15 min) et renouvellement (30 jours, remplacé à chaque usage). Un jeton authentique dont l'empreinte ne correspond plus a déjà servi : la session est fermée.
+4. Routes : `register` et `login` réécrites, `refresh`, `logout` (un appareil) et `logout-all`. Enregistrement en base avant la réponse.
+5. Limite de tentatives en mémoire, par e-mail et adresse, et par adresse seule. Un seul processus pour l'instant ; à déplacer vers un stockage partagé si l'API tourne en plusieurs copies.
+6. L'ancien `/auth/token` et ses jetons de 30 jours continuent de fonctionner jusqu'à TASK-28.
+7. Tests de chaque refus par de vraies requêtes HTTP, suite complète, README et .env.example.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Validation : 626 tests passent, dont 36 nouveaux par de vraies requêtes HTTP. Le test des renouvellements simultanés échoue bien si on retire le verrou. Migration essayée dans les deux sens sur une base jetable. Parcours complet sur un vrai serveur, ancien échange compris : aucune erreur 500, aucun mot de passe ni jeton dans les journaux.
+
+Après une déconnexion, un jeton d'accès déjà délivré reste valable 15 minutes au plus.
+
+Le fichier tests/integration/test_accounts.py est ignoré par le .gitignore de l'API : l'ajouter avec `git add -f`.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+L'API gère les comptes et les sessions pour le web et le mobile : register, login, refresh, logout et logout-all, avec un jeton d'accès de 15 minutes et un jeton de renouvellement de 30 jours à usage unique. PyJWT et Argon2 remplacent python-jose, passlib et bcrypt. La connexion ne contourne plus le mot de passe, et les tentatives répétées sont limitées.
+
+Reste à faire : la base locale doit recevoir la migration a94c0e6d1b27 (nouvelle table auth_sessions) avant TASK-27. L'ancien /auth/token fonctionne toujours ; la faille est fermée par TASK-28. La limite de tentatives est en mémoire, à déplacer si l'API tourne en plusieurs processus.
+<!-- SECTION:FINAL_SUMMARY:END -->
