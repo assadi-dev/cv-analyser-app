@@ -34,8 +34,8 @@ export function MobileNavPanel({ children }: { children: ReactNode }) {
             <X className="group-data-ending-style/nav:-rotate-90 group-data-ending-style/nav:opacity-0 group-data-starting-style/nav:-rotate-90 group-data-starting-style/nav:opacity-0" />
           </span>
         </Dialog.Close>
-        <div className="h-dvh overflow-y-auto border-r bg-popover text-popover-foreground shadow-lg transition-transform duration-240 ease-out group-data-ending-style/nav:-translate-x-full group-data-starting-style/nav:-translate-x-full">
-          <div className="flex h-17 items-center px-4 md:px-8">
+        <div className="flex h-dvh flex-col overflow-y-auto border-r bg-popover text-popover-foreground shadow-lg transition-transform duration-240 ease-out group-data-ending-style/nav:-translate-x-full group-data-starting-style/nav:-translate-x-full">
+          <div className="flex h-17 shrink-0 items-center px-4 md:px-8">
             <Logo />
           </div>
           {children}

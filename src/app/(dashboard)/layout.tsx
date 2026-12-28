@@ -23,5 +23,7 @@ export default async function DashboardLayout({
     redirect(loginUrl(getSessionCookie(requestHeaders) ? "expiree" : "requise"))
   }
 
-  return <AppShell>{children}</AppShell>
+  const { name, email, image } = session.user
+
+  return <AppShell user={{ name, email, image }}>{children}</AppShell>
 }

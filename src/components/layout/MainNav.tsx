@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils"
 import { Logo } from "./Logo"
 import { MobileNav } from "./MobileNav"
 import { NAV_ITEMS, isCurrentPage } from "./nav-items"
+import { UserMenu, type ShellUser } from "./UserMenu"
 
 /** The bar at the top of every page. It stays in view, and gets a background once the page scrolls under it. */
-export function MainNav() {
+export function MainNav({ user }: { user?: ShellUser }) {
   const pathname = usePathname()
   const scrolled = useScrolled()
 
@@ -38,7 +39,10 @@ export function MainNav() {
           ))}
         </ul>
       </nav>
-      <MobileNav pathname={pathname} />
+      <div className="ml-auto flex items-center gap-2">
+        {user && <UserMenu user={user} />}
+        <MobileNav pathname={pathname} signedIn={Boolean(user)} />
+      </div>
     </header>
   )
 }

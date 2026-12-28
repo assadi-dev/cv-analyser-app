@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 import { MainNav } from "./MainNav"
+import type { ShellUser } from "./UserMenu"
 
 /** What every page of the application sits in: the top bar, then the content, in a page that scrolls. */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ user, children }: { user?: ShellUser; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -11,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Aller au contenu
       </a>
-      <MainNav />
+      <MainNav user={user} />
       <main
         id="contenu"
         tabIndex={-1}

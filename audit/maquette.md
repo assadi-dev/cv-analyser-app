@@ -204,7 +204,8 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 
 - Barre horizontale en haut : Dashboard, Analyser, Candidatures, Paramètres. Elle remplace la barre latérale actuelle sur ordinateur.
 - Elle reste visible au défilement. Un fond blanc descend derrière elle après 8 px et le logo rétrécit à 94 %.
-- Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre depuis la gauche. Échap, un clic à côté ou un clic sur un lien le ferment. Le bouton du menu reste à sa place, tout à droite et au-dessus du voile : il se change en croix et referme le panneau. Le panneau n'a pas d'autre bouton de fermeture. C'est le seul bouton de l'application sans relief.
+- Sous 1 024 px, les liens passent dans un menu latéral qui s'ouvre depuis la gauche. Échap, un clic à côté ou un clic sur un lien le ferment. Le bouton du menu reste à sa place, tout à droite et au-dessus du voile : il se change en croix et referme le panneau. Le panneau n'a pas d'autre bouton de fermeture. En pied de panneau, « Se déconnecter » avec son icône, sans relief. Avec le bouton de l'avatar (bordure simple), ce sont les seuls boutons de l'application sans relief.
+- L'avatar de l'utilisateur connecté (photo Google, sinon initiales) est dans la barre : à gauche du bouton du menu sous 1 024 px, tout à droite au-delà. Il ouvre un menu avec le nom, l'adresse et « Se déconnecter ».
 - Dans le code : `AppShell` (barre et contenu), `PageHeader` (titre de page), `PageMessage` (page vide ou en erreur), dans `src/components/layout`. C'est la page qui défile, plus une zone à l'intérieur.
 - Une seule page d'erreur, `src/app/error.tsx`. En ajouter une dans `(dashboard)` casse l'hydratation d'environ un chargement sur dix sans cache (Next 16.1.6).
 
@@ -344,7 +345,7 @@ Cinq rubriques, une à la fois : Profil, CV, IA, Candidatures, Compte. Menu à g
 - **Candidatures** : plateformes favorites et son de réussite, enregistrés au clic.
 - **Compte** : adresse et mode de connexion, déconnexion, effacement des candidatures, suppression du compte en écrivant SUPPRIMER.
 
-La déconnexion quitte le menu de l'en-tête, qui n'existe plus dans la nouvelle barre. Depuis TASK-9, elle est dans la rubrique Compte.
+La déconnexion est dans la rubrique Compte depuis TASK-9, et aussi dans le menu de l'avatar, dans la barre.
 
 Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo », export JSON et CSV, « Supprimer toutes les analyses », « Réinitialiser l'application ».
 
