@@ -97,6 +97,7 @@ it("accepts a PDF of 5 MB at most", () => {
   const file = (name: string, size: number, type = "") => Object.defineProperty(new File([""], name, { type }), "size", { value: size })
   expect(checkCvFile(file("cv.PDF", 10))).toBeNull()
   expect(checkCvFile(file("cv.docx", 10))).toBe("Ce fichier n'est pas un PDF.")
+  expect(checkCvFile(file("cv.pdf", 5 * 1024 * 1024))).toBeNull()
   expect(checkCvFile(file("cv.pdf", 5 * 1024 * 1024 + 1))).toBe("Ce fichier dépasse 5 Mo.")
 })
 

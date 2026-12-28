@@ -1,4 +1,5 @@
 import { getAIProvider } from "@/lib/ai-provider/config"
+import { CV_TOO_LARGE } from "@/lib/cv-file"
 import type { AnalyseFailure } from "@/store/analyse.store"
 import { STEPS } from "./analyse-steps"
 
@@ -20,7 +21,7 @@ const CV_CODES = ["CV_TEXT_UNREADABLE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE
 /** Why this CV is refused, or null when the CV is not at fault. */
 export function describeCvError(code: string): string | null {
   if (!CV_CODES.includes(code)) return null
-  if (code === "FILE_TOO_LARGE") return "Ce fichier dépasse 5 Mo."
+  if (code === "FILE_TOO_LARGE") return CV_TOO_LARGE
   if (code === "UNSUPPORTED_FILE_TYPE") return "Ce fichier n'est pas un PDF."
   return "Aucun texte lisible dans ce CV : c'est peut-être un scan. Choisissez-en un autre, ou importez une version dont le texte peut être sélectionné."
 }

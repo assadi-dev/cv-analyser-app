@@ -3,6 +3,7 @@ import { FileUp, KeyRound, Zap } from "lucide-react"
 import type { SetupStatus } from "@/api/stats.api"
 import type { SavedAiService } from "@/lib/ai-provider/saved"
 import { describeAiSetup } from "@/lib/ai-provider/setup"
+import { MAX_CV_SIZE_MB } from "@/lib/cv-file"
 
 export interface SetupStep {
   id: "service" | "cv" | "analysis"
@@ -34,7 +35,7 @@ export function buildSetupSteps(setup: SetupStatus, savedService: SavedAiService
       id: "cv",
       icon: FileUp,
       title: "Importez votre CV",
-      description: "En PDF, 5 Mo maximum.",
+      description: `En PDF, ${MAX_CV_SIZE_MB} Mo maximum.`,
       action: "Importer",
       href: "/parametres?section=cvs",
       isDone: setup.has_cv,

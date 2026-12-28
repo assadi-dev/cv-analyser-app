@@ -6,6 +6,7 @@ import { useCvImport } from "@/hooks/useCvImport"
 import { useCvs } from "@/hooks/useCvs"
 import { useRetry } from "@/hooks/useRetry"
 import { useToast } from "@/hooks/useToast"
+import { MAX_CV_SIZE_MB } from "@/lib/cv-file"
 import { focusVisible } from "@/lib/focus"
 import { SettingsCard } from "../SettingsCard"
 import { CvList } from "./CvList"
@@ -39,7 +40,7 @@ export function CvsSection() {
             <CvDropzone
               cvImport={cvImport}
               title={cvs.length > 0 ? "Glissez un nouveau CV ici" : "Glissez votre premier CV ici"}
-              help="PDF, 5 Mo maximum"
+              help={`PDF, ${MAX_CV_SIZE_MB} Mo maximum`}
             />
           </div>
         )}

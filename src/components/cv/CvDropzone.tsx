@@ -4,6 +4,7 @@ import { useState, type DragEvent } from "react"
 import { Check, FileUp } from "lucide-react"
 import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import { Button } from "@/components/ui/Button"
+import { MAX_CV_SIZE_MB } from "@/lib/cv-file"
 import { focusVisible } from "@/lib/focus"
 import { cn } from "@/lib/utils"
 import type { CvImport } from "@/hooks/useCvImport"
@@ -23,7 +24,7 @@ interface CvDropzoneProps {
 export function CvDropzone({
   cvImport: { state, importFile, reset },
   title = "Glissez votre CV ici",
-  help = "PDF, 5 Mo maximum. Vous pouvez aussi le coller.",
+  help = `PDF, ${MAX_CV_SIZE_MB} Mo maximum. Vous pouvez aussi le coller.`,
   error,
 }: CvDropzoneProps) {
   const [isOver, setIsOver] = useState(false)
