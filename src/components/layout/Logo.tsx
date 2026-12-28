@@ -1,5 +1,6 @@
 import { ScanSearch } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { APP_NAME } from "@/lib/app-name"
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -7,7 +8,7 @@ export function Logo({ className }: { className?: string }) {
       <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <ScanSearch className="size-4.5" aria-hidden="true" />
       </span>
-      MatchCV
+      {APP_NAME}
     </span>
   )
 }

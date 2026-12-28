@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button"
 import { Form } from "@/components/ui/form"
 import type { AiSettingsState } from "@/hooks/useAiSettings"
 import { SettingsCard } from "../SettingsCard"
+import { APP_NAME } from "@/lib/app-name"
 
 interface AiServiceSettingsFormProps {
   state: AiSettingsState
@@ -23,7 +24,7 @@ export function AiServiceSettingsForm({ state, allowLocal }: AiServiceSettingsFo
       <form onSubmit={submit} noValidate>
         <SettingsCard
           title="Service d'IA"
-          description="MatchCV analyse vos CV avec votre propre accès à l'un de ces services."
+          description={`${APP_NAME} analyse vos CV avec votre propre accès à l'un de ces services.`}
           footer={
             <>
               <div className="min-w-0 flex-1 basis-60 has-[>:empty]:hidden">

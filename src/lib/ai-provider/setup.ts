@@ -1,5 +1,6 @@
 import { getAIProvider } from "./config"
 import type { SavedAiService } from "./saved"
+import { APP_NAME } from "@/lib/app-name"
 
 export interface AiSetupText {
   title: string
@@ -14,7 +15,7 @@ export function describeAiSetup(saved: SavedAiService | null): AiSetupText {
   if (!saved?.missing) {
     return {
       title: "Choisissez votre service d'IA",
-      description: "MatchCV analyse vos CV avec votre propre accès.",
+      description: `${APP_NAME} analyse vos CV avec votre propre accès.`,
       consequence: "Sans lui, aucune analyse ne peut démarrer.",
       action: "Choisir",
     }

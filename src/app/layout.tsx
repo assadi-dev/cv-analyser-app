@@ -6,9 +6,10 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { fontVariables } from "./fonts"
 import "./globals.css"
+import { APP_NAME } from "@/lib/app-name"
 
 export const metadata: Metadata = {
-  title: { default: "MatchCV", template: "%s | MatchCV" },
+  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: "Analysez la compatibilité de votre CV avec chaque offre d'emploi.",
 }
 
