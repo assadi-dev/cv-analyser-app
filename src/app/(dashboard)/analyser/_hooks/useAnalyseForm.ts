@@ -87,15 +87,17 @@ export function useAnalyseForm(cvs: CVSummary[]) {
     }
   }
 
-  const launch = form.handleSubmit(
-    (values) => {
-      setDraft(values)
-      void run()
-    },
-    (errors) => {
-      if (errors.cv) goTo("cv")
-    },
-  )
+  // Built when sent, not while rendering: going back a step moves the focus through a ref.
+  const launch = (event: FormEvent) =>
+    form.handleSubmit(
+      (values) => {
+        setDraft(values)
+        void run()
+      },
+      (errors) => {
+        if (errors.cv) goTo("cv")
+      },
+    )(event)
 
   return {
     form,

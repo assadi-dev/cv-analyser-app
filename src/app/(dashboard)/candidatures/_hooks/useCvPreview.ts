@@ -17,6 +17,8 @@ export function useCvPreview(cvId: string) {
   useEffect(() => {
     if (!file) return
     const next = URL.createObjectURL(file)
+    // The address holds memory until it is released: made and freed by the same effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUrl(next)
     return () => URL.revokeObjectURL(next)
   }, [file])

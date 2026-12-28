@@ -9,9 +9,7 @@ const nextConfig: NextConfig = {
    */
   reactCompiler: true,
 
-  experimental: {
-    typedRoutes: true,
-  },
+  typedRoutes: true,
 
   // The welcome page became a window of the dashboard. "/bienvenue" is its former address.
   redirects: async () =>

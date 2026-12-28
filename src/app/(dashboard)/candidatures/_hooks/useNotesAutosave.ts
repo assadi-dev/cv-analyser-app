@@ -20,7 +20,7 @@ export function useNotesAutosave(card: BoardCard) {
   const sentRef = useRef(text)
   const timerRef = useRef<number | undefined>(undefined)
 
-  const { mutate, isPending, isError, isSuccess } = useMutation({
+  const { mutate, variables, isPending, isError, isSuccess } = useMutation({
     scope: { id: `notes-${card.id}` },
     mutationFn: (notes: string) => updateCandidature(card.id, { notes: notes.trim() || null }),
     onMutate: (notes) => {
@@ -62,6 +62,6 @@ export function useNotesAutosave(card: BoardCard) {
   })
   useEffect(() => () => saveRef.current(), [])
 
-  const state = isPending ? "saving" : isError ? "failed" : isSuccess && text === sentRef.current ? "saved" : "idle"
+  const state = isPending ? "saving" : isError ? "failed" : isSuccess && text === variables ? "saved" : "idle"
   return { text, write, saveNow: () => save(text), state } as const
 }

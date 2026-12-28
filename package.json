@@ -10,7 +10,7 @@
     "dev:all": "bash scripts/dev.sh",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "db:introspect": "npx drizzle-kit introspect",
     "db:generate": "npx drizzle-kit generate",

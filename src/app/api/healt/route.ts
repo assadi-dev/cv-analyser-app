@@ -5,7 +5,7 @@ export async function GET() {
     try {
         const res = await apiExternal.get("/health")
         return NextResponse.json(res)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to connect to API" }, { status: 500 })
     }
 
