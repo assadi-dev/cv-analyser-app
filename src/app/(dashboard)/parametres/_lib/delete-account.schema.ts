@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-export const CONFIRM_WORD = "SUPPRIMER"
+export const CONFIRM_WORD = "DELETE"
 
 /** Typed on a phone, the word can come with a space, or in lower case. */
 export const deleteAccountSchema = z.object({

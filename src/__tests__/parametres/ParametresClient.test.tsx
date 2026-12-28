@@ -365,17 +365,21 @@ describe("the account", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Supprimer le compte" })).toHaveFocus())
   })
 
-  it("deletes the account only once SUPPRIMER is written", async () => {
+  it("deletes the account only once DELETE is written", async () => {
     vi.mocked(authClient.deleteUser).mockResolvedValue({ data: null, error: { message: "Panne", code: "X" } } as never)
     show("account")
     await press("Supprimer le compte")
     const modal = await screen.findByRole("alertdialog", { name: "Supprimer votre compte ?" })
     const confirm = within(modal).getByRole("button", { name: "Supprimer" })
-    const field = within(modal).getByLabelText("Écrivez SUPPRIMER pour confirmer")
-    await userEvent.type(field, "SUPPRIME{Enter}")
+    const field = within(modal).getByLabelText("Écrivez DELETE pour confirmer")
+    // The former word no longer counts.
+    await userEvent.type(field, "SUPPRIMER{Enter}")
     expect(confirm).toBeDisabled()
     expect(authClient.deleteUser).not.toHaveBeenCalled()
-    await userEvent.type(field, "R")
+    await userEvent.clear(field)
+    await userEvent.type(field, "DELET{Enter}")
+    expect(confirm).toBeDisabled()
+    await userEvent.type(field, "E")
     await userEvent.click(confirm)
     expect(await screen.findByText("Impossible de supprimer le compte")).toBeInTheDocument()
     expect(authClient.deleteUser).toHaveBeenCalledTimes(1)
