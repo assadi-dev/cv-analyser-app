@@ -4,17 +4,21 @@ import { useState } from "react"
 import { Button } from "@/components/ui/Button"
 import { focusVisible } from "@/lib/focus"
 import { plural } from "@/lib/plural"
+import { useCardSelection } from "../../_hooks/useCardSelection"
 import { CandidatureBlocks } from "./CandidatureBlocks"
 import { CandidatureTable } from "./CandidatureTable"
-import type { CardRowsProps } from "./types"
+import { SelectionBar } from "./SelectionBar"
+import type { CardListProps } from "./types"
 
 const PAGE = 10
 
 /** The first candidatures, and more on demand. */
-export function CandidatureList({ cards, ...actions }: CardRowsProps) {
+export function CandidatureList({ cards, onDelete, ...actions }: CardListProps) {
   const [limit, setLimit] = useState(PAGE)
   const shown = cards.slice(0, limit)
   const left = cards.length - shown.length
+  const selection = useCardSelection(shown)
+  const rows = { ...actions, cards: shown, selection, onDelete: (card: CardListProps["cards"][number]) => onDelete([card]) }
 
   function showMore() {
     setLimit(limit + PAGE)
@@ -24,8 +28,9 @@ export function CandidatureList({ cards, ...actions }: CardRowsProps) {
 
   return (
     <>
-      <CandidatureTable cards={shown} {...actions} />
-      <CandidatureBlocks cards={shown} {...actions} />
+      <SelectionBar selection={selection} onDelete={() => onDelete(selection.selected)} />
+      <CandidatureTable {...rows} />
+      <CandidatureBlocks {...rows} />
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/50 px-4 py-3 text-muted-foreground md:px-5">
         <p aria-live="polite">
           {shown.length} sur {cards.length} {plural(cards.length, "candidature")}

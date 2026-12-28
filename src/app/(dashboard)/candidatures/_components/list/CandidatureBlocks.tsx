@@ -1,17 +1,26 @@
+import { Checkbox } from "@/components/ui/checkbox"
 import { describeOnOneLine } from "../../_lib/describe-card"
 import { CompanyInitial } from "../CompanyInitial"
 import { OpenCardButton } from "../OpenCardButton"
 import { ScoreOrAnalyse } from "../ScoreOrAnalyse"
 import { StatusSelect } from "../StatusSelect"
+import { RowActions } from "./RowActions"
 import type { CardRowsProps } from "./types"
 
 /** The same candidatures on a phone: one block each. */
-export function CandidatureBlocks({ cards, onOpen, onStatusChange }: CardRowsProps) {
+export function CandidatureBlocks({ cards, selection, onOpen, onStatusChange, onEdit, onDelete }: CardRowsProps) {
   return (
-    <ul className="flex flex-col divide-y md:hidden">
+    <ul className="flex flex-col divide-y lg:hidden">
       {cards.map((card) => (
         <li key={card.id} className="flex flex-col gap-3 p-4">
           <div className="flex items-start gap-3">
+            <span className="flex h-11 items-center">
+              <Checkbox
+                aria-label={`Sélectionner ${card.company_name}`}
+                checked={selection.has(card.id)}
+                onCheckedChange={(checked) => selection.toggle(card.id, checked)}
+              />
+            </span>
             <CompanyInitial name={card.company_name} />
             <div className="flex min-w-0 flex-1 flex-col items-start">
               <OpenCardButton card={card} onOpen={() => onOpen(card.id)} />
@@ -23,6 +32,7 @@ export function CandidatureBlocks({ cards, onOpen, onStatusChange }: CardRowsPro
             <StatusSelect card={card} onChange={(status) => onStatusChange(card.id, status)} />
             <ScoreOrAnalyse card={card} />
           </div>
+          <RowActions card={card} onOpen={() => onOpen(card.id)} onEdit={() => onEdit(card)} onDelete={() => onDelete(card)} />
         </li>
       ))}
     </ul>

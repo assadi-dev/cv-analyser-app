@@ -24,12 +24,12 @@ export function useBoardCache() {
 
     /**
      * Everything a change to a candidature shows in, the goal of the week
-     * included. The one just deleted is not asked for again.
+     * included. Those just deleted are not asked for again.
      */
-    refresh: (deletedId?: string) =>
+    refresh: (...deletedIds: string[]) =>
       Promise.all(
         [BOARD_QUERY_KEY, CANDIDATURE_QUERY_KEY, APPLICATION_STATS_QUERY_KEY, SETUP_QUERY_KEY].map((key) =>
-          queryClient.invalidateQueries({ queryKey: [key], predicate: ({ queryKey }) => !deletedId || queryKey[1] !== deletedId }),
+          queryClient.invalidateQueries({ queryKey: [key], predicate: ({ queryKey }) => !deletedIds.includes(queryKey[1] as string) }),
         ),
       ),
   }

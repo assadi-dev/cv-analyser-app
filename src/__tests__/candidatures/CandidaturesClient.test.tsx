@@ -191,3 +191,38 @@ describe("the sheet", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })
 })
+
+describe("the actions of the list", () => {
+  const table = async () => within(await screen.findByRole("table"))
+
+  it("deletes the ticked candidatures, after asking", async () => {
+    api.deleteCandidature.mockResolvedValue(undefined)
+    show()
+    await userEvent.click((await table()).getByRole("checkbox", { name: "Sélectionner Orée" }))
+    await userEvent.click((await table()).getByRole("checkbox", { name: "Sélectionner Belvo" }))
+    expect(screen.getByText("2 candidatures sélectionnées")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: "Supprimer la sélection" }))
+    const question = await screen.findByRole("alertdialog", { name: "Supprimer 2 candidatures ?" })
+    expect(api.deleteCandidature).not.toHaveBeenCalled()
+    api.fetchBoard.mockResolvedValue(board(sillon))
+    await userEvent.click(within(question).getByRole("button", { name: "Supprimer" }))
+
+    await waitFor(() => expect(api.deleteCandidature.mock.calls.map(([id]) => id).sort()).toEqual(["belvo", "oree"]))
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Sélection" })).not.toBeInTheDocument())
+  })
+
+  it("ticks every row shown from the header", async () => {
+    show()
+    await userEvent.click((await table()).getByRole("checkbox", { name: "Sélectionner toutes les candidatures affichées" }))
+    expect(screen.getByText("3 candidatures sélectionnées")).toBeInTheDocument()
+  })
+
+  it("opens the form or the results of a row", async () => {
+    show()
+    const rows = await table()
+    expect(rows.getByRole("link", { name: "Voir les résultats : Belvo" })).toHaveAttribute("href", "/analyser?candidature_id=belvo")
+    await userEvent.click(rows.getByRole("button", { name: "Modifier Orée" }))
+    expect(await screen.findByRole("dialog", { name: "Modifier Orée" })).toBeInTheDocument()
+  })
+})
