@@ -1,5 +1,6 @@
 import type { Ref } from "react"
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react"
+import { CircleAlert, CircleCheck } from "lucide-react"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import { cn } from "@/lib/utils"
 
 export type ServiceStatus =
@@ -27,7 +28,7 @@ export function ServiceStatusLine({ status, ref }: { status: ServiceStatus; ref?
     >
       {status.step === "testing" && (
         <>
-          <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin" aria-hidden="true" />
+          <RingSpinner className="mt-0.5 size-5 shrink-0" />
           Test en cours
         </>
       )}

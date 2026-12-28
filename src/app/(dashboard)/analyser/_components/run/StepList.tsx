@@ -1,4 +1,5 @@
-import { Check, Circle, LoaderCircle, X } from "lucide-react"
+import { Check, Circle, X } from "lucide-react"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import { cn } from "@/lib/utils"
 import type { AnalyseStep } from "@/types"
 import { stepStates, type StepState } from "../../_lib/analyse-steps"
@@ -7,7 +8,7 @@ const DISC = "flex size-6 shrink-0 items-center justify-center rounded-full"
 
 const MARKS = {
   done: <span className={cn(DISC, "bg-primary text-primary-foreground")}><Check className="size-3.5" strokeWidth={3} /></span>,
-  current: <LoaderCircle className="size-6 shrink-0 animate-spin text-primary" />,
+  current: <RingSpinner className="size-6 shrink-0 text-primary" />,
   stopped: <span className={cn(DISC, "border-2 border-warning-text/60 bg-warning-light text-warning-text")}><X className="size-3.5" strokeWidth={3} /></span>,
   upcoming: <Circle className="size-6 shrink-0 text-input" />,
 } satisfies Record<StepState, unknown>

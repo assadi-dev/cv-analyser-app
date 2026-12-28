@@ -3,11 +3,11 @@
 import {
   CircleCheckIcon,
   InfoIcon,
-  Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 
 /**
  * Sonner in the app's colours. `richColors` is left out on purpose: it paints
@@ -23,7 +23,7 @@ export function Toaster(props: ToasterProps) {
         info: <InfoIcon className="size-4.5 text-info-text" />,
         warning: <TriangleAlertIcon className="size-4.5 text-warning-text" />,
         error: <OctagonXIcon className="size-4.5 text-danger-text" />,
-        loading: <Loader2Icon className="size-4.5 animate-spin text-primary" />,
+        loading: <RingSpinner className="size-4.5 text-primary" />,
       }}
       toastOptions={{
         classNames: {

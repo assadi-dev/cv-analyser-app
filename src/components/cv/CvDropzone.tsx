@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, type DragEvent } from "react"
-import { Check, FileUp, LoaderCircle } from "lucide-react"
+import { Check, FileUp } from "lucide-react"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import { Button } from "@/components/ui/Button"
 import { focusVisible } from "@/lib/focus"
 import { cn } from "@/lib/utils"
@@ -35,7 +36,7 @@ export function CvDropzone({
   if (state.phase === "importing") {
     return (
       <div role="status" className={cn(ZONE, "border-contour bg-muted")}>
-        <LoaderCircle className="size-10 animate-spin text-primary" aria-hidden="true" />
+        <RingSpinner className="size-10 text-primary" />
         <p className="flex flex-col gap-0.5">
           <b className="text-lg break-all">{state.fileName}</b>
           <span className="text-muted-foreground">Importation en cours</span>

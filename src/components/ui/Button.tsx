@@ -2,7 +2,7 @@
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import type { VariantProps } from "class-variance-authority"
-import { LoaderCircle } from "lucide-react"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { cn } from "@/lib/utils"
 
@@ -28,7 +28,7 @@ export function Button({ className, variant, size, loading = false, disabled, ch
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+      {loading && <RingSpinner />}
       {children}
     </ButtonPrimitive>
   )

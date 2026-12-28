@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { CircleCheckIcon, LoaderCircleIcon } from "lucide-react"
+import { CircleCheckIcon } from "lucide-react"
+import { RingSpinner } from "@/components/loading-ui/ring-spinner"
 import {
   Trace,
   TraceCollapsible,
@@ -31,7 +32,7 @@ export function ChatReasoning({ text, running }: ChatReasoningProps) {
   const line = (
     <TraceLine status={running ? "running" : undefined}>
       <TraceIcon>
-        {running ? <LoaderCircleIcon className="animate-spin" /> : <CircleCheckIcon />}
+        {running ? <RingSpinner /> : <CircleCheckIcon />}
       </TraceIcon>
       <TraceTitle>{running ? "Réflexion en cours" : "Réflexion terminée"}</TraceTitle>
     </TraceLine>
