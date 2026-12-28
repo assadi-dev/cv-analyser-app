@@ -79,7 +79,7 @@ describe("the filters shared by both views", () => {
 describe("what the form sends", () => {
   it("null, not an empty text, for what is not known", () => {
     const payload = toCreatePayload({ ...CANDIDATURE_FORM_DEFAULTS, company_name: " Orée ", notes: "  " })
-    expect(payload).toMatchObject({ company_name: "Orée", contract_type: null, work_mode: null, source_platform: null, cv_id: null, analyse_id: null, notes: null })
+    expect(payload).toMatchObject({ company_name: "Orée", contract_type: null, work_mode: null, job_board_id: null, cv_id: null, analyse_id: null, notes: null })
   })
   it("only the fields that changed", () => {
     const original = detail(a, { job_description: null, notes: "Relancer" })

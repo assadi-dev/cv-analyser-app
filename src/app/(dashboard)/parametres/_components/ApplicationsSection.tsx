@@ -2,17 +2,15 @@
 
 import { Switch } from "@/components/ui/switch"
 import { useCandidatureSettingsStore } from "@/store/candidatureSettings.store"
-import { FavoritePlatforms } from "./FavoritePlatforms"
+import { JobBoardsCard } from "./job-boards/JobBoardsCard"
 import { SettingsCard } from "./SettingsCard"
 
 export function ApplicationsSection() {
-  const { favoritePlatforms, setFavoritePlatforms, isSoundOn, setSoundOn } = useCandidatureSettingsStore()
+  const { isSoundOn, setSoundOn } = useCandidatureSettingsStore()
 
   return (
     <>
-      <SettingsCard title="Plateformes favorites" description="Elles apparaissent en premier quand vous ajoutez une candidature.">
-        <FavoritePlatforms value={favoritePlatforms} onChange={setFavoritePlatforms} />
-      </SettingsCard>
+      <JobBoardsCard />
       <SettingsCard title="Tableau">
         <label className="flex cursor-pointer items-center justify-between gap-6 pb-1">
           <span className="flex flex-col">

@@ -19,7 +19,7 @@ export const candidatureSchema = z.object({
   status: z.enum(["to_send", "sent", "interview", "rejected", "accepted"]),
   contract_type: z.enum(["", "CDI", "CDD", "Freelance", "Stage", "Alternance"]),
   work_mode: z.enum(["", "remote", "hybrid", "on-site"]),
-  source_platform: text,
+  job_board_id: text,
   source_name: text,
   contacts: z.array(contactSchema),
   notes: text,
@@ -34,7 +34,7 @@ export const candidatureCreateSchema = candidatureSchema.extend({
 
 export type CandidatureFormValues = z.infer<typeof candidatureSchema>
 
-/** Nothing is assumed: a contract or a platform chosen in advance would end up in the statistics. */
+/** Nothing is assumed: a contract or a job board chosen in advance would end up in the statistics. */
 export const CANDIDATURE_FORM_DEFAULTS: CandidatureFormValues = {
   job_description: "",
   source_url: "",
@@ -45,7 +45,7 @@ export const CANDIDATURE_FORM_DEFAULTS: CandidatureFormValues = {
   status: "to_send",
   contract_type: "",
   work_mode: "",
-  source_platform: "",
+  job_board_id: "",
   source_name: "",
   contacts: [],
   notes: "",

@@ -73,7 +73,8 @@ export interface Candidature {
   job_title: string
   contract_type: ContractType | null
   work_mode: WorkMode | null
-  source_platform: string | null
+  job_board_id: string | null
+  job_board: { id: string; name: string; logo: string | null } | null
   source_name: string | null
   source_url: string | null
   status: CandidatureStatus
@@ -92,7 +93,8 @@ export interface CandidatureSummary {
   /** Null: the offer does not say. */
   contract_type: ContractType | null
   work_mode: WorkMode | null
-  source_platform: string | null
+  job_board_id: string | null
+  job_board: { id: string; name: string; logo: string | null } | null
   source_name: string | null
   source_url: string | null
   notes: string | null

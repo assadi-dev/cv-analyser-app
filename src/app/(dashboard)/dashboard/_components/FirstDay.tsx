@@ -21,7 +21,7 @@ import { LoadError } from "@/components/layout/LoadError"
 const COMING = [
   { icon: TrendingUp, text: "Vos scores, dès la première analyse" },
   { icon: CalendarCheck, text: "Votre rythme, dès la première candidature" },
-  { icon: MapPin, text: "Vos offres par zone, plateforme et contrat" },
+  { icon: MapPin, text: "Vos offres par zone, job board et contrat" },
 ]
 
 interface FirstDayProps {

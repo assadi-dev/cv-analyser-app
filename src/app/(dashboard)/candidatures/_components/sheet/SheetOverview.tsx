@@ -8,7 +8,7 @@ import { SheetClose, SheetTitle } from "@/components/ui/sheet"
 import type { BoardCard, CandidatureDetail, CandidatureStatus } from "@/types"
 import type { CandidatureStepId } from "../../_lib/candidature-steps"
 import { workModeLabel } from "../../_lib/choices"
-import { describeSentAt, UNKNOWN } from "../../_lib/describe-card"
+import { describeSentAt, NO_JOB_BOARD, UNKNOWN } from "../../_lib/describe-card"
 import { CompanyInitial } from "../CompanyInitial"
 import { StatusSelect } from "../StatusSelect"
 import { DeleteCandidature } from "./DeleteCandidature"
@@ -138,7 +138,7 @@ export function SheetOverview({
         <Fact label="Ville">{card.company_city ?? UNKNOWN}</Fact>
         <Fact label="Contrat">{card.contract_type ?? UNKNOWN}</Fact>
         <Fact label="Mode de travail">{workModeLabel(card.work_mode) ?? UNKNOWN}</Fact>
-        <Fact label="Plateforme">{card.source_platform ?? UNKNOWN}</Fact>
+        <Fact label="Job board">{card.job_board?.name ?? NO_JOB_BOARD}</Fact>
         {card.source_name && <Fact label="Nom de l'offre">{card.source_name}</Fact>}
         <Fact label="Envoyée le">{describeSentAt(card)}</Fact>
         {detail?.contacts.map((contact) => (

@@ -6,7 +6,7 @@ import { describeDistribution, type DistributionWords } from "../../_lib/distrib
 import { SectionCard } from "@/components/layout/SectionCard"
 
 const LOCATION: DistributionWords = { noun: "lieu", nouns: "lieux", article: "un" }
-const PLATFORM: DistributionWords = { noun: "plateforme", nouns: "plateformes", article: "une" }
+const JOB_BOARD: DistributionWords = { noun: "job board", nouns: "job boards", article: "un" }
 const CONTRACT: DistributionWords = {
   noun: "contrat",
   nouns: "contrats",
@@ -19,7 +19,7 @@ export function DistributionCards({ stats }: { stats: ApplicationStats }) {
   return (
     <>
       <DistributionCard icon={MapPin} title="Zone géographique" data={stats.locations} words={LOCATION} className="lg:col-span-2" />
-      <DistributionCard icon={Globe} title="Plateforme" data={stats.platforms} words={PLATFORM} className="lg:col-span-2" />
+      <DistributionCard icon={Globe} title="Job board" data={stats.platforms} words={JOB_BOARD} className="lg:col-span-2" />
       <DistributionCard icon={FilePenLine} title="Type de contrat" data={stats.contracts} words={CONTRACT} className="md:col-span-full lg:col-span-2" />
     </>
   )

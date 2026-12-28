@@ -3,6 +3,7 @@ import type { BoardCard } from "@/types"
 import { workModeLabel } from "./choices"
 
 export const UNKNOWN = "À préciser"
+export const NO_JOB_BOARD = "Non renseigné"
 
 const sentDay = (card: BoardCard) => card.sent_at && formatShortDay(new Date(card.sent_at))
 

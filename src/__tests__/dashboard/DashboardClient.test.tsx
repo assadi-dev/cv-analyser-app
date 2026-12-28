@@ -45,7 +45,7 @@ describe("the dashboard", () => {
   it("shows every block, and no board", async () => {
     show()
     expect(await loaded()).toHaveTextContent("Vos scores progressent")
-    for (const name of ["Cette semaine", "Évolution du score", "Rythme", "Parcours", "Zone géographique", "Plateforme", "Type de contrat"]) {
+    for (const name of ["Cette semaine", "Évolution du score", "Rythme", "Parcours", "Zone géographique", "Job board", "Type de contrat"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument()
     }
     expect(screen.queryByText(/kanban/i)).not.toBeInTheDocument()

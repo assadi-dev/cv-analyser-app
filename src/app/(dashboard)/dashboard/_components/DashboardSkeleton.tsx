@@ -11,7 +11,7 @@ const FIGURES = [
 ]
 const DISTRIBUTIONS = [
   { icon: MapPin, title: "Zone géographique" },
-  { icon: Globe, title: "Plateforme" },
+  { icon: Globe, title: "Job board" },
   { icon: FilePenLine, title: "Type de contrat" },
 ]
 const ROW_WIDTHS = ["w-11/12", "w-8/12", "w-7/12", "w-5/12", "w-5/12"]

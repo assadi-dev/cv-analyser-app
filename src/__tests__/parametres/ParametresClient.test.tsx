@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import type { JobBoard } from "@/api/job-boards.api"
 import { APP_VERSION } from "@/lib/version"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -41,11 +42,19 @@ const OK = { success: true, model: "m", message: "", latency_ms: 640, error_code
 let user: User
 let cvs: CVSummary[]
 let total: number
+let boards: JobBoard[]
+
+const board = (id: string, name: string, is_favorite = false): JobBoard => ({ id, name, description: null, logo: null, is_favorite })
 
 /** What the settings page asks for, answered from the variables above. */
 function answer(path: string): unknown {
   if (path === "/api/me") return user
   if (path === "/api/cvs") return cvs
+  if (path === "/api/job-boards") return boards
+  if (path.startsWith("/api/job-boards/search?")) {
+    const page = Number(new URLSearchParams(path.split("?")[1]).get("page"))
+    return { items: boards, total: 6, page, pages: 2 }
+  }
   if (path.startsWith("/api/stats/applications")) return { total }
   if (path.startsWith("/api/models/")) return { provider: "mistral", models: ["mistral-large-latest", "mistral-small-latest"] }
   throw new Error(`Unexpected ${path}`)
@@ -88,7 +97,8 @@ beforeEach(() => {
   api.patch.mockImplementation(async (_path, body) => body as never)
   api.delete.mockResolvedValue(undefined as never)
   vi.mocked(authClient.listAccounts).mockResolvedValue({ data: [{ providerId: "google" }], error: null } as never)
-  useCandidatureSettingsStore.setState({ favoritePlatforms: [], isSoundOn: true })
+  boards = [board("indeed", "Indeed", true), board("monster", "Monster")]
+  useCandidatureSettingsStore.setState({ isSoundOn: true })
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -327,14 +337,67 @@ describe("the analyses", () => {
 })
 
 describe("the candidatures", () => {
-  it("keeps the favorite platforms and the sound", async () => {
+  it("keeps the sound in this browser", async () => {
     show("applications")
-    await press("Monster")
-    await press("Indeed")
-    await press("Monster")
-    await userEvent.click(screen.getByRole("switch", { name: "Son de réussite" }))
-    expect(useCandidatureSettingsStore.getState()).toMatchObject({ favoritePlatforms: ["Indeed"], isSoundOn: false })
-    expect(localStorage.getItem("cv-analyser:candidature-settings")).toContain("Indeed")
+    await userEvent.click(await screen.findByRole("switch", { name: "Son de réussite" }))
+    expect(useCandidatureSettingsStore.getState()).toMatchObject({ isSoundOn: false })
+  })
+
+  it("marks a job board as a favorite", async () => {
+    show("applications")
+    expect(await screen.findByRole("button", { name: "Favori : Indeed" })).toHaveAttribute("aria-pressed", "true")
+    await press("Favori : Monster")
+    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/monster", { is_favorite: true })
+  })
+
+  it("adds a job board, and refuses one without a name", async () => {
+    show("applications")
+    await press("Ajouter un job board")
+    await press("Ajouter")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Indiquez un nom.")
+    await fill("Nom", "Apec")
+    await press("Ajouter")
+    expect(api.post).toHaveBeenCalledWith("/api/job-boards", { name: "Apec", description: null, logo: null })
+    expect(await screen.findByText("Job board ajouté")).toBeInTheDocument()
+  })
+
+  it("says that a name is already taken", async () => {
+    api.post.mockRejectedValueOnce(new ApiRequestError(409, "DUPLICATE_ENTITY", "exists"))
+    show("applications")
+    await press("Ajouter un job board")
+    await fill("Nom", "indeed")
+    await press("Ajouter")
+    expect(await screen.findByText("Vous avez déjà un job board à ce nom.")).toBeInTheDocument()
+  })
+
+  it("changes a job board", async () => {
+    show("applications")
+    await press("Modifier Monster")
+    await fill("Nom", "Apec")
+    await press("Enregistrer")
+    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/monster", { name: "Apec", description: null, logo: null })
+  })
+
+  it("asks for four boards by name, then searches, sorts and turns the page", async () => {
+    show("applications")
+    const asked = () => api.get.mock.calls.map(([path]) => path).filter((path) => path.startsWith("/api/job-boards/search")).at(-1)
+    await press("Page suivante")
+    await waitFor(() => expect(asked()).toBe("/api/job-boards/search?q=&sort=name&page=2&page_size=4"))
+
+    await userEvent.type(screen.getByRole("searchbox", { name: "Rechercher un job board" }), "ind")
+    await waitFor(() => expect(asked()).toBe("/api/job-boards/search?q=ind&sort=name&page=1&page_size=4"))
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Trier" }))
+    await userEvent.click(await screen.findByRole("option", { name: "Plus récents" }))
+    await waitFor(() => expect(asked()).toBe("/api/job-boards/search?q=ind&sort=created_at&page=1&page_size=4"))
+  })
+
+  it("deletes a job board once confirmed", async () => {
+    show("applications")
+    await press("Supprimer Monster")
+    expect(api.delete).not.toHaveBeenCalled()
+    await press("Supprimer")
+    expect(api.delete).toHaveBeenCalledWith("/api/job-boards/monster")
   })
 })
 

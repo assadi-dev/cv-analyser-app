@@ -29,7 +29,7 @@ export interface CreateCandidaturePayload {
   job_title: string
   contract_type: ContractType | null
   work_mode: WorkMode | null
-  source_platform: string | null
+  job_board_id: string | null
   source_name: string | null
   source_url: string | null
   status: CandidatureStatus

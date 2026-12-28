@@ -26,7 +26,7 @@ export const CANDIDATURE_STEPS: CandidatureStep[] = [
       "status",
       "contract_type",
       "work_mode",
-      "source_platform",
+      "job_board_id",
       "source_name",
     ],
   },

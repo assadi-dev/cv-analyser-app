@@ -3,7 +3,6 @@ import { describeCv } from "@/app/(dashboard)/parametres/_lib/describe-cv"
 import { describeSignInMethods } from "@/app/(dashboard)/parametres/_lib/sign-in-methods"
 import { describeReplacement, describeSavedFailure } from "@/lib/ai-provider/messages"
 import { canKeepKey, toSavedService } from "@/lib/ai-provider/saved"
-import { platformChoices } from "@/lib/platforms"
 import type { CVSummary, User } from "@/types"
 
 describe("a saved key", () => {
@@ -43,12 +42,6 @@ it("describes a CV", () => {
   expect(describeCv(cv, new Date(2026, 11, 27))).toBe("PDF, 214 Ko, ajouté le 3 décembre")
   expect(describeCv({ ...cv, file_size_kb: 1536 }, new Date(2026, 11, 3, 20))).toBe("PDF, 1,5 Mo, ajouté aujourd'hui")
   expect(describeCv(cv, new Date(2027, 0, 2))).toBe("PDF, 214 Ko, ajouté le 3 décembre 2026")
-})
-
-it("lists the favorite platforms first, the others in the usual order", () => {
-  expect(platformChoices(["Monster", "Indeed"])).toEqual([
-    "Indeed", "Monster", "LinkedIn", "France Travail", "Collective", "Welcome to the Jungle", "JobTeaser", "Autre",
-  ])
 })
 
 it("names every way to sign in", () => {
