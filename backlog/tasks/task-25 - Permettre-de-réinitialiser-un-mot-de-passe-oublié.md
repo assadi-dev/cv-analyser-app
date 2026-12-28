@@ -4,7 +4,7 @@ title: Permettre de réinitialiser un mot de passe oublié
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-28T22:37:31Z'
+updated_date: '2026-12-28T23:30:01Z'
 labels:
   - api
   - front
@@ -31,4 +31,11 @@ Une personne inscrite par e-mail qui oublie son mot de passe perd l'accès à so
 - [ ] #3 Le message affiché est le même, que l'adresse soit connue ou non
 - [ ] #4 Le nouveau mot de passe suit les mêmes règles qu'à l'inscription
 - [ ] #5 Changer de mot de passe ferme les autres sessions du compte
+- [ ] #6 Après chaque changement de mot de passe, la personne reçoit l'e-mail « Votre mot de passe a été modifié »
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Envoi par SMTP, fourni par TASK-40 (MailService). Le fournisseur se choisit au déploiement, dans les variables d'environnement.
+<!-- SECTION:NOTES:END -->
