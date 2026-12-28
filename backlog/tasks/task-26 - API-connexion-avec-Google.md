@@ -4,7 +4,7 @@ title: 'API : connexion avec Google'
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:43:55Z'
-updated_date: '2026-12-28T01:15:23Z'
+updated_date: '2026-12-28T01:24:04Z'
 labels:
   - api
   - securite
@@ -32,11 +32,10 @@ Risque à traiter : les e-mails d'inscription ne sont pas encore vérifiés. Que
 - [ ] #4 Un compte à mot de passe dont l'e-mail n'est pas vérifié n'est jamais relié à Google automatiquement
 - [ ] #5 Les identifiants Google du web et du mobile sont tous deux acceptés par configuration
 - [ ] #6 Des tests couvrent chaque refus sans appeler Google
-- [ ] #7 Supprimer son compte demande de confirmer son identité : le mot de passe pour un compte par e-mail, une nouvelle preuve Google pour un compte Google sans mot de passe
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Constat du 28 décembre 2026 : POST /account/remove n'exige que le jeton d'accès et « confirm ». Une personne qui utilise une session ouverte peut donc supprimer le compte. La modale du site devra suivre avec TASK-27.
+Décision du 28 décembre 2026 : supprimer son compte ne redemande ni le mot de passe ni une preuve Google. Le jeton d'accès, « confirm » et le mot à écrire dans la modale (TASK-30) suffisent.
 <!-- SECTION:NOTES:END -->
