@@ -406,6 +406,16 @@ describe("the candidatures", () => {
     expect(api.delete.mock.calls.map(([path]) => path)).toEqual(["/api/job-boards/indeed", "/api/job-boards/monster"])
   })
 
+  it("offers the same actions in the menu of a phone", async () => {
+    show("applications")
+    await press("Actions : Monster")
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Ajouter aux favoris" }))
+    expect(api.put).toHaveBeenCalledWith("/api/job-boards/monster/favorite", {})
+    await press("Actions : Monster")
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Supprimer" }))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Supprimer Monster ?")
+  })
+
   it("deletes a job board once confirmed", async () => {
     show("applications")
     await press("Supprimer Monster")

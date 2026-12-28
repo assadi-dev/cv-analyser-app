@@ -218,6 +218,16 @@ describe("the actions of the list", () => {
     expect(screen.getByText("3 candidatures sélectionnées")).toBeInTheDocument()
   })
 
+  it("gathers the actions of a row in a menu on a phone", async () => {
+    show()
+    await userEvent.click(await screen.findByRole("button", { name: "Actions : Belvo" }))
+    expect(await screen.findByRole("menuitem", { name: "Voir les résultats" })).toHaveAttribute("href", "/analyser?candidature_id=belvo")
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "Actions : Orée" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Modifier" }))
+    expect(await screen.findByRole("dialog", { name: "Modifier Orée" })).toBeInTheDocument()
+  })
+
   it("opens the form or the results of a row", async () => {
     show()
     const rows = await table()

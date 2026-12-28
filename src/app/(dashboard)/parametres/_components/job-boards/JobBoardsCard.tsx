@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Star, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
 import type { JobBoard, JobBoardSort } from "@/api/job-boards.api"
 import { LoadError } from "@/components/layout/LoadError"
 import { Button } from "@/components/ui/Button"
@@ -17,6 +17,7 @@ import { useSetFavoriteJobBoards } from "../../_hooks/useSetFavoriteJobBoards"
 import { useJobBoardSearch } from "../../_hooks/useJobBoardSearch"
 import { SettingsCard } from "../SettingsCard"
 import { DeleteJobBoardsModal } from "./DeleteJobBoardsModal"
+import { JobBoardActions } from "./JobBoardActions"
 import { JobBoardFormModal } from "./JobBoardFormModal"
 import { JobBoardsSelectionBar } from "./JobBoardsSelectionBar"
 
@@ -125,31 +126,19 @@ export function JobBoardsCard() {
                       checked={selection.has(board.id)}
                       onCheckedChange={(checked) => selection.toggle(board.id, checked)}
                     />
-                    {/* No room for it on a phone, beside the box and the three buttons. */}
-                    <JobBoardLogo name={board.name} logo={board.logo} className="max-sm:hidden" />
+                    <JobBoardLogo name={board.name} logo={board.logo} />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold wrap-anywhere">{board.name}</p>
                       {board.description && (
                         <p className="text-sm wrap-anywhere text-muted-foreground">{board.description}</p>
                       )}
                     </div>
-                    <div className="flex shrink-0 gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Favori : ${board.name}`}
-                        aria-pressed={board.is_favorite}
-                        onClick={() => favorite.mutate({ boards: [board], is_favorite: !board.is_favorite })}
-                      >
-                        <Star aria-hidden="true" className={cn(board.is_favorite && "fill-primary text-primary")} />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Modifier ${board.name}`} onClick={() => setEdited(board)}>
-                        <Pencil aria-hidden="true" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${board.name}`} onClick={() => setDeleted([board])}>
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </div>
+                    <JobBoardActions
+                      board={board}
+                      onFavorite={() => favorite.mutate({ boards: [board], is_favorite: !board.is_favorite })}
+                      onEdit={() => setEdited(board)}
+                      onDelete={() => setDeleted([board])}
+                    />
                   </li>
                 ))}
               </ul>

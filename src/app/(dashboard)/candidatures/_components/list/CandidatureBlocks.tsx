@@ -4,7 +4,7 @@ import { CompanyInitial } from "../CompanyInitial"
 import { OpenCardButton } from "../OpenCardButton"
 import { ScoreOrAnalyse } from "../ScoreOrAnalyse"
 import { StatusSelect } from "../StatusSelect"
-import { RowActions } from "./RowActions"
+import { RowMenu } from "./RowMenu"
 import type { CardRowsProps } from "./types"
 
 /** The same candidatures on a phone: one block each. */
@@ -27,12 +27,12 @@ export function CandidatureBlocks({ cards, selection, onOpen, onStatusChange, on
               <span className="leading-snug wrap-anywhere">{card.job_title}</span>
               <span className="text-sm text-muted-foreground">{describeOnOneLine(card)}</span>
             </div>
+            <RowMenu card={card} onOpen={() => onOpen(card.id)} onEdit={() => onEdit(card)} onDelete={() => onDelete(card)} />
           </div>
           <div className="flex min-h-9 items-center justify-between gap-3">
             <StatusSelect card={card} onChange={(status) => onStatusChange(card.id, status)} />
             <ScoreOrAnalyse card={card} />
           </div>
-          <RowActions card={card} onOpen={() => onOpen(card.id)} onEdit={() => onEdit(card)} onDelete={() => onDelete(card)} />
         </li>
       ))}
     </ul>
