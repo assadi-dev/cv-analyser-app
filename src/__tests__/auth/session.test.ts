@@ -36,7 +36,6 @@ describe("a 401 from the API", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubGlobal("localStorage", { removeItem: vi.fn() })
     vi.stubGlobal("location", { assign, pathname: "/candidatures", search: "?page=2" })
   })
   afterEach(() => vi.unstubAllGlobals())

@@ -1,10 +1,6 @@
 /**
- * FastAPI client with automatic JWT token injection.
- *
- * Flow:
- * 1. After login, exchangeToken() is called once to get a FastAPI API token.
- * 2. The token is stored in localStorage.
- * 3. All subsequent requests use apiFetch() which injects the token automatically.
+ * Two ways to call: `api` from the browser, to the routes of this app, and
+ * `apiExternal` from this server, to FastAPI.
  */
 
 import { leaveIfSessionExpired } from "@/lib/session-expired"
@@ -12,45 +8,6 @@ import type { ApiError } from "@/types"
 
 const API_APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
-const TOKEN_KEY = "jobmatch_api_token"
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Token management
-// ─────────────────────────────────────────────────────────────────────────────
-
-export function getApiToken(): string | null {
-  if (typeof window === "undefined") return null
-  return localStorage.getItem(TOKEN_KEY)
-}
-
-export function setApiToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token)
-}
-
-export function clearApiToken(): void {
-  localStorage.removeItem(TOKEN_KEY)
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Token exchange — called ONCE after better-auth login
-// ─────────────────────────────────────────────────────────────────────────────
-
-export async function exchangeToken(sessionToken: string): Promise<string> {
-  const res = await fetch(`${API_URL}/api/v1/auth/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ session_token: sessionToken }),
-  })
-
-  if (!res.ok) {
-    const error: ApiError = await res.json()
-    throw new Error(error.error.message)
-  }
-
-  const data: { api_token: string } = await res.json()
-  //setApiToken(data.api_token)
-  return data.api_token
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Base fetch wrapper
@@ -98,7 +55,6 @@ export async function apiFetch<T>(
     }))
 
     if (res.status === 401) {
-      clearApiToken()
       await leaveIfSessionExpired()
     }
 
