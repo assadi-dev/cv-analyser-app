@@ -75,6 +75,18 @@ The two sides can use one database: Drizzle only manages the better-auth tables 
 | `npm run db:migrate` | Applies the migrations |
 | `npm run db:studio` | Opens Drizzle Studio |
 
+## Version
+
+The version is declared in `package.json` only; the settings page shows it.
+It follows [semantic versioning](https://semver.org) and moves independently of the API's.
+
+With everything committed:
+
+```bash
+npm version patch   # or minor, major: bumps, commits, tags vX.Y.Z
+git push --follow-tags
+```
+
 ## Authentication
 
 The API decides who the user is; better-auth only keeps the session of the browser (`src/lib/auth.ts`, `src/lib/api-session/`).
