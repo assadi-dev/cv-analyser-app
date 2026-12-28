@@ -8,12 +8,12 @@ interface SettingsNavProps {
   unsaved: UnsavedSections
 }
 
-/** A column on a wide screen, a row of tabs under it. */
+/** A column on a wide screen; under it, tabs that wrap onto a second line rather than squeeze. */
 export function SettingsNav({ current, onChange, unsaved }: SettingsNavProps) {
   return (
     <nav
       aria-label="Rubriques des paramètres"
-      className="flex gap-1 overflow-x-auto rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
+      className="flex flex-wrap gap-1 rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
     >
       {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
         <button

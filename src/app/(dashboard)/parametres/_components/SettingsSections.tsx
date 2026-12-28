@@ -5,6 +5,7 @@ import type { User } from "@/types"
 import { useAiSettings } from "@/hooks/useAiSettings"
 import { useProfilForm } from "../_hooks/useProfilForm"
 import type { SettingsSectionId, UnsavedSections } from "../_types"
+import { AboutSection } from "./AboutSection"
 import { AccountSection } from "./AccountSection"
 import { AnalysisSettingsCard } from "./AnalysisSettingsCard"
 import { ApplicationsSection } from "./ApplicationsSection"
@@ -44,5 +45,7 @@ export function SettingsSections({ section, profil, allowLocal, onUnsavedChange 
       return <ApplicationsSection />
     case "account":
       return <AccountSection email={profil.email} />
+    case "about":
+      return <AboutSection />
   }
 }

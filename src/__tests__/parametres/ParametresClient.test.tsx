@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { APP_VERSION } from "@/lib/version"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -383,5 +384,14 @@ describe("the account", () => {
     await userEvent.click(confirm)
     expect(await screen.findByText("Impossible de supprimer le compte")).toBeInTheDocument()
     expect(authClient.deleteUser).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("À propos", () => {
+  it("gives the version there, and only there", async () => {
+    show("about")
+
+    expect(await screen.findByRole("heading", { name: "À propos" })).toBeInTheDocument()
+    expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
   })
 })
