@@ -3,7 +3,7 @@
 Ce document sert à reproduire la maquette en code. Il consigne ce qui a été validé, ce qui a été écarté et ce qui reste à décider.
 
 - **Maquette** : [MatchCV, refonte](https://claude.ai/artifact/8qZdNzH4trwRVghnuF8gmq) (privée, visible par son propriétaire)
-- **Dernière mise à jour** : 27 décembre 2026
+- **Dernière mise à jour** : 28 décembre 2026
 - **Voir aussi** : [inspection UI/UX](inspection.md), qui liste les défauts à corriger pendant la refonte
 - **Suivi** : les décisions et l'état des vues sont aussi dans Backlog (`backlog decision list`, `backlog doc view doc-1`)
 
@@ -17,9 +17,10 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Paramètres | **Validé** | S23 à S30 |
 | Connexion, inscription | **Validé** | S31 à S36 |
 | Chargement, erreurs, premier jour | **Validé** | S37 à S58 |
-| Première connexion, service d'IA personnalisé | **Validé** | S59 à S66, S25 et S30 |
+| Fenêtre d'accueil, service d'IA à compléter | **Validé** | S67 à S74 |
+| Service d'IA personnalisé | **Validé** | S63, S25 et S30 |
 
-Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire.
+Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire. Les écrans S59 à S62, S65 et S66 montrent la page « Première connexion », remplacée le 28 décembre 2026 par la fenêtre d'accueil.
 
 ## Direction retenue
 
@@ -338,6 +339,7 @@ Cinq rubriques, une à la fois : Profil, CV, IA, Candidatures, Compte. Menu à g
   - une clé enregistrée n'est jamais réaffichée : « Remplacer » ouvre un champ vide ;
   - changer de service prévient que la clé actuelle sera effacée ;
   - « Enregistrer et tester » remplace les deux boutons actuels. Sans modification, le bouton devient « Tester la connexion » ;
+  - le modèle et la clé peuvent manquer : le service est enregistré, sa tuile porte « À compléter » et la page dit ce qui manque (S72) ;
   - langue des analyses et niveau des conseils, enregistrés au clic.
 - **Candidatures** : plateformes favorites et son de réussite, enregistrés au clic.
 - **Compte** : adresse et mode de connexion, déconnexion, effacement des candidatures, suppression du compte en écrivant SUPPRIMER.
@@ -381,17 +383,26 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 | Session expirée | Message neutre sur la page de connexion |
 | Page introuvable, page en erreur | `not-found.tsx` et `error.tsx`, absents de l'application aujourd'hui |
 
-### Première connexion
+### Fenêtre d'accueil
 
-Écrans S59 à S66. Page affichée après la création du compte, avant le dashboard, tant qu'aucun service d'IA n'est réglé. Elle reprend les champs de la rubrique IA des Paramètres : un seul composant pour les deux.
+Écrans S67 à S74, validés le 28 décembre 2026. Après l'inscription, on arrive directement sur le dashboard, où une fenêtre propose deux réglages : le métier, puis le service d'IA. Elle remplace la page « Première connexion » ; l'adresse `/welcome` mène au dashboard, comme l'ancienne, `/bienvenue`. Voir decision-15.
 
-- **En développement** : Ollama est présélectionné, avec `http://localhost:11434`.
-- **En production** : rien n'est présélectionné et la tuile Ollama est masquée. L'appel part du serveur, où `localhost` désigne le serveur et non l'ordinateur de l'utilisateur. Un Ollama distant se règle avec « Personnalisé ».
-- **Personnalisé**, aussi dans Paramètres : deux champs, endpoint et clé API (facultative). API compatible avec celle d'OpenAI.
-- **Modèle du service personnalisé** : champ de saisie, visible dès le choix du service. Le nom tapé est gardé tel quel, même s'il n'est pas annoncé par l'adresse. Une fois l'endpoint rempli, les modèles annoncés apparaissent en suggestions : Entrée garde le nom tapé, les flèches choisissent une suggestion.
+- **Étapes** : seulement ce qui manque. Quand il ne reste qu'un réglage, la fenêtre s'ouvre dessus, sans étapes numérotées.
+- **Facultatif** : chaque étape a « Passer », et la croix ou Échap ferment la fenêtre. Ce qui est déjà validé est gardé. Un clic à côté ne ferme pas, pour ne pas perdre une clé qu'on vient de coller.
+- **Une seule fois** : passée ou fermée, la fenêtre ne s'ouvre plus toute seule. L'étape 1 du premier jour et le bandeau la rouvrent.
+- **Service d'IA** : mêmes champs que la rubrique IA des Paramètres. Rien n'est présélectionné. Sans clé ou sans modèle, le service est enregistré et la fenêtre dit ce qui manque.
+- **Ollama** : masqué en production. L'appel part du serveur, où `localhost` désigne le serveur et non l'ordinateur de l'utilisateur. Un Ollama distant se règle avec « Personnalisé ».
+- **Focus** : au champ ou à la première tuile à l'ouverture, à l'action suivante de la page à la fermeture.
+
+**Bandeau jaune**, en haut du dashboard et de Candidatures tant que le service d'IA est absent ou incomplet. Il ne se masque pas. Le contenu de la page reste visible et utilisable dessous. Sur le dashboard, son bouton ouvre la fenêtre ; sur Candidatures, il mène à la rubrique IA des Paramètres. La maquette ne le montre que sur le dashboard rempli (S71) : sa présence le premier jour et sur Candidatures a été demandée ensuite et n'est pas dessinée.
+
+**Analyse et chat** : ils disent ce qui manque (service, modèle ou clé) et mènent aux Paramètres.
+
+**Service personnalisé**, ici et dans Paramètres :
+
+- **Champs** : endpoint, clé API (facultative) et modèle. API compatible avec celle d'OpenAI.
+- **Modèle** : champ de saisie, visible dès le choix du service. Le nom tapé est gardé tel quel, même s'il n'est pas annoncé par l'adresse. Une fois l'endpoint rempli, les modèles annoncés apparaissent en suggestions : Entrée garde le nom tapé, les flèches choisissent une suggestion.
 - **Adresse** : `https` obligatoire, sauf pour `http://localhost` en développement. Changer l'adresse oblige à ressaisir la clé, pour ne pas l'envoyer à un autre serveur.
-- **« Tester la connexion »** : rien n'est enregistré tant que le test échoue. En cas de succès, « Continuer » mène au dashboard.
-- **« Plus tard »** : mène au dashboard du premier jour, où l'étape 1 reste à faire et ramène ici.
 
 ## Éléments natifs de la maquette
 
@@ -461,6 +472,7 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 | Candidatures | TASK-7 |
 | Analyser et chat | TASK-8, formulaire en deux étapes dans TASK-11 |
 | Paramètres | TASK-9 |
+| Fenêtre d'accueil, bandeau | TASK-32 |
 | Chargement, erreurs, premier jour | TASK-5 à TASK-9, selon la page. TASK-4 pour les pages introuvable et en erreur |
 
 ## Limites de la maquette

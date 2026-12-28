@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-28T01:24:05Z'
+updated_date: '2026-12-28T02:11:32Z'
 title: 'Première connexion : métier et service d''IA proposés, jamais imposés'
 id: decision-15
 date: '2026-12-27T16:10:43Z'
@@ -20,6 +20,7 @@ Un nouveau compte arrive sans service d'IA réglé. L'API prend Ollama en local 
 - En production, Ollama est masqué.
 - Un service « Personnalisé » est proposé ici et dans les Paramètres : endpoint, clé API facultative et modèle.
 - Le modèle du service personnalisé se saisit librement. Les modèles annoncés par l'adresse ne sont que des suggestions.
+- Tant que le service d'IA est absent ou incomplet, un bandeau l'indique en haut du dashboard et de Candidatures. Il ne se masque pas, et le contenu de la page reste affiché.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences

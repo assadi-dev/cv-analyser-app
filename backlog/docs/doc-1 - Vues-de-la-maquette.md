@@ -3,7 +3,7 @@ id: doc-1
 title: Vues de la maquette
 type: specification
 created_date: '2026-12-27T11:07:06Z'
-updated_date: '2026-12-27T23:04:47Z'
+updated_date: '2026-12-28T02:11:08Z'
 tags:
   - refonte
   - maquette
@@ -120,22 +120,32 @@ Ces états ont été validés le 27 décembre 2026. Tâches : TASK-4 à TASK-9, 
 | Analyse interrompue, mobile | S57 | [analyser-interrompue-390.png](../../audit/captures/maquette/analyser-interrompue-390.png) |
 | Aucune candidature, mobile | S58 | [candidatures-aucune-390.png](../../audit/captures/maquette/candidatures-aucune-390.png) |
 
-### Première connexion et service personnalisé
+### Fenêtre d'accueil et service à compléter
 
-La page et le service personnalisé ont été validés le 27 décembre 2026, avec un modèle à saisir librement. S25 et S30 ont reçu la tuile « Personnalisé ». Tâches : TASK-5, TASK-6 et TASK-9.
+Validés le 28 décembre 2026. Le bandeau de S71 apparaît aussi le premier jour et sur Candidatures : demandé ensuite, non dessiné. Tâche : TASK-32.
 
 | Écran | Repère dans la maquette | Capture |
 |---|---|---|
-| En développement, Ollama présélectionné | S59 | [premiere-connexion-dev-1440.png](../../audit/captures/maquette/premiere-connexion-dev-1440.png) |
-| En production | S60 | [premiere-connexion-prod-1440.png](../../audit/captures/maquette/premiere-connexion-prod-1440.png) |
-| Service personnalisé | S61 | [premiere-connexion-personnalise-1440.png](../../audit/captures/maquette/premiere-connexion-personnalise-1440.png) |
-| Ollama ne répond pas | S62 | [premiere-connexion-ollama-ne-repond-pas-1440.png](../../audit/captures/maquette/premiere-connexion-ollama-ne-repond-pas-1440.png) |
+| Votre métier | S67 | [accueil-metier-1440.png](../../audit/captures/maquette/accueil-metier-1440.png) |
+| Service d'IA | S68 | [accueil-service-1440.png](../../audit/captures/maquette/accueil-service-1440.png) |
+| Service enregistré sans clé | S69 | [accueil-service-sans-cle-1440.png](../../audit/captures/maquette/accueil-service-sans-cle-1440.png) |
+| Premier jour, service à compléter | S70 | [dashboard-premier-jour-a-completer-1440.png](../../audit/captures/maquette/dashboard-premier-jour-a-completer-1440.png) |
+| Dashboard, service à compléter | S71 | [dashboard-service-a-completer-1440.png](../../audit/captures/maquette/dashboard-service-a-completer-1440.png) |
+| Paramètres, service à compléter | S72 | [parametres-ia-a-completer-1440.png](../../audit/captures/maquette/parametres-ia-a-completer-1440.png) |
+| Votre métier, mobile | S73 | [accueil-metier-390.png](../../audit/captures/maquette/accueil-metier-390.png) |
+| Service d'IA, mobile | S74 | [accueil-service-390.png](../../audit/captures/maquette/accueil-service-390.png) |
+
+### Service personnalisé et premier jour vide
+
+Validés le 27 décembre 2026, avec un modèle à saisir librement. S25 et S30 ont reçu la tuile « Personnalisé ». Tâches : TASK-6 et TASK-9.
+
+| Écran | Repère dans la maquette | Capture |
+|---|---|---|
 | Paramètres, service personnalisé | S63 | [parametres-ia-personnalise-1440.png](../../audit/captures/maquette/parametres-ia-personnalise-1440.png) |
 | Premier jour, aucune étape faite | S64 | [dashboard-premier-jour-vide-1440.png](../../audit/captures/maquette/dashboard-premier-jour-vide-1440.png) |
-| Première connexion, mobile | S65 | [premiere-connexion-390.png](../../audit/captures/maquette/premiere-connexion-390.png) |
-| Service personnalisé, mobile | S66 | [premiere-connexion-personnalise-390.png](../../audit/captures/maquette/premiere-connexion-personnalise-390.png) |
 
 ## Vues à ne pas reproduire
 
 - S5 et S8 : vue A du dashboard, non retenue.
 - Écrans 1 à 11, sans « S » : première version de la maquette.
+- S59 à S62, S65 et S66 : page « Première connexion », remplacée le 28 décembre 2026 par la fenêtre d'accueil. Leurs captures `premiere-connexion-*` restent dans `audit/captures/maquette/`.

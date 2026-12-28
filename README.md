@@ -10,9 +10,8 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 |---|---|
 | `/analyser` | Two steps, the CV then the offer. Streams the analysis, then shows the results and a chat |
 | `/candidatures` | Applications as a list or a board, with a detail sheet and a five-step form |
-| `/dashboard` | Statistics and goal |
+| `/dashboard` | Statistics and goal. A new account is offered its job title and AI service here |
 | `/parametres` | Profile, CVs, AI service, applications, account |
-| `/bienvenue` | First sign-in: choice of the AI service |
 | `/login`, `/register` | Email or Google |
 | `/conditions`, `/confidentialite` | Terms and privacy. The texts are still to be written |
 
@@ -74,7 +73,6 @@ src/
 │   ├── (auth)/            # login, register
 │   ├── (dashboard)/       # analyser, candidatures, dashboard, parametres
 │   ├── (legal)/           # terms, privacy
-│   ├── bienvenue/         # first sign-in
 │   ├── api/               # route handlers, between the browser and the API
 │   └── globals.css        # design tokens
 ├── api/                   # shared queries: CVs, goal, statistics, AI service
