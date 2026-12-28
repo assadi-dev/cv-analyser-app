@@ -22,7 +22,7 @@ export const POST = async (req: NextRequest) => {
         if (candidature_id) formData.append("candidature_id", candidature_id);
 
         const res = await withApiSession(req.headers, (options) =>
-            apiExternal.multipart(`/api/v1/analyses/temporary/stream`, formData, options),
+            apiExternal.multipart(`/api/v1/analyses/stream`, formData, options),
         )
 
         const stream = res.body;
