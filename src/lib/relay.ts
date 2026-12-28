@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { ApiRequestError } from "@/lib/api"
-import { headersStructureFromSession } from "@/lib/apiCall"
-import { auth } from "@/lib/auth"
+import { withApiSession, type ApiCallOptions } from "@/lib/api-session/with-api-session"
 import { logError } from "@/lib/logger"
 
 const answer = (status: number, code: string, message: string) =>
@@ -24,13 +23,10 @@ function keptHeaders(response: Response): Headers {
  */
 export async function relay<T>(
   req: NextRequest,
-  call: (options: { headers: { Authorization: string } }) => Promise<T>,
+  call: (options: ApiCallOptions) => Promise<T>,
 ): Promise<NextResponse> {
   try {
-    const session = await auth.api.getSession({ headers: req.headers })
-    if (!session?.user?.api?.token) return answer(401, "UNAUTHORIZED", "Authentication required")
-
-    const result = await call(await headersStructureFromSession(session))
+    const result = await withApiSession(req.headers, call)
     // A file goes through as it is.
     if (result instanceof Response) return new NextResponse(result.body, { headers: keptHeaders(result) })
     return result === undefined ? new NextResponse(null, { status: 204 }) : NextResponse.json(result)

@@ -1,5 +1,4 @@
 const NETWORK = "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez."
-const TOO_MANY = "Trop d'essais. Patientez une minute, puis réessayez."
 const UNKNOWN_LOGIN = "La connexion a échoué. Réessayez dans un instant."
 const UNKNOWN_REGISTER = "Votre compte n'a pas pu être créé. Réessayez dans un instant."
 
@@ -7,16 +6,23 @@ const UNKNOWN_REGISTER = "Votre compte n'a pas pu être créé. Réessayez dans 
 export interface AuthClientError {
   code?: string
   status?: number
+  /** In seconds, when the API says how long to wait. */
+  retryAfter?: number
 }
 
 export function toAuthError(error: unknown): AuthClientError {
   return typeof error === "object" && error !== null ? (error as AuthClientError) : {}
 }
 
+function tooManyMessage(retryAfter = 60): string {
+  const minutes = Math.ceil(retryAfter / 60)
+  return `Trop d'essais. Patientez ${minutes > 1 ? `${minutes} minutes` : "une minute"}, puis réessayez.`
+}
+
 /** Common to both forms. No status means the request never got an answer. */
-function sharedMessage({ status }: AuthClientError): string | null {
+function sharedMessage({ status, retryAfter }: AuthClientError): string | null {
   if (!status) return NETWORK
-  return status === 429 ? TOO_MANY : null
+  return status === 429 ? tooManyMessage(retryAfter) : null
 }
 
 /** Never says which of the two is wrong: that would tell who has an account. */
@@ -28,7 +34,7 @@ export function loginErrorMessage(error: AuthClientError): string {
 }
 
 export function isExistingAccount(error: AuthClientError): boolean {
-  return error.code?.startsWith("USER_ALREADY_EXISTS") ?? false
+  return error.code === "USER_ALREADY_EXISTS"
 }
 
 export function registerErrorMessage(error: AuthClientError): string {

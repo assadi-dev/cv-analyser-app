@@ -1,5 +1,4 @@
-import { headersStructureFromSession } from "@/lib/apiCall"
-import { auth } from "@/lib/auth"
+import { withApiSession } from "@/lib/api-session/with-api-session"
 import { NextRequest, NextResponse } from "next/server"
 import { ApiRequestError, apiExternal } from "@/lib/api"
 import { chatStreamDecoder } from "@/app/api/chat/schema"
@@ -8,11 +7,6 @@ export const dynamic = "force-dynamic"
 
 export const POST = async (req: NextRequest) => {
     try {
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-        const options = await headersStructureFromSession(session)
-
         // Read the body once: a Request body is a stream and cannot be
         // consumed twice.
         const parsedBody = chatStreamDecoder.temporary_chat_stream_input(
@@ -26,10 +20,8 @@ export const POST = async (req: NextRequest) => {
             )
         }
 
-        const res = await apiExternal.postStream(
-            "/api/v1/chat/stream-chat-anonymously",
-            parsedBody.data,
-            options,
+        const res = await withApiSession(req.headers, (options) =>
+            apiExternal.postStream("/api/v1/chat/stream-chat-anonymously", parsedBody.data, options),
         )
 
         return new NextResponse(res.body, {

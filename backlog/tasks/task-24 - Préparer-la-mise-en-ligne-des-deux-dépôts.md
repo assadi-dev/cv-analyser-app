@@ -4,7 +4,7 @@ title: Préparer la mise en ligne des deux dépôts
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-28T00:44:14Z'
+updated_date: '2026-12-28T03:07:14Z'
 labels:
   - config
   - api
@@ -38,3 +38,9 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 - [ ] #6 Le sort des anciens comptes LinkedIn est décidé
 - [ ] #7 La licence du son de réussite est vérifiée
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Vu dans TASK-27 : le Procfile de l'API lance uvicorn avec --forwarded-allow-ips="*", qui prend la première adresse de X-Forwarded-For. Un visiteur peut l'écrire lui-même et échapper à la limite de tentatives. À restreindre au mandataire de l'hébergeur. Côté web, better-auth n'accepte qu'une adresse unique dans X-Forwarded-For, ou exige advanced.ipAddress.trustedProxies. WEB_SERVER_KEY est à régler sur les deux services.
+<!-- SECTION:NOTES:END -->

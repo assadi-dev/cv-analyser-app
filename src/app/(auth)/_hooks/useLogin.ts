@@ -34,7 +34,7 @@ export function useLogin(destination: Route) {
   const onSubmit = form.handleSubmit(async (values) => {
     setRefusal(null)
     try {
-      const { error } = await signIn.email(values)
+      const { error } = await signIn.api(values)
       if (error) throw error
       useRememberMeStore.getState().setRememberMe(values.rememberMe)
       setIsLeaving(true)

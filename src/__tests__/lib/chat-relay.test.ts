@@ -1,8 +1,9 @@
 import { expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 
-vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: vi.fn(async () => ({})) } } }))
-vi.mock("@/lib/apiCall", () => ({ headersStructureFromSession: vi.fn(async () => ({ headers: {} })) }))
+vi.mock("@/lib/api-session/with-api-session", () => ({
+  withApiSession: (_: Headers, call: (options: object) => unknown) => call({ headers: {} }),
+}))
 
 import { POST } from "@/app/api/ia/chat/stream/route"
 

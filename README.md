@@ -21,7 +21,7 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 - **Tailwind CSS v4** and **shadcn/ui** components built on **Base UI**
 - **TanStack Query** for server data, **Zustand** for client state, **nuqs** for the URL
 - **react-hook-form** and **zod** for forms
-- **better-auth** and **Drizzle ORM** on PostgreSQL for accounts
+- **better-auth** and **Drizzle ORM** on PostgreSQL for the sessions of the browser. The accounts and passwords are in the API
 - **Motion** for animations, **dnd-kit** for the board
 - **Vitest** and Testing Library
 
@@ -34,7 +34,7 @@ You need Node.js 24 or later, PostgreSQL, and the API running (see its README).
 ```bash
 npm install
 cp .env.local.example .env   # then fill it in
-npm run db:migrate           # creates the better-auth tables
+npm run db:migrate           # creates the tables of the sessions
 npm run dev                  # http://localhost:3000
 ```
 
@@ -43,12 +43,12 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_API_URL` | Address of the API, `http://localhost:8000` in development |
 | `NEXT_PUBLIC_APP_URL` | Address of this app, `http://localhost:3000` in development |
 | `DATABASE_URL` | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Secret that signs the sessions |
+| `BETTER_AUTH_SECRET` | Secret that signs the sessions and encrypts the tokens of the API |
 | `BETTER_AUTH_URL` | Address of this app |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
-| `NEXT_PUBLIC_ENCRYPTION_KEY` | Public key, in PEM format, that encrypts the profile sent to the API at sign-up and Google sign-in. Its private key stays with the API, which creates the pair with `generate_secret.py` |
+| `WEB_SERVER_KEY` | Same value as in the API, 32 characters at least. The API then limits the sign-in attempts of each visitor, not those of the whole site. Optional in development |
 
-`.env` is ignored by git. Never put the private key in a `NEXT_PUBLIC_` variable: the browser receives those.
+`.env` is ignored by git. Never put a secret in a `NEXT_PUBLIC_` variable: the browser receives those.
 
 ## Commands
 
@@ -63,7 +63,17 @@ npm run dev                  # http://localhost:3000
 | `npm run db:migrate` | Applies the migrations |
 | `npm run db:studio` | Opens Drizzle Studio |
 
-Drizzle only manages the better-auth tables. The other tables belong to the API and its Alembic migrations.
+Drizzle only manages the better-auth tables and `api_sessions`. The other tables belong to the API and its Alembic migrations.
+
+## Authentication
+
+The API decides who the user is; better-auth only keeps the session of the browser (`src/lib/auth.ts`, `src/lib/api-session/`).
+
+- Signing up and signing in go through this server, which asks the API and keeps the tokens it gives, encrypted, in `api_sessions`. The browser never receives them.
+- With Google, better-auth runs the exchange and the API checks the proof before anything is written here.
+- In a route, call the API with `relay`, or with `withApiSession` for a stream. It renews the token when needed, once for all the calls, and closes the web session when the API has closed its own.
+- Do not turn on better-auth's `cookieCache`: a revoked session would stay open until the cache expires.
+- `TEST_DATABASE_URL=<a migrated database> npm test` also runs the tests of the renewal lock, which need PostgreSQL.
 
 ## Structure
 

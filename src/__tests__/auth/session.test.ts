@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ApiRequestError, api } from "@/lib/api"
-import { headersStructureFromSession } from "@/lib/apiCall"
 import { HOME_PATH, loginUrl, safePath } from "@/lib/login-url"
 
 describe("safePath", () => {
@@ -58,11 +57,5 @@ describe("a 401 from the API", () => {
     answer(null)
     await Promise.allSettled([api.get("/a"), api.get("/b"), api.get("/c")])
     expect(assign).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe("the routes of the app", () => {
-  it("answer 401, not 500, once the session is over", async () => {
-    await expect(headersStructureFromSession(null)).rejects.toMatchObject({ status: 401 })
   })
 })

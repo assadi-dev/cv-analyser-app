@@ -2,10 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 
-const { getSession, get, put, remove, file } = vi.hoisted(() => ({ getSession: vi.fn(), get: vi.fn(), put: vi.fn(), remove: vi.fn(), file: vi.fn() }))
-vi.mock("@/lib/auth", () => ({ auth: { api: { getSession } } }))
+const { withApiSession, get, put, remove, file } = vi.hoisted(() => ({ withApiSession: vi.fn(), get: vi.fn(), put: vi.fn(), remove: vi.fn(), file: vi.fn() }))
+vi.mock("@/lib/api-session/with-api-session", () => ({ withApiSession }))
 vi.mock("@/lib/api", async (original) => ({ ...(await original<object>()), apiExternal: { get, put, delete: remove, file } }))
-vi.mock("@/lib/apiCall", () => ({ headersStructureFromSession: async () => ({ headers: { Authorization: "Bearer t" } }) }))
 
 import { ApiRequestError } from "@/lib/api"
 import * as goalRoute from "@/app/api/(goal)/goal/route"
@@ -17,12 +16,12 @@ const valid = { applications_target: 4, period: "week", score_target: 80, durati
 
 beforeEach(() => {
   vi.resetAllMocks()
-  getSession.mockResolvedValue({ user: { api: { token: "t" } } })
+  withApiSession.mockImplementation((_, call) => call({ headers: { Authorization: "Bearer t" } }))
 })
 
 describe("relay to the API", () => {
   it("refuses a visitor without calling the API", async () => {
-    getSession.mockResolvedValue(null)
+    withApiSession.mockRejectedValue(new ApiRequestError(401, "UNAUTHORIZED", "x"))
     expect((await getApplications(request("/api/stats/applications"))).status).toBe(401)
     expect(get).not.toHaveBeenCalled()
   })

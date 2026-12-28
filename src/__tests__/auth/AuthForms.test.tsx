@@ -4,11 +4,10 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 
-const { signInEmail, signInSocial, signUpEmail, syncProfile, replace, toastError } = vi.hoisted(() => ({
-  signInEmail: vi.fn(),
+const { signInApi, signInSocial, signUpApi, replace, toastError } = vi.hoisted(() => ({
+  signInApi: vi.fn(),
   signInSocial: vi.fn(),
-  signUpEmail: vi.fn(),
-  syncProfile: vi.fn(),
+  signUpApi: vi.fn(),
   replace: vi.fn(),
   toastError: vi.fn(),
 }))
@@ -27,11 +26,9 @@ const { stored } = vi.hoisted(() => {
   return { stored }
 })
 vi.mock("@/lib/auth-client", () => ({
-  signIn: { email: signInEmail, social: signInSocial },
-  signUp: { email: signUpEmail },
+  signIn: { api: signInApi, social: signInSocial },
+  signUp: { api: signUpApi },
 }))
-vi.mock("@/lib/security", () => ({ sendEncryptedCredentials: vi.fn(async (data) => data) }))
-vi.mock("@/app/(auth)/helper", () => ({ syncProfile }))
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ success: vi.fn(), error: toastError }) }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/login" }))
 
@@ -50,9 +47,9 @@ beforeEach(() => {
   vi.clearAllMocks()
   stored.clear()
   useRememberMeStore.setState({ rememberMe: false })
-  signInEmail.mockResolvedValue({ error: null })
+  signInApi.mockResolvedValue({ error: null })
   signInSocial.mockResolvedValue({ error: null })
-  signUpEmail.mockResolvedValue({ error: null })
+  signUpApi.mockResolvedValue({ error: null })
 })
 
 describe("login", () => {
@@ -74,7 +71,7 @@ describe("login", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Rester connecté" }))
     await send()
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/candidatures"))
-    expect(signInEmail).toHaveBeenCalledWith({ email: "camille@example.com", password: "Exemple2026", rememberMe: true })
+    expect(signInApi).toHaveBeenCalledWith({ email: "camille@example.com", password: "Exemple2026", rememberMe: true })
   })
 
   it("never leaves for another site", async () => {
@@ -100,11 +97,11 @@ describe("login", () => {
     expect(email()).toHaveAccessibleDescription("Indiquez une adresse e-mail valide.")
     expect(email()).toBeInvalid()
     expect(password()).toHaveAccessibleDescription("Indiquez votre mot de passe.")
-    expect(signInEmail).not.toHaveBeenCalled()
+    expect(signInApi).not.toHaveBeenCalled()
   })
 
   it("does not say which of the two is wrong, and keeps the address", async () => {
-    signInEmail.mockResolvedValue({ error: { status: 401, code: "INVALID_EMAIL_OR_PASSWORD" } })
+    signInApi.mockResolvedValue({ error: { status: 401, code: "INVALID_EMAIL_OR_PASSWORD" } })
     show(<LoginPage />)
     await send()
     const alert = await screen.findByRole("alert")
@@ -115,7 +112,7 @@ describe("login", () => {
   })
 
   it("does not blame the password when the server is down", async () => {
-    signInEmail.mockRejectedValue(new TypeError("Failed to fetch"))
+    signInApi.mockRejectedValue(new TypeError("Failed to fetch"))
     show(<LoginPage />)
     await send()
     expect(await screen.findByRole("alert")).toHaveTextContent(/Le serveur ne répond pas/)
@@ -164,8 +161,7 @@ describe("registration", () => {
     expect(terms()).toBeChecked()
     await userEvent.type(email(), "{Enter}")
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"))
-    expect(signUpEmail).toHaveBeenCalledWith({ email: "marie@example.com", password: "Exemple2026", name: "Marie Claire Du Pont" })
-    expect(syncProfile).toHaveBeenCalledWith(expect.objectContaining({ first_name: "Marie Claire", last_name: "Du Pont" }))
+    expect(signUpApi).toHaveBeenCalledWith({ email: "marie@example.com", password: "Exemple2026", firstName: "Marie Claire", lastName: "Du Pont" })
   })
 
   it("ticks the rules as the password is typed", async () => {
@@ -188,7 +184,7 @@ describe("registration", () => {
       "Indiquez votre prénom.", "Indiquez votre nom.", "Indiquez une adresse e-mail valide.",
       "Complétez le mot de passe.", "Acceptez les conditions pour créer votre compte.",
     ]) expect(screen.getByText(message)).toBeInTheDocument()
-    expect(signUpEmail).not.toHaveBeenCalled()
+    expect(signUpApi).not.toHaveBeenCalled()
   })
 
   it("goes to the terms when they are all that is missing", async () => {
@@ -211,36 +207,28 @@ describe("registration", () => {
     expect(screen.getByRole("link", { name: /politique de confidentialité/ })).toHaveAttribute("href", "/confidentialite")
   })
 
-  it("leads to the login page when the address is taken, without telling the API", async () => {
-    signUpEmail.mockResolvedValue({ error: { status: 422, code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" } })
+  it("leads to the login page when the address is taken", async () => {
+    signUpApi.mockResolvedValue({ error: { status: 409, code: "USER_ALREADY_EXISTS" } })
     show(<RegisterPage />)
     await fill()
     await userEvent.click(submit())
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent("Un compte existe déjà avec cette adresse.")
     expect(within(alert).getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/login")
-    expect(syncProfile).not.toHaveBeenCalled()
   })
 
   it.each([
-    [{ status: 422, code: "INVALID_EMAIL", message: "Invalid email" }, /n'a pas pu être créé/],
+    [{ status: 422, code: "INVALID_ACCOUNT" }, /n'a pas pu être créé/],
     [{ status: 500 }, /n'a pas pu être créé/],
-    [{ status: 429 }, /Trop d'essais/],
+    [{ status: 429 }, /Trop d'essais. Patientez une minute/],
+    [{ status: 429, code: "TOO_MANY_ATTEMPTS", retryAfter: 601 }, /Trop d'essais. Patientez 11 minutes/],
   ])("does not mistake another error for a taken address (%o)", async (error, message) => {
-    signUpEmail.mockResolvedValue({ error })
+    signUpApi.mockResolvedValue({ error })
     show(<RegisterPage />)
     await fill()
     await userEvent.click(submit())
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent(message)
     expect(alert).not.toHaveTextContent(/existe déjà/)
-  })
-
-  it("still opens the dashboard when the API cannot be told the names", async () => {
-    syncProfile.mockRejectedValue(new Error("down"))
-    show(<RegisterPage />)
-    await fill()
-    await userEvent.click(submit())
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"))
   })
 })

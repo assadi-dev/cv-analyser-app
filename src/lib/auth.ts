@@ -1,22 +1,25 @@
 /**
  * better-auth configuration — uses Drizzle ORM adapter with PostgreSQL.
  *
- * Auth tables (user, session, account, verification) are managed by
- * better-auth via the Drizzle adapter and live in the shared PostgreSQL DB.
+ * better-auth only keeps the session of the browser. The accounts, passwords
+ * included, belong to the API (decision-18): see lib/api-session.
  *
- * Business tables (candidatures, analyses, cvs…) are managed by
- * the FastAPI/SQLAlchemy backend on the same database.
+ * Its tables (user, session, account, verification) live in the PostgreSQL
+ * database shared with the API, which manages the business tables.
  */
 
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { nextCookies } from "better-auth/next-js"
+import { google } from "better-auth/social-providers"
 import { db } from "@/db/client"
 import * as schema from "@/db/schema"
-import { customSession, username } from "better-auth/plugins"
-import { nextCookies } from "better-auth/next-js"
-import { APIError } from "better-auth/api"
-import { dataToEncryption, sendEncryptedCredentials } from "./security"
-import { removeApiAccount, syncProfile } from "@/app/(auth)/helper"
+import { GOOGLE_PROOF, admitIdentity, apiAccounts } from "./api-session/auth-plugin"
+
+const googleApp = {
+  clientId: process.env.GOOGLE_CLIENT_ID!,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+}
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
@@ -29,70 +32,35 @@ export const auth = betterAuth({
 
   }),
 
-  // ── Email / password ──────────────────────────────────────────────────────
-  emailAndPassword: {
-    enabled: true,
-    requireEmailVerification: false, // Personal app — skip email verification
-  },
+  // No `emailAndPassword`: the endpoints of `apiAccounts` replace it.
+  // `nextCookies` has to stay the last one.
+  plugins: [apiAccounts(), nextCookies()],
 
-  plugins: [
-    username(), nextCookies(),
-    customSession(
-      async ({ session, user }) => {
-        const { token, expires_at } = await exchangeToken(user)
-        return {
-          ...session,
-          user: {
-            ...user,
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            image: user.image,
-            api: {
-              token: token,
-              expires_at: expires_at,
-            }
-          },
-        }
-      }
-    )
-
-
+  // These would change the user here without the API knowing about it.
+  disabledPaths: [
+    "/link-social", "/unlink-account", "/update-user", "/change-email",
+    "/change-password", "/verify-password", "/request-password-reset", "/reset-password",
   ],
 
   // ── OAuth providers ───────────────────────────────────────────────────────
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    },
-  },
-
-  // ── Account deletion ──────────────────────────────────────────────────────
-  // better-auth only knows its own tables (user, session, account); everything
-  // the user created lives in FastAPI. That side goes first: if it fails, the
-  // error aborts the deletion and the account stays whole, so the user can try
-  // again. The other order would leave data nobody can reach or remove anymore.
-  user: {
-    deleteUser: {
-      enabled: true,
-      beforeDelete: async (user) => {
-        const { token } = await exchangeToken(user)
-        if (!token) {
-          throw new APIError("BAD_GATEWAY", {
-            message: "Impossible de joindre le serveur pour supprimer vos données.",
-          })
-        }
-        try {
-          await removeApiAccount(token)
-        } catch (error) {
-          console.error("[auth] FastAPI account removal failed", error)
-          throw new APIError("BAD_GATEWAY", {
-            message: "La suppression de vos données a échoué. Votre compte n'a pas été supprimé.",
-          })
-        }
+      ...googleApp,
+      getUserInfo: async (tokens) => {
+        const info = await google(googleApp).getUserInfo(tokens)
+        return info && { ...info, data: { ...info.data, [GOOGLE_PROOF]: tokens.idToken } }
       },
     },
+  },
+  account: {
+    // `admitIdentity` runs first: only the API decides whether Google may open
+    // an account that already exists.
+    accountLinking: { trustedProviders: ["google"], requireLocalEmailVerified: false },
+  },
+
+  user: {
+    validateUserInfo: admitIdentity,
+    deleteUser: { enabled: true },
   },
 
   // ── Session ───────────────────────────────────────────────────────────────
@@ -105,31 +73,3 @@ export const auth = betterAuth({
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ],
 })
-
-
-
-export const exchangeToken = async (user: any) => {
-  // Token exchange with FastAPI — one call, then FastAPI is autonomous
-  let token = null
-  let expires_at = null
-  const [firstName = "", ...lastName] = (user.name ?? "").trim().split(/\s+/)
-  const encryptedData = await sendEncryptedCredentials({
-    email: user.email,
-    first_name: firstName,
-    last_name: lastName.join(" "),
-    auth_provider: "email",
-  })
-
-
-  if (encryptedData) {
-    const response = await syncProfile(encryptedData)
-    token = response?.token
-    expires_at = response?.expires_at
-  }
-
-  return {
-    token,
-    expires_at,
-  }
-
-}

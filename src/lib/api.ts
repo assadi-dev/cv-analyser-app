@@ -142,6 +142,7 @@ export async function apiExternalFetch<T>(
       errorData.error.code,
       errorData.error.message,
       errorData.request_id,
+      errorData.error.context,
     )
   }
 
