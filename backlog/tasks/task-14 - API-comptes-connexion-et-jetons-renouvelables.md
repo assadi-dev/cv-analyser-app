@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:11:56Z'
-updated_date: '2026-12-28T00:52:00Z'
+updated_date: '2026-12-28T01:04:02Z'
 labels:
   - api
   - securite
@@ -35,11 +35,10 @@ Choix validés : outils intégrés de FastAPI, `pwdlib` (Argon2) et `PyJWT` à l
 - [x] #3 Une inscription avec un e-mail déjà connu est refusée, même si ce compte n'a pas encore de mot de passe
 - [x] #4 Le jeton de renouvellement est enregistré haché et remplacé à chaque usage ; réutiliser un ancien jeton ferme la session concernée
 - [x] #5 Une déconnexion ferme la session d'un seul appareil, et une autre route ferme toutes les sessions du compte
-- [x] #6 Chaque session garde le client d'origine, web ou mobile, et un client inconnu est refusé
-- [x] #7 Les tentatives de connexion répétées sont limitées
-- [x] #8 L'erreur de connexion est la même, que l'e-mail soit connu ou non
-- [x] #9 Les clés des services d'IA déjà enregistrées restent lisibles
-- [x] #10 Des tests couvrent chaque refus : mauvais mot de passe, jeton expiré, falsifié, révoqué ou réutilisé
+- [x] #6 Les tentatives de connexion répétées sont limitées
+- [x] #7 L'erreur de connexion est la même, que l'e-mail soit connu ou non
+- [x] #8 Les clés des services d'IA déjà enregistrées restent lisibles
+- [x] #9 Des tests couvrent chaque refus : mauvais mot de passe, jeton expiré, falsifié, révoqué ou réutilisé
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -62,6 +61,8 @@ Validation : 626 tests passent, dont 36 nouveaux par de vraies requêtes HTTP. L
 Après une déconnexion, un jeton d'accès déjà délivré reste valable 15 minutes au plus.
 
 Le fichier tests/integration/test_accounts.py est ignoré par le .gitignore de l'API : l'ajouter avec `git add -f`.
+
+28 décembre 2026 : le `client_id` demandé à l'inscription et à la connexion est retiré à la demande de l'utilisateur, car rien ne le lisait. Son critère (n° 6 à l'origine) est supprimé, et la migration b7e3d15f9a42 retire la colonne. 625 tests passent, dont 35 sur les comptes.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -69,5 +70,5 @@ Le fichier tests/integration/test_accounts.py est ignoré par le .gitignore de l
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 L'API gère les comptes et les sessions pour le web et le mobile : register, login, refresh, logout et logout-all, avec un jeton d'accès de 15 minutes et un jeton de renouvellement de 30 jours à usage unique. PyJWT et Argon2 remplacent python-jose, passlib et bcrypt. La connexion ne contourne plus le mot de passe, et les tentatives répétées sont limitées.
 
-Reste à faire : la base locale doit recevoir la migration a94c0e6d1b27 (nouvelle table auth_sessions) avant TASK-27. L'ancien /auth/token fonctionne toujours ; la faille est fermée par TASK-28. La limite de tentatives est en mémoire, à déplacer si l'API tourne en plusieurs processus.
+Reste à faire : la base locale doit recevoir la migration b7e3d15f9a42. L'ancien /auth/token fonctionne toujours ; la faille est fermée par TASK-28. La limite de tentatives est en mémoire, à déplacer si l'API tourne en plusieurs processus.
 <!-- SECTION:FINAL_SUMMARY:END -->

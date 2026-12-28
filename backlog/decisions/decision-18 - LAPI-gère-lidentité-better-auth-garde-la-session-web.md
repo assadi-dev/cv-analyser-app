@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-28T01:04:02Z'
 id: decision-18
 title: L'API gère l'identité, better-auth garde la session web
 date: '2026-12-28T00:44:14Z'
@@ -15,7 +16,7 @@ Deux systèmes gèrent l'identité : better-auth (table `user`) et l'API (table 
 <!-- SECTION:DECISION:BEGIN -->
 - L'API est la seule à gérer les comptes, les mots de passe, la vérification de Google et les sessions, avec les outils intégrés de FastAPI, `pwdlib` (Argon2) et `PyJWT`.
 - Elle délivre un jeton d'accès de 15 minutes et un jeton de renouvellement de 30 jours, remplacé à chaque usage et révocable appareil par appareil.
-- La connexion se fait par e-mail et mot de passe, ou par Google (OpenID Connect). Un `client_id` sans secret indique si la session vient du web ou du mobile ; ce n'est pas une protection.
+- La connexion se fait par e-mail et mot de passe, ou par Google (OpenID Connect).
 - Sur le web, better-auth ne garde que la session du navigateur, au moyen d'une extension maison. Les jetons de l'API restent côté serveur.
 - Le mobile appelle l'API directement, sans better-auth.
 <!-- SECTION:DECISION:END -->
@@ -37,6 +38,7 @@ Deux systèmes gèrent l'identité : better-auth (table `user`) et l'API (table 
 - better-auth signe les jetons et l'API les vérifie, ou l'API lit la table `session` : le mobile dépendrait du site.
 - FastAPI Users : en mode maintenance, sans jeton de renouvellement.
 - Un `client_id` avec secret : il identifie une application, pas une personne, et ne peut pas rester secret sur un téléphone.
+- Un `client_id` sans secret, pour distinguer le web du mobile : ajouté puis retiré le 28 décembre 2026, rien ne le lisait. À reprendre si le mobile en a besoin.
 - Un serveur OAuth2 complet : utile seulement pour des applications tierces.
 <!-- SECTION:ALTERNATIVES:END -->
 
