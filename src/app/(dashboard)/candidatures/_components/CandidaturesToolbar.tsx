@@ -41,7 +41,9 @@ export function CandidaturesToolbar({ params }: { params: CandidaturesParams }) 
         />
       </InputGroup>
 
+      {/* A fixed id: the one Base UI generates sometimes differs between the server and the browser. */}
       <Select<ContractType | typeof ALL>
+        id="candidatures-contract"
         items={CONTRACT_OPTIONS}
         value={params.contract ?? ALL}
         onValueChange={(value) => params.setContract(value === ALL ? null : value)}
@@ -57,7 +59,7 @@ export function CandidaturesToolbar({ params }: { params: CandidaturesParams }) 
       </Select>
 
       {params.view === "list" && (
-        <Select items={SORT_OPTIONS} value={params.sort} onValueChange={(sort) => sort && params.setSort(sort)}>
+        <Select id="candidatures-sort" items={SORT_OPTIONS} value={params.sort} onValueChange={(sort) => sort && params.setSort(sort)}>
           <SelectTrigger aria-label="Trier" className="w-auto max-sm:flex-1">
             <SelectValue />
           </SelectTrigger>
