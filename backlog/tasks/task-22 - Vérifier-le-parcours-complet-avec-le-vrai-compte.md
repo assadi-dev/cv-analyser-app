@@ -4,7 +4,7 @@ title: Vérifier le parcours complet avec le vrai compte
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:01Z'
-updated_date: '2026-12-28T00:12:26Z'
+updated_date: '2026-12-28T00:44:14Z'
 labels:
   - front
   - api
@@ -12,9 +12,9 @@ milestone: m-0
 dependencies:
   - TASK-12
   - TASK-13
-  - TASK-14
   - TASK-16
   - TASK-17
+  - TASK-28
 priority: high
 type: task
 ordinal: 22000

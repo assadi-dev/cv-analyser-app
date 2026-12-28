@@ -4,11 +4,13 @@ title: Compléter la notice d'installation des deux dépôts
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:00Z'
+updated_date: '2026-12-28T00:44:14Z'
 labels:
   - docs
 milestone: m-0
 dependencies:
   - TASK-16
+  - TASK-28
 priority: medium
 type: docs
 ordinal: 20000
@@ -17,7 +19,7 @@ ordinal: 20000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Une installation neuve est possible, mais en devinant plusieurs étapes. Il manque NEXT_PUBLIC_ENCRYPTION_KEY dans .env.local.example. Le README de l'API ne parle ni de generate_secret.py, ni des langues de Tesseract, ni d'Ollama. Son .env.example contient des variables BETTER_AUTH que l'API ne lit pas. description.md est dépassé.
+Une installation neuve est possible, mais en devinant plusieurs étapes. Le README de l'API ne parle ni des langues de Tesseract, ni d'Ollama. Les fichiers d'exemple ne correspondent pas aux variables lues par le code ; celles de l'authentification changent avec TASK-28. description.md est dépassé.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
