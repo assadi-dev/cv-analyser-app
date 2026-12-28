@@ -4,7 +4,7 @@ title: Permettre de réinitialiser un mot de passe oublié
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-28T00:44:14Z'
+updated_date: '2026-12-28T22:37:31Z'
 labels:
   - api
   - front
@@ -12,6 +12,7 @@ labels:
 milestone: m-0
 dependencies:
   - TASK-27
+  - TASK-40
 priority: medium
 type: feature
 ordinal: 25000
