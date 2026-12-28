@@ -51,6 +51,13 @@ function getSound(): HTMLAudioElement {
   return sound
 }
 
+/** From the start, whether the sound is on or off: what the settings let the user hear. */
+export function playSuccessSound(): Promise<void> {
+  const audio = getSound()
+  audio.currentTime = 0
+  return audio.play()
+}
+
 const hasSound = (status: CandidatureStatus) =>
   status === "accepted" && useCandidatureSettingsStore.getState().isSoundOn
 
@@ -69,10 +76,8 @@ export async function celebrate(status: CandidatureStatus): Promise<void> {
   if (options.length === 0) return
 
   if (hasSound(status)) {
-    const audio = getSound()
-    audio.currentTime = 0
     // The browser refuses to play before the first gesture on the page: nothing to do about it.
-    audio.play().catch(() => undefined)
+    playSuccessSound().catch(() => undefined)
   }
 
   const shoot = await loadConfetti()

@@ -3,8 +3,8 @@
 import { useState } from "react"
 import type { BoardCard } from "@/types"
 
-/** The candidatures ticked among those on screen: one that leaves the screen is no longer ticked. */
-export function useCardSelection(cards: BoardCard[]) {
+/** The rows ticked among those on screen: one that leaves the screen is no longer ticked. */
+export function useCardSelection<Row extends { id: string } = BoardCard>(cards: Row[]) {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set())
   const selected = cards.filter((card) => ids.has(card.id))
 

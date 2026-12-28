@@ -8,10 +8,11 @@ import type { SettingsSectionId, UnsavedSections } from "../_types"
 import { AboutSection } from "./AboutSection"
 import { AccountSection } from "./AccountSection"
 import { AnalysisSettingsCard } from "./AnalysisSettingsCard"
-import { ApplicationsSection } from "./ApplicationsSection"
 import { CvsSection } from "./cv/CvsSection"
+import { EffectsSection } from "./EffectsSection"
 import { AiServiceSettingsForm } from "./forms/AiServiceSettingsForm"
 import { ProfilForm } from "./forms/ProfilForm"
+import { JobBoardsCard } from "./job-boards/JobBoardsCard"
 
 interface SettingsSectionsProps {
   section: SettingsSectionId
@@ -42,7 +43,9 @@ export function SettingsSections({ section, profil, allowLocal, onUnsavedChange 
         </>
       )
     case "applications":
-      return <ApplicationsSection />
+      return <JobBoardsCard />
+    case "effects":
+      return <EffectsSection />
     case "account":
       return <AccountSection email={profil.email} />
     case "about":

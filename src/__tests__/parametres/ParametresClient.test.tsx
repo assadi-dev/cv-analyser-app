@@ -337,12 +337,6 @@ describe("the analyses", () => {
 })
 
 describe("the candidatures", () => {
-  it("keeps the sound in this browser", async () => {
-    show("applications")
-    await userEvent.click(await screen.findByRole("switch", { name: "Son de réussite" }))
-    expect(useCandidatureSettingsStore.getState()).toMatchObject({ isSoundOn: false })
-  })
-
   it("marks a job board as a favorite", async () => {
     show("applications")
     expect(await screen.findByRole("button", { name: "Favori : Indeed" })).toHaveAttribute("aria-pressed", "true")
@@ -392,12 +386,45 @@ describe("the candidatures", () => {
     await waitFor(() => expect(asked()).toBe("/api/job-boards/search?q=ind&sort=created_at&page=1&page_size=4"))
   })
 
+  it("adds the ticked job boards to the favorites", async () => {
+    show("applications")
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Tout sélectionner sur la page" }))
+    expect(screen.getByText("2 job boards sélectionnés")).toBeInTheDocument()
+    await press("Ajouter aux favoris")
+    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/indeed", { is_favorite: true })
+    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/monster", { is_favorite: true })
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Sélection" })).not.toBeInTheDocument())
+  })
+
+  it("deletes the ticked job boards once confirmed", async () => {
+    show("applications")
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Sélectionner Indeed" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Monster" }))
+    await press("Supprimer la sélection")
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Supprimer 2 job boards ?")
+    expect(api.delete).not.toHaveBeenCalled()
+    await press("Supprimer")
+    expect(api.delete.mock.calls.map(([path]) => path)).toEqual(["/api/job-boards/indeed", "/api/job-boards/monster"])
+  })
+
   it("deletes a job board once confirmed", async () => {
     show("applications")
     await press("Supprimer Monster")
     expect(api.delete).not.toHaveBeenCalled()
     await press("Supprimer")
     expect(api.delete).toHaveBeenCalledWith("/api/job-boards/monster")
+  })
+})
+
+describe("the effects", () => {
+  it("plays the sound on demand, even turned off, and keeps the choice", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue()
+    show("effects")
+    await userEvent.click(await screen.findByRole("switch", { name: "Son de réussite" }))
+    expect(useCandidatureSettingsStore.getState()).toMatchObject({ isSoundOn: false })
+    await press("Écouter")
+    expect(play).toHaveBeenCalledTimes(1)
+    play.mockRestore()
   })
 })
 

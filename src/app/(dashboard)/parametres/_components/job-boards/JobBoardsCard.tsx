@@ -5,17 +5,20 @@ import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Star, Trash2 } from "l
 import type { JobBoard, JobBoardSort } from "@/api/job-boards.api"
 import { LoadError } from "@/components/layout/LoadError"
 import { Button } from "@/components/ui/Button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { JobBoardLogo } from "@/components/ui/job-board-logo"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRetry } from "@/hooks/useRetry"
 import { cn } from "@/lib/utils"
-import { useFavoriteJobBoard } from "../../_hooks/useFavoriteJobBoard"
+import { useCardSelection } from "../../../candidatures/_hooks/useCardSelection"
+import { useFavoriteJobBoards } from "../../_hooks/useFavoriteJobBoards"
 import { useJobBoardSearch } from "../../_hooks/useJobBoardSearch"
 import { SettingsCard } from "../SettingsCard"
-import { DeleteJobBoardModal } from "./DeleteJobBoardModal"
+import { DeleteJobBoardsModal } from "./DeleteJobBoardsModal"
 import { JobBoardFormModal } from "./JobBoardFormModal"
+import { JobBoardsSelectionBar } from "./JobBoardsSelectionBar"
 
 const SORT_OPTIONS: { value: JobBoardSort; label: string }[] = [
   { value: "name", label: "Nom (A à Z)" },
@@ -27,14 +30,30 @@ export function JobBoardsCard() {
     useJobBoardSearch()
   const jobBoards = result?.items ?? []
   const { zoneRef, retry } = useRetry<HTMLDivElement>(refetch)
-  const favorite = useFavoriteJobBoard()
+  const favorite = useFavoriteJobBoards()
+  const selection = useCardSelection(jobBoards)
   /** `null`: the form of a new one. `undefined`: no form. */
   const [edited, setEdited] = useState<JobBoard | null>()
-  const [deleted, setDeleted] = useState<JobBoard>()
+  const [deleted, setDeleted] = useState<JobBoard[]>()
 
   return (
     <div ref={zoneRef} tabIndex={-1} className="outline-none">
-      <SettingsCard title="Job boards" description="Les favoris apparaissent en premier quand vous ajoutez une candidature.">
+      <SettingsCard
+        title="Job boards"
+        description="Les favoris apparaissent en premier quand vous ajoutez une candidature."
+        action={
+          !isLoading &&
+          !isError && (
+            <Button variant="outline" data-add-job-board onClick={() => setEdited(null)}>
+              <Plus aria-hidden="true" />
+              {/* The words that do not fit beside the title on a phone stay in the name of the button. */}
+              <span>
+                Ajouter<span className="max-sm:sr-only"> un job board</span>
+              </span>
+            </Button>
+          )
+        }
+      >
         {isLoading ? (
           <div className="flex flex-col gap-3 pb-1">
             <Skeleton className="h-12" />
@@ -78,10 +97,36 @@ export function JobBoardsCard() {
                 {isSearching ? "Aucun job board ne correspond." : "Aucun job board pour le moment."}
               </p>
             ) : (
+              <div className="flex flex-col">
+              <JobBoardsSelectionBar
+                count={selection.selected.length}
+                isSaving={favorite.isPending}
+                onFavorite={() =>
+                  favorite.mutate(
+                    { boards: selection.selected, is_favorite: true },
+                    { onSuccess: () => selection.toggleAll(false) },
+                  )
+                }
+                onDelete={() => setDeleted(selection.selected)}
+              />
+              <label className="flex cursor-pointer items-center gap-3 border-b py-3 text-sm font-bold text-muted-foreground">
+                <Checkbox
+                  checked={selection.isAll}
+                  indeterminate={!selection.isAll && selection.selected.length > 0}
+                  onCheckedChange={selection.toggleAll}
+                />
+                Tout sélectionner sur la page
+              </label>
               <ul className="divide-y">
                 {jobBoards.map((board) => (
-                  <li key={board.id} className="flex items-center gap-3 py-2.5">
-                    <JobBoardLogo name={board.name} logo={board.logo} />
+                  <li key={board.id} className={cn("flex items-center gap-3 py-2.5", selection.has(board.id) && "bg-muted/50")}>
+                    <Checkbox
+                      aria-label={`Sélectionner ${board.name}`}
+                      checked={selection.has(board.id)}
+                      onCheckedChange={(checked) => selection.toggle(board.id, checked)}
+                    />
+                    {/* No room for it on a phone, beside the box and the three buttons. */}
+                    <JobBoardLogo name={board.name} logo={board.logo} className="max-sm:hidden" />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold wrap-anywhere">{board.name}</p>
                       {board.description && (
@@ -94,20 +139,21 @@ export function JobBoardsCard() {
                         size="icon-sm"
                         aria-label={`Favori : ${board.name}`}
                         aria-pressed={board.is_favorite}
-                        onClick={() => favorite.mutate({ id: board.id, is_favorite: !board.is_favorite })}
+                        onClick={() => favorite.mutate({ boards: [board], is_favorite: !board.is_favorite })}
                       >
                         <Star aria-hidden="true" className={cn(board.is_favorite && "fill-primary text-primary")} />
                       </Button>
                       <Button variant="ghost" size="icon-sm" aria-label={`Modifier ${board.name}`} onClick={() => setEdited(board)}>
                         <Pencil aria-hidden="true" />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${board.name}`} onClick={() => setDeleted(board)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${board.name}`} onClick={() => setDeleted([board])}>
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>
                   </li>
                 ))}
               </ul>
+              </div>
             )}
             {result && result.pages > 1 && (
               <nav aria-label="Pages des job boards" className="flex items-center justify-between gap-3">
@@ -136,16 +182,12 @@ export function JobBoardsCard() {
                 </Button>
               </nav>
             )}
-            <Button variant="outline" className="self-start max-sm:w-full" data-add-job-board onClick={() => setEdited(null)}>
-              <Plus aria-hidden="true" />
-              Ajouter un job board
-            </Button>
           </div>
         )}
       </SettingsCard>
 
       {edited !== undefined && <JobBoardFormModal board={edited} onClose={() => setEdited(undefined)} />}
-      {deleted && <DeleteJobBoardModal board={deleted} onClose={() => setDeleted(undefined)} />}
+      {deleted && <DeleteJobBoardsModal boards={deleted} onClose={() => setDeleted(undefined)} />}
     </div>
   )
 }

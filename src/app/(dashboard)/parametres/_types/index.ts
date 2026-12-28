@@ -1,4 +1,4 @@
-export const SECTIONS = ["profile", "cvs", "ai", "applications", "account", "about"] as const
+export const SECTIONS = ["profile", "cvs", "ai", "applications", "effects", "account", "about"] as const
 
 export type SettingsSectionId = (typeof SECTIONS)[number]
 
