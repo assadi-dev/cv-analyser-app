@@ -29,22 +29,24 @@ React Compiler memoizes components and hooks on its own: `useMemo`, `useCallback
 
 ## Setup
 
-You need Node.js 24 or later, PostgreSQL, and the API running (see its README).
+You need:
+
+- Node.js 24 or later;
+- the API, `cv-analyser-api`, cloned next to this repository and installed as its README says (Python, PostgreSQL, Tesseract, and Ollama if you want a local AI service).
 
 ```bash
+# 1. In cv-analyser-api: follow its README up to "Configuration"
+# 2. Here
 npm install
-cp .env.local.example .env   # then fill it in
-npm run db:migrate           # creates the tables of the sessions
-npm run dev                  # http://localhost:3000
+cp .env.local.example .env   # then fill it in: DATABASE_URL and BETTER_AUTH_SECRET at least
+npm run dev:all              # migrations of both sides, then the API and the app
 ```
 
-To run the API and the app together, with the migrations of both applied first:
+Then open http://localhost:3000, create an account, and choose an AI service when the dashboard asks for it. Import a CV (PDF) in Analyser and compare it with an offer.
 
-```bash
-npm run dev:all
-```
+`npm run dev:all` expects the API in `../cv-analyser-api` with its `.venv`; `API_DIR`, `API_PORT` and `APP_PORT` change that. Ctrl+C stops both servers. To run this app alone: `npm run db:migrate`, then `npm run dev`.
 
-It expects `cv-analyser-api` next to this repository, installed with its `.venv` (another place: `API_DIR=…`). Ctrl+C stops both servers.
+The two sides can use one database: Drizzle only manages the better-auth tables and `api_sessions`, Alembic the others.
 
 | Variable | Value |
 |---|---|
@@ -56,7 +58,7 @@ It expects `cv-analyser-api` next to this repository, installed with its `.venv`
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 | `WEB_SERVER_KEY` | Same value as in the API, 32 characters at least. The API then limits the sign-in attempts of each visitor, not those of the whole site. Optional in development |
 
-`.env` is ignored by git. Never put a secret in a `NEXT_PUBLIC_` variable: the browser receives those.
+`.env.local.example` names every variable. `.env` is ignored by git. Never put a secret in a `NEXT_PUBLIC_` variable: the browser receives those.
 
 ## Commands
 
@@ -72,8 +74,6 @@ It expects `cv-analyser-api` next to this repository, installed with its `.venv`
 | `npm run db:generate` | Writes a migration after a change in `src/db/schema.ts` |
 | `npm run db:migrate` | Applies the migrations |
 | `npm run db:studio` | Opens Drizzle Studio |
-
-Drizzle only manages the better-auth tables and `api_sessions`. The other tables belong to the API and its Alembic migrations.
 
 ## Authentication
 
