@@ -74,11 +74,11 @@ export function CandidaturesToolbar({ params }: { params: CandidaturesParams }) 
       <Segmented aria-label="Affichage" value={params.view} onValueChange={params.setView} className="bg-secondary sm:ml-auto sm:w-56">
         <SegmentedItem value="list" className="inline-flex items-center justify-center gap-2 px-3.5 text-[15px] max-sm:text-[15px]">
           <List className="size-4.5 shrink-0" aria-hidden="true" />
-          Liste
+          Tableau
         </SegmentedItem>
         <SegmentedItem value="board" className="inline-flex items-center justify-center gap-2 px-3.5 text-[15px] max-sm:text-[15px]">
           <Columns3 className="size-4.5 shrink-0" aria-hidden="true" />
-          Tableau
+          Kanban
         </SegmentedItem>
       </Segmented>
     </div>

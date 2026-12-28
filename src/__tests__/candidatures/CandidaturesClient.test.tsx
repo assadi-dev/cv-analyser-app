@@ -65,7 +65,7 @@ describe("the Candidatures page", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(2)
     expect(within(table).getByRole("button", { name: "Belvo" })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Tableau" }))
+    await userEvent.click(screen.getByRole("button", { name: "Kanban" }))
     expect(names("À envoyer")).toEqual(["Belvo"])
     expect(names("Envoyée")).toEqual([])
     expect(screen.getByRole("searchbox")).toHaveValue("dev")
