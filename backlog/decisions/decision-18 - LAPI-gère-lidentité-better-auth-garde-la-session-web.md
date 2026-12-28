@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-28T01:04:02Z'
+updated_date: '2026-12-28T02:32:33Z'
 id: decision-18
 title: L'API gère l'identité, better-auth garde la session web
 date: '2026-12-28T00:44:14Z'
@@ -19,6 +19,7 @@ Deux systèmes gèrent l'identité : better-auth (table `user`) et l'API (table 
 - La connexion se fait par e-mail et mot de passe, ou par Google (OpenID Connect).
 - Sur le web, better-auth ne garde que la session du navigateur, au moyen d'une extension maison. Les jetons de l'API restent côté serveur.
 - Le mobile appelle l'API directement, sans better-auth.
+- Un compte est retrouvé par son identifiant Google. Un compte existant avec le même e-mail n'est relié que si Google fait foi pour cette adresse (gmail.com ou domaine Workspace), et si le compte n'a pas de mot de passe ou que son e-mail est vérifié.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
