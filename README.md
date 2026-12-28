@@ -38,6 +38,14 @@ npm run db:migrate           # creates the tables of the sessions
 npm run dev                  # http://localhost:3000
 ```
 
+To run the API and the app together, with the migrations of both applied first:
+
+```bash
+npm run dev:all
+```
+
+It expects `cv-analyser-api` next to this repository, installed with its `.venv` (another place: `API_DIR=…`). Ctrl+C stops both servers.
+
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_API_URL` | Address of the API, `http://localhost:8000` in development |
@@ -55,6 +63,7 @@ npm run dev                  # http://localhost:3000
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Development server |
+| `npm run dev:all` | Migrations of both sides, then the API and the app |
 | `npm run build`, `npm start` | Production build, then server |
 | `npm test`, `npm run test:watch` | Tests |
 | `npm run test:coverage` | Tests with coverage |
