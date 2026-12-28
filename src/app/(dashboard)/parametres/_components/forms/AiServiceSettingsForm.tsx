@@ -5,7 +5,7 @@ import { AiServiceFields } from "@/components/ai-provider/AiServiceFields"
 import { ServiceStatusLine } from "@/components/ai-provider/ServiceStatusLine"
 import { Button } from "@/components/ui/Button"
 import { Form } from "@/components/ui/form"
-import type { AiSettingsState } from "../../_hooks/useAiSettings"
+import type { AiSettingsState } from "@/hooks/useAiSettings"
 import { SettingsCard } from "../SettingsCard"
 
 interface AiServiceSettingsFormProps {

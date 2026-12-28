@@ -81,7 +81,7 @@ beforeEach(() => {
   api.post.mockImplementation(async () => ({ ...OK, provider: user.ai_provider }) as never)
   api.put.mockImplementation(async (_path, body) => {
     const { ai_api_key, keep_ai_key, ...settings } = body as Record<string, unknown>
-    if ("ai_provider" in settings) Object.assign(user, settings, { has_ai_key: Boolean(ai_api_key || keep_ai_key), ai_configured: true })
+    if ("ai_provider" in settings) Object.assign(user, settings, { has_ai_key: Boolean(ai_api_key || keep_ai_key) })
     return { ...user } as never
   })
   api.patch.mockImplementation(async (_path, body) => body as never)
@@ -234,13 +234,10 @@ describe("the AI service", () => {
     expect(screen.getByRole("button", { name: "Tester la connexion" })).toBeInTheDocument()
   })
 
-  it("warns that another service erases the key, and asks for its own", async () => {
+  it("warns that another service erases the key", async () => {
     show("ai")
     await press(/^OpenAI/)
     expect(screen.getByText("OpenAI remplacera Mistral, dont la clé sera effacée.")).toBeInTheDocument()
-    await press("Enregistrer et tester")
-    expect(await screen.findByText("Collez votre clé API.")).toBeInTheDocument()
-    expect(api.put).not.toHaveBeenCalled()
     // Coming back finds the saved settings again.
     await press(/^Mistral/)
     expect(screen.getByText("Clé enregistrée et chiffrée")).toBeInTheDocument()
@@ -282,8 +279,29 @@ describe("the AI service", () => {
     await waitFor(() => expect(screen.getByLabelText("Endpoint (adresse de l'API)")).toHaveFocus())
   })
 
-  it("holds the default service for a first choice, not for one in use", async () => {
-    user = { ...USER, ai_provider: "ollama", ai_model: "llama", has_ai_key: false, ai_configured: false }
+  it("saves a service without its key, tests nothing, and says what is missing", async () => {
+    show("ai")
+    await press(/^OpenAI/)
+    await press("Enregistrer et tester")
+    await status("Enregistré, mais il manque votre clé OpenAI. Sans elle, aucune analyse ne peut démarrer.")
+    expect(saved()).toMatchObject({ ai_provider: "openai", ai_model: "gpt-4o", ai_api_key: null, keep_ai_key: false })
+    expect(api.post).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: /^OpenAI/ })).toHaveTextContent("À compléter")
+    await press("Tester la connexion")
+    await waitFor(() => expect(screen.getByLabelText("Clé API")).toHaveFocus())
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
+  it("shows what is saved of an unfinished service", async () => {
+    user = { ...USER, ai_model: null, ai_configured: false }
+    show("ai")
+    await status("Il manque le modèle. Sans lui, aucune analyse ne peut démarrer.")
+    expect(screen.getByText("Clé enregistrée et chiffrée")).toBeInTheDocument()
+    expect(screen.getByLabelText("Modèle")).toHaveValue("")
+  })
+
+  it("starts on nothing while no service was chosen", async () => {
+    user = { ...USER, ai_provider: null, ai_model: null, has_ai_key: false, ai_configured: false }
     show("ai", false)
     expect(await screen.findByRole("button", { name: "Enregistrer et tester" })).toBeInTheDocument()
     expect(screen.queryByText("Utilisé")).not.toBeInTheDocument()

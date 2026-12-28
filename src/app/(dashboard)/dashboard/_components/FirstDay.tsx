@@ -4,8 +4,10 @@ import { CalendarCheck, Check, MapPin, TrendingUp } from "lucide-react"
 import Link from "next/link"
 import type { ApplicationStats, SetupStatus } from "@/api/stats.api"
 import { GoalHeading } from "@/components/goal/GoalHeading"
+import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { Card } from "@/components/ui/Card"
+import type { SavedAiService } from "@/lib/ai-provider/saved"
 import { readGoalProgress } from "@/lib/goal/goal-progress"
 import { counted, plural } from "@/lib/plural"
 import { cn } from "@/lib/utils"
@@ -27,12 +29,14 @@ interface FirstDayProps {
   setup: SetupStatus
   applications: ApplicationStats
   goal: GoalQuery
+  savedService: SavedAiService | null
+  onSetUpService: () => void
 }
 
 /** Before the first analysis: what to do, rather than empty charts. */
-export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps) {
+export function FirstDay({ firstName, setup, applications, goal, savedService, onSetUpService }: FirstDayProps) {
   const { zoneRef, retry } = useRetry<HTMLDivElement>(goal.refetch)
-  const steps = buildSetupSteps(setup)
+  const steps = buildSetupSteps(setup, savedService)
   const done = steps.filter(({ isDone }) => isDone).length
   const next = steps.findIndex(({ isDone }) => !isDone)
 
@@ -58,8 +62,8 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
           className="lg:col-span-2"
         >
           <ol className="flex flex-col divide-y">
-            {steps.map(({ icon: Icon, title, description, action, href, isDone }, index) => (
-              <li key={href} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-5 first:pt-1 last:pb-1">
+            {steps.map(({ id, icon: Icon, title, description, action, href, isDone }, index) => (
+              <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-5 first:pt-1 last:pb-1">
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -76,16 +80,28 @@ export function FirstDay({ firstName, setup, applications, goal }: FirstDayProps
                   </h3>
                   <p className="text-pretty text-muted-foreground">{description}</p>
                 </div>
-                {!isDone && (
+                {!isDone && (href ? (
                   <Link
                     href={href}
                     aria-label={`${action} : ${title}`}
+                    data-next-step={index === next || undefined}
                     className={cn(buttonVariants({ variant: index === next ? "primary" : "outline" }), "max-sm:w-full")}
                   >
                     <Icon aria-hidden="true" />
                     {action}
                   </Link>
-                )}
+                ) : (
+                  <Button
+                    aria-label={`${action} : ${title}`}
+                    data-next-step={index === next || undefined}
+                    variant={index === next ? "primary" : "outline"}
+                    className="max-sm:w-full"
+                    onClick={onSetUpService}
+                  >
+                    <Icon aria-hidden="true" />
+                    {action}
+                  </Button>
+                ))}
               </li>
             ))}
           </ol>

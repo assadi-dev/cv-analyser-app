@@ -39,6 +39,17 @@ describe("useChatMessage", () => {
 
     expect(requestBody()).toEqual({ question: "Et pour l'expérience ?", conversation_id: "conv-1" })
   })
+
+  it("keeps what the AI service lacks when the question is refused", async () => {
+    const refusal = { error: "x", code: "AI_SERVICE_NOT_CONFIGURED", cause: "key_missing" }
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(refusal), { status: 409 })))
+    const { result } = renderHook(() => useChatMessage("analyse-1"))
+
+    act(() => result.current.ask("Pourquoi ce score ?"))
+
+    await waitFor(() => expect(result.current.lostCause).toBe("key_missing"))
+    expect(result.current.isAnswerLost).toBe(true)
+  })
 })
 
 // ---------------------------------------------------------------------------

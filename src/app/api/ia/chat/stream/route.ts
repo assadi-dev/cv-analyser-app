@@ -46,10 +46,10 @@ export const POST = async (req: NextRequest) => {
         })
     } catch (error) {
         // Keep the API status: an unknown or foreign analyse_id is a 404, not
-        // a server failure.
+        // a server failure. `cause` says what an unfinished AI service lacks.
         if (error instanceof ApiRequestError) {
             return NextResponse.json(
-                { error: error.message, code: error.code },
+                { error: error.message, code: error.code, cause: error.context?.cause },
                 { status: error.status },
             )
         }

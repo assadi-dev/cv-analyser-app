@@ -132,13 +132,13 @@ describe("login", () => {
     expect(screen.queryByText(/0800/)).not.toBeInTheDocument()
   })
 
-  it("sends a new Google account to the welcome page", async () => {
+  it("sends a new Google account to the dashboard", async () => {
     show(<LoginPage />)
     await userEvent.click(screen.getByRole("button", { name: "Continuer avec Google" }))
     expect(signInSocial).toHaveBeenCalledWith({
       provider: "google",
       callbackURL: "/analyser",
-      newUserCallbackURL: "/bienvenue",
+      newUserCallbackURL: "/dashboard",
       errorCallbackURL: "/login",
     })
   })
@@ -158,12 +158,12 @@ describe("registration", () => {
     await userEvent.keyboard(" ")
   }
 
-  it("creates the account from the keyboard alone, then opens the welcome page", async () => {
+  it("creates the account from the keyboard alone, then opens the dashboard", async () => {
     show(<RegisterPage />)
     await fill()
     expect(terms()).toBeChecked()
     await userEvent.type(email(), "{Enter}")
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/bienvenue"))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"))
     expect(signUpEmail).toHaveBeenCalledWith({ email: "marie@example.com", password: "Exemple2026", name: "Marie Claire Du Pont" })
     expect(syncProfile).toHaveBeenCalledWith(expect.objectContaining({ first_name: "Marie Claire", last_name: "Du Pont" }))
   })
@@ -236,11 +236,11 @@ describe("registration", () => {
     expect(alert).not.toHaveTextContent(/existe déjà/)
   })
 
-  it("still opens the welcome page when the API cannot be told the names", async () => {
+  it("still opens the dashboard when the API cannot be told the names", async () => {
     syncProfile.mockRejectedValue(new Error("down"))
     show(<RegisterPage />)
     await fill()
     await userEvent.click(submit())
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/bienvenue"))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"))
   })
 })

@@ -5,20 +5,23 @@ import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { testAiProvider, updateAiProvider } from "@/api/ai-provider.api"
+import { ME_QUERY_KEY } from "@/api/me.api"
+import { SETUP_QUERY_KEY, type SetupStatus } from "@/api/stats.api"
 import type { ServiceStatus } from "@/components/ai-provider/ServiceStatusLine"
-import { describeFailure, describeSavedFailure, describeSuccess } from "@/lib/ai-provider/messages"
-import { canKeepKey, toSavedService } from "@/lib/ai-provider/saved"
-import { aiServiceSchemaWith, serviceDefaults, type AiServiceFormValues, type AiServiceSettings } from "@/lib/ai-provider/schema"
+import { describeFailure, describeMissing, describeSavedFailure, describeSuccess } from "@/lib/ai-provider/messages"
+import { canKeepKey, toSavedService, type MissingSetting } from "@/lib/ai-provider/saved"
+import { aiServiceSchema, serviceDefaults, type AiServiceFormValues, type AiServiceSettings } from "@/lib/ai-provider/schema"
 import { ApiRequestError } from "@/lib/api"
 import { focusVisible } from "@/lib/focus"
 import { logError } from "@/lib/logger"
 import type { User } from "@/types"
-import { ME_QUERY_KEY } from "../_api/profil.api"
 
 const NOT_SAVED = "Vos réglages n'ont pas été enregistrés. Réessayez dans un instant."
 const NOT_TESTED = "Le test n'a pas pu être lancé. Réessayez dans un instant."
 
 class NotSavedError extends Error {}
+
+const MISSING_FIELD: Record<MissingSetting, "ai_model" | "ai_api_key"> = { model_missing: "ai_model", key_missing: "ai_api_key" }
 
 const isSame = (a: AiServiceFormValues, b: AiServiceFormValues) =>
   a.ai_provider === b.ai_provider &&
@@ -29,18 +32,21 @@ const isSame = (a: AiServiceFormValues, b: AiServiceFormValues) =>
 /** What was changed, or null to test the service in use as it is. */
 type Request = { settings: AiServiceSettings; keepKey: boolean } | null
 
-/** Called above the sections: what is typed stays when another one is shown. */
-export function useAiSettings(profil: User, allowLocal: boolean) {
+/**
+ * The form of the AI service: saves, then tests a service that has all it needs.
+ * Called above the sections or the steps: what is typed stays when another one is shown.
+ */
+export function useAiSettings(profil: User) {
   const queryClient = useQueryClient()
   const statusRef = useRef<HTMLDivElement>(null)
   const submitRef = useRef<HTMLButtonElement>(null)
 
   const saved = toSavedService(profil)
-  const initial = saved?.values ?? serviceDefaults(allowLocal ? "ollama" : "")
+  const initial = saved?.values ?? serviceDefaults("")
   const [isReplacingKey, setIsReplacingKey] = useState(false)
 
   const form = useForm<AiServiceFormValues>({
-    resolver: zodResolver(aiServiceSchemaWith((settings) => !isReplacingKey && canKeepKey(saved, settings))),
+    resolver: zodResolver(aiServiceSchema),
     defaultValues: initial,
   })
   const values = useWatch({ control: form.control }) as AiServiceFormValues
@@ -53,10 +59,15 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
   async function save({ settings, keepKey }: NonNullable<Request>) {
     try {
       const { ai_provider, ai_model, ai_base_url, has_ai_key } = await updateAiProvider(settings, { keepKey })
-      const user: User = { ...profil, ai_provider, ai_model, ai_base_url, has_ai_key, ai_configured: true }
-      queryClient.setQueryData<User>([ME_QUERY_KEY], (old) => old && { ...old, ai_provider, ai_model, ai_base_url, has_ai_key, ai_configured: true })
-      form.reset(toSavedService(user)?.values)
+      const service = { ai_provider, ai_model, ai_base_url, has_ai_key }
+      const entered = toSavedService({ ...profil, ...service })
+      const isReady = entered !== null && !entered.missing
+      queryClient.setQueryData<User>([ME_QUERY_KEY], (old) => old && { ...old, ...service, ai_configured: isReady })
+      queryClient.setQueryData<SetupStatus>([SETUP_QUERY_KEY], (old) => old && { ...old, ai_configured: isReady })
+      void queryClient.invalidateQueries({ queryKey: [SETUP_QUERY_KEY] })
+      form.reset(entered?.values)
       setIsReplacingKey(false)
+      return isReady
     } catch (cause) {
       throw new NotSavedError("AI settings not saved", { cause })
     }
@@ -64,7 +75,8 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
 
   const { mutate, data, error, variables, isPending } = useMutation({
     mutationFn: async (request: Request) => {
-      if (request) await save(request)
+      // Nothing to test yet: the status says what is missing.
+      if (request && !(await save(request))) return null
       return testAiProvider()
     },
     onError: (cause) => logError(cause, "useAiSettings"),
@@ -86,6 +98,9 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
     },
   })
 
+  /** The last thing sent was saved, whatever the test then said. */
+  const isJustSaved = variables != null && !isPending && !(error instanceof NotSavedError)
+
   const status = ((): ServiceStatus => {
     if (isPending) return { step: "testing" }
     if (error instanceof NotSavedError) {
@@ -95,7 +110,7 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
     }
     // The rest is about the saved settings, hence hidden while others are typed.
     if (isDirty || !saved) return { step: "idle" }
-    const isJustSaved = variables != null
+    if (saved.missing) return { step: "incomplete", message: describeMissing(saved.missing, saved.provider, isJustSaved) }
     if (error) return { step: "failed", message: isJustSaved ? `Enregistré. ${NOT_TESTED}` : NOT_TESTED }
     if (!data) return { step: "idle" }
     return data.success
@@ -111,9 +126,9 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (isPending) return
-    if (saved && !isDirty) return mutate(null)
+    if (saved && !isDirty) return saved.missing ? form.setFocus(MISSING_FIELD[saved.missing]) : mutate(null)
     void form.handleSubmit((entered) => {
-      const settings = aiServiceSchemaWith(() => isKeyKept).parse(entered)
+      const settings = aiServiceSchema.parse(entered)
       mutate({ settings, keepKey: isKeyKept && settings.ai_api_key === "" })
     })(event)
   }
@@ -123,6 +138,7 @@ export function useAiSettings(profil: User, allowLocal: boolean) {
     saved,
     isDirty,
     isKeyKept,
+    isJustSaved,
     status,
     statusRef,
     submitRef,

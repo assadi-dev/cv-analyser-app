@@ -2,10 +2,12 @@
 
 import { BriefcaseBusiness, Plus, RotateCcw, ServerOff, Zap } from "lucide-react"
 import Link from "next/link"
+import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
 import { PageMessage } from "@/components/layout/PageMessage"
 import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
+import { useAiSetup } from "@/hooks/useAiSetup"
 import { useApplicationStats } from "@/hooks/useApplicationStats"
 import { useGoal } from "@/hooks/useGoal"
 import { useModal } from "@/hooks/useModal"
@@ -26,6 +28,7 @@ export function CandidaturesClient() {
   const { data, isPending, refetch } = useBoard()
   const goal = useGoal()
   const stats = useApplicationStats()
+  const aiSetup = useAiSetup()
   const addModal = useModal()
   const { mutate: add, isPending: isAdding } = useAddCandidature()
 
@@ -57,6 +60,7 @@ export function CandidaturesClient() {
   return (
     <>
       <WarmBackground level={warmthOf(progress)} />
+      {aiSetup && <AiSetupNotice text={aiSetup} />}
       <CandidaturesHeader goal={goal.data ?? null} progress={progress} isGoalLoading={goal.isPending || (goal.data != null && stats.isPending)}>
         {!isEmpty && <div className="max-sm:grid max-sm:w-full">{addButton}</div>}
       </CandidaturesHeader>

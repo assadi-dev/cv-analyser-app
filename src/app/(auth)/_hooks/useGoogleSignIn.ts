@@ -7,7 +7,7 @@ import { signIn } from "@/lib/auth-client"
 import { logError } from "@/lib/logger"
 import { WELCOME_PATH } from "./useRegister"
 
-/** Leaves for Google, then comes back to `destination`, or to the welcome page for a new account. */
+/** Leaves for Google, then comes back to `destination`, or to the dashboard for a new account. */
 export function useGoogleSignIn(destination: string) {
   const pathname = usePathname()
   const toast = useToast()

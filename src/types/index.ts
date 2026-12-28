@@ -12,11 +12,12 @@ export interface User {
   professional_title: string | null
   avatar_url: string | null
   auth_provider: string
-  ai_provider: AIProvider
-  ai_model: string
+  /** Null until one is chosen. */
+  ai_provider: AIProvider | null
+  ai_model: string | null
   /** The key itself never comes back. */
   has_ai_key: boolean
-  /** False while the service is the default one, that nobody chose. */
+  /** False without a service, or while its model or the key it needs is missing. */
   ai_configured: boolean
   ai_base_url: string | null
   preferred_language: "fr" | "en"
@@ -205,7 +206,7 @@ export interface SSEErrorEvent {
   error_code: string
   /** The three below come with the code AI_PROVIDER_ERROR: what is wrong, whose fault, and when. */
   cause?: string
-  provider?: AIProvider
+  provider?: AIProvider | null
   step?: AnalyseStep | null
 }
 

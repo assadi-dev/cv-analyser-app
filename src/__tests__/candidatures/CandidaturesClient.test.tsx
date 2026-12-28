@@ -10,15 +10,18 @@ vi.mock("@/app/(dashboard)/candidatures/_api/candidatures.api", async (original)
 }))
 vi.mock("@/app/(dashboard)/candidatures/_lib/celebration", () => ({ celebrate: vi.fn(), prepareCelebration: vi.fn(), stopCelebration: vi.fn() }))
 vi.mock("@/api/cvs.api", async (original) => ({ ...(await original<object>()), fetchCvs: vi.fn(async () => []) }))
-vi.mock("@/api/stats.api", async (original) => ({ ...(await original<object>()), fetchApplicationStats: vi.fn(async () => applications) }))
+vi.mock("@/api/stats.api", async (original) => ({ ...(await original<object>()), fetchApplicationStats: vi.fn(async () => applications), fetchSetup: vi.fn() }))
+vi.mock("@/api/me.api", async (original) => ({ ...(await original<object>()), fetchMe: vi.fn() }))
 vi.mock("@/api/goal.api", async (original) => ({ ...(await original<object>()), fetchGoal: vi.fn(async () => null) }))
 vi.mock("@/lib/logger", () => ({ logError: vi.fn() }))
 
+import { fetchMe } from "@/api/me.api"
+import { fetchSetup } from "@/api/stats.api"
 import * as candidaturesApi from "@/app/(dashboard)/candidatures/_api/candidatures.api"
 import { CandidaturesClient } from "@/app/(dashboard)/candidatures/_components/CandidaturesClient"
 import { celebrate } from "@/app/(dashboard)/candidatures/_lib/celebration"
 import { Toaster } from "@/components/ui/sonner"
-import { applications } from "../dashboard/fixtures"
+import { applications, setup, user } from "../dashboard/fixtures"
 import { board, card, detail } from "./cards"
 
 const api = vi.mocked(candidaturesApi)
@@ -51,6 +54,8 @@ beforeEach(() => {
   api.fetchBoard.mockResolvedValue(board(oree, belvo, sillon))
   api.fetchCandidature.mockResolvedValue(detail(oree))
   api.moveCandidature.mockResolvedValue({} as never)
+  vi.mocked(fetchSetup).mockResolvedValue(setup)
+  vi.mocked(fetchMe).mockResolvedValue(user)
 })
 
 describe("the Candidatures page", () => {
@@ -85,6 +90,32 @@ describe("the Candidatures page", () => {
     show()
     await userEvent.click(await screen.findByRole("button", { name: "Réessayer" }))
     expect(await screen.findByRole("table")).toBeInTheDocument()
+  })
+})
+
+describe("without an AI service", () => {
+  const notice = () => screen.findByRole("region", { name: "Service d'IA à régler" })
+
+  it("shows the candidatures all the same, under a notice that leads to the settings", async () => {
+    vi.mocked(fetchSetup).mockResolvedValue({ ...setup, ai_configured: false })
+    show()
+    expect(within(await screen.findByRole("table")).getAllByRole("row")).toHaveLength(4)
+    expect(await notice()).toHaveTextContent("Choisissez votre service d'IA")
+    expect(within(await notice()).getByRole("link", { name: /^Choisir/ })).toHaveAttribute("href", "/parametres?section=ai")
+  })
+
+  it("says what an unfinished service lacks", async () => {
+    vi.mocked(fetchSetup).mockResolvedValue({ ...setup, ai_configured: false })
+    vi.mocked(fetchMe).mockResolvedValue({ ...user, ai_provider: "openai", ai_model: "gpt-4o" })
+    show()
+    expect(await notice()).toHaveTextContent("OpenAI est enregistré, mais il manque votre clé.")
+  })
+
+  it("says nothing when the service is ready, or when that is not known", async () => {
+    vi.mocked(fetchSetup).mockRejectedValue(new Error("503"))
+    show()
+    expect(await screen.findByRole("table")).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Service d'IA à régler" })).not.toBeInTheDocument()
   })
 })
 

@@ -5,17 +5,19 @@ export class StreamRefusedError extends Error {
   constructor(
     public readonly code: string,
     message: string,
+    /** What is wrong, when the code alone does not say: "key_missing". */
+    public readonly reason?: string,
   ) {
     super(message)
     this.name = "StreamRefusedError"
   }
 }
 
-/** Reads the `{ error, code }` body the relays answer with. */
+/** Reads the `{ error, code, cause }` body the relays answer with. */
 async function toError(response: Response): Promise<StreamRefusedError> {
-  const body = (await response.json().catch(() => null)) as { error?: string; code?: string } | null
+  const body = (await response.json().catch(() => null)) as { error?: string; code?: string; cause?: string } | null
   const status = `HTTP_${response.status}`
-  return new StreamRefusedError(body?.code ?? status, body?.error ?? status)
+  return new StreamRefusedError(body?.code ?? status, body?.error ?? status, body?.cause)
 }
 
 function parseLine<TEvent>(line: string): TEvent | null {

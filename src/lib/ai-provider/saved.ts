@@ -2,27 +2,32 @@ import type { AIProvider, User } from "@/types"
 import { getAIProvider } from "./config"
 import type { AiServiceFormValues } from "./schema"
 
-/** The service in use, as the form shows it. */
+/** Without it, the service cannot be used. */
+export type MissingSetting = "model_missing" | "key_missing"
+
+/** The service chosen, as the form shows it. */
 export interface SavedAiService {
   provider: AIProvider
   /** Its key stays on the server: here, the field is empty. */
   values: AiServiceFormValues
   hasKey: boolean
+  missing: MissingSetting | null
 }
 
-/** Null while the service is the default one, that nobody chose. */
+/** Null until a service is chosen. */
 export function toSavedService(user: User): SavedAiService | null {
-  if (!user.ai_configured) return null
-  const { hasAddress, defaultBaseUrl = "" } = getAIProvider(user.ai_provider)
+  if (!user.ai_provider) return null
+  const { hasAddress, isKeyOptional, defaultBaseUrl = "" } = getAIProvider(user.ai_provider)
   return {
     provider: user.ai_provider,
     values: {
       ai_provider: user.ai_provider,
-      ai_model: user.ai_model,
+      ai_model: user.ai_model ?? "",
       ai_api_key: "",
       ai_base_url: hasAddress ? (user.ai_base_url ?? defaultBaseUrl) : "",
     },
     hasKey: user.has_ai_key,
+    missing: !user.ai_model ? "model_missing" : !isKeyOptional && !user.has_ai_key ? "key_missing" : null,
   }
 }
 

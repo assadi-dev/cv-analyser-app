@@ -84,7 +84,7 @@ describe("ChatContextModal", () => {
   it("closes from its close button and on Escape", async () => {
     const { onClose } = renderModal()
 
-    await userEvent.click(within(screen.getByText("Mémoire de la conversation").parentElement!).getByRole("button", { name: "Fermer" }))
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Mémoire de la conversation" })).getByRole("button", { name: "Fermer" }))
     await userEvent.keyboard("{Escape}")
 
     expect(onClose).toHaveBeenCalledTimes(2)

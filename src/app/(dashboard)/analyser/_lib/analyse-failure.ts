@@ -40,8 +40,16 @@ export function describeFailure({ code, cause, provider, step }: AnalyseFailure)
   switch (cause) {
     case "key_rejected":
       return { title: `${name} a refusé votre clé`, text: "Elle a peut-être expiré ou été révoquée. Vérifiez-la, puis relancez.", wayOut: "key" }
+    case "service_missing":
+      return { title: "Vous n'avez pas encore choisi de service d'IA", text: "Choisissez-en un dans les paramètres, puis relancez.", wayOut: "settings" }
+    case "model_missing":
+      return { title: "Il manque le modèle de votre service d'IA", text: "Choisissez-le dans les paramètres, puis relancez.", wayOut: "settings" }
     case "key_missing":
-      return { title: "Votre service d'IA n'est pas réglé", text: `Il manque votre clé ${name}. Ajoutez-la, ou choisissez un autre service, puis relancez.`, wayOut: "settings" }
+      return {
+        title: provider && provider !== "custom" ? `Il manque votre clé ${name}` : "Il manque la clé de votre service d'IA",
+        text: "Ajoutez-la dans les paramètres, ou choisissez un autre service, puis relancez.",
+        wayOut: "settings",
+      }
     case "model_not_found":
       return { title: `${name} ne trouve pas votre modèle`, text: "Choisissez-en un autre dans les paramètres, puis relancez.", wayOut: "settings" }
     case "endpoint_refused":

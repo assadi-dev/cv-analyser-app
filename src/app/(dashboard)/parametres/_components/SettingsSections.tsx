@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import type { User } from "@/types"
-import { useAiSettings } from "../_hooks/useAiSettings"
+import { useAiSettings } from "@/hooks/useAiSettings"
 import { useProfilForm } from "../_hooks/useProfilForm"
 import type { SettingsSectionId, UnsavedSections } from "../_types"
 import { AccountSection } from "./AccountSection"
@@ -22,7 +22,7 @@ interface SettingsSectionsProps {
 /** The section shown. The two forms live here, above it: changing section keeps what is typed. */
 export function SettingsSections({ section, profil, allowLocal, onUnsavedChange }: SettingsSectionsProps) {
   const profilForm = useProfilForm(profil)
-  const aiSettings = useAiSettings(profil, allowLocal)
+  const aiSettings = useAiSettings(profil)
 
   useEffect(() => {
     onUnsavedChange({ profile: profilForm.isDirty, ai: aiSettings.isDirty })

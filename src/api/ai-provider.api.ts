@@ -11,7 +11,7 @@ export interface AiProviderSettings {
 
 export interface UpdateAiProviderPayload {
   ai_provider: AIProvider
-  ai_model: string
+  ai_model: string | null
   ai_api_key: string | null
   ai_base_url: string | null
   keep_ai_key?: boolean
@@ -19,7 +19,7 @@ export interface UpdateAiProviderPayload {
 
 export interface UpdateAiProviderResponse {
   ai_provider: AIProvider
-  ai_model: string
+  ai_model: string | null
   ai_base_url: string | null
   has_ai_key: boolean
 }
@@ -45,7 +45,7 @@ export interface AiProviderTestResult {
 function toPayload(values: AiProviderSettings): UpdateAiProviderPayload {
   return {
     ai_provider: values.ai_provider,
-    ai_model: values.ai_model,
+    ai_model: values.ai_model.trim() || null,
     ai_api_key: values.ai_api_key.trim() || null,
     ai_base_url: values.ai_base_url.trim() || null,
   }
@@ -61,7 +61,3 @@ export const updateAiProvider = (
 /** Tests the settings saved on the server, not those of the form. */
 export const testAiProvider = (): Promise<AiProviderTestResult> =>
   api.post<AiProviderTestResult>("/api/preferences/ai-provider/test", {})
-
-/** Tests these settings and saves nothing. */
-export const testAiProviderDraft = (values: AiProviderSettings): Promise<AiProviderTestResult> =>
-  api.post<AiProviderTestResult>("/api/preferences/ai-provider/test", toPayload(values))

@@ -1,9 +1,12 @@
 import type { Goal } from "@/api/goal.api"
 import type { ApplicationStats, ScorePoint, ScoreStats, SetupStatus } from "@/api/stats.api"
+import type { User } from "@/types"
 
 const nothing = { items: [], unknown: 0 }
 
-export const setup: SetupStatus = { ai_configured: true, has_cv: true, has_analysis: true, has_application: true }
+export const setup: SetupStatus = {
+  ai_configured: true, has_title: true, welcome_seen: true, has_cv: true, has_analysis: true, has_application: true,
+}
 
 export const applications: ApplicationStats = {
   total: 14, sent: 14, interviews: 3, accepted: 1, waiting: 7, rejected: 5,
@@ -39,3 +42,9 @@ export const scores: ScoreStats = {
 export const noScores: ScoreStats = { count: 0, averages: null, trend: null, points: [] }
 
 export const goal: Goal = { applications_target: 4, period: "week", score_target: 80, duration_months: 2, deadline: "2027-02-27" }
+
+/** Signed up, and nothing set yet. */
+export const user = {
+  email: "camille@example.com", first_name: "Camille", last_name: "Martin", professional_title: null,
+  ai_provider: null, ai_model: null, ai_base_url: null, has_ai_key: false, ai_configured: false,
+} as User

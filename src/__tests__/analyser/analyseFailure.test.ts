@@ -7,6 +7,8 @@ const AI = "AI_PROVIDER_ERROR"
 describe("describeFailure", () => {
   it.each([
     ["key_rejected", "key"],
+    ["service_missing", "settings"],
+    ["model_missing", "settings"],
     ["key_missing", "settings"],
     ["model_not_found", "settings"],
     ["endpoint_refused", "settings"],
@@ -25,6 +27,14 @@ describe("describeFailure", () => {
       text: "Vérifiez qu'il est lancé, puis relancez.",
     })
     expect(describeFailure({ code: AI, cause: "timeout", provider: "custom", step: null }).title).toMatch(/^Votre service d'IA/)
+  })
+
+  it("says what an unfinished service lacks, even when it is not named", () => {
+    const title = (cause: string, provider?: "openai") => describeFailure({ code: AI, cause, provider, step: null }).title
+    expect(title("key_missing", "openai")).toBe("Il manque votre clé OpenAI")
+    expect(title("key_missing")).toBe("Il manque la clé de votre service d'IA")
+    expect(title("service_missing")).toBe("Vous n'avez pas encore choisi de service d'IA")
+    expect(title("model_missing")).toBe("Il manque le modèle de votre service d'IA")
   })
 
   it("tells the network from the service, and sends back to the form for a CV gone", () => {

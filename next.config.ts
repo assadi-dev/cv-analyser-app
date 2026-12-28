@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     typedRoutes: true,
   },
 
+  // The welcome page became a window of the dashboard. "/bienvenue" is its former address.
+  redirects: async () =>
+    ["/welcome", "/bienvenue"].map((source) => ({ source, destination: "/dashboard", permanent: false })),
+
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "lh3.googleusercontent.com" },

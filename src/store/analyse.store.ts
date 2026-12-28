@@ -47,7 +47,7 @@ export interface AnalyseRun {
 export interface AnalyseFailure {
   code: string
   cause?: string
-  provider?: AIProvider
+  provider?: AIProvider | null
   /** The step it stopped at. */
   step: AnalyseStep | null
 }

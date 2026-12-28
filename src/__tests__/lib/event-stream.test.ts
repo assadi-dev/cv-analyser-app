@@ -40,6 +40,9 @@ describe("postForEvents", () => {
     answer(new Response(JSON.stringify({ error: "No text", code: "CV_TEXT_UNREADABLE" }), { status: 422 }))
     await expect(collect()).rejects.toMatchObject({ code: "CV_TEXT_UNREADABLE", message: "No text" })
 
+    answer(new Response(JSON.stringify({ error: "x", code: "AI_SERVICE_NOT_CONFIGURED", cause: "key_missing" }), { status: 409 }))
+    await expect(collect()).rejects.toMatchObject({ code: "AI_SERVICE_NOT_CONFIGURED", reason: "key_missing" })
+
     answer(new Response("<html>", { status: 502 }))
     await expect(collect()).rejects.toEqual(new StreamRefusedError("HTTP_502", "HTTP_502"))
   })

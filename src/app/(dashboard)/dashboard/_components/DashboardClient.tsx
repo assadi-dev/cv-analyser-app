@@ -1,22 +1,36 @@
 "use client"
 
 import { RotateCcw, ServerOff } from "lucide-react"
+import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
 import { PageMessage } from "@/components/layout/PageMessage"
 import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
+import { toSavedService } from "@/lib/ai-provider/saved"
+import { describeAiSetup } from "@/lib/ai-provider/setup"
 import { readGoalProgress, warmthOf } from "@/lib/goal/goal-progress"
 import { useDashboard } from "../_hooks/useDashboard"
+import { useSetupWindow } from "../_hooks/useSetupWindow"
 import { isFirstDay } from "../_lib/setup-steps"
 import { AnalyseLink } from "./AnalyseLink"
 import { DashboardSkeleton } from "./DashboardSkeleton"
 import { DashboardView } from "./DashboardView"
 import { FirstDay } from "./FirstDay"
+import { SetupModal } from "./modals/SetupModal"
 
 /** The focus follows: the button pressed disappears with the message. */
 const focusPage = () => document.getElementById("contenu")?.focus()
 
-export function DashboardClient({ firstName }: { firstName: string }) {
-  const { setup, applications, scores, goal, isError, isFirstLoad, retry } = useDashboard()
+interface DashboardClientProps {
+  firstName: string
+  /** Ollama on the user's machine is out of reach of a server in production. */
+  allowLocal: boolean
+}
+
+export function DashboardClient({ firstName, allowLocal }: DashboardClientProps) {
+  const { setup, isSetupFresh, applications, scores, goal, profilQuery, isError, isFirstLoad, retry } = useDashboard()
+  const { profil } = profilQuery
+  // Behind the window, the page is there: it does not open over a skeleton.
+  const setupWindow = useSetupWindow(isFirstLoad || isError || !isSetupFresh ? undefined : setup, profilQuery)
 
   if (isError) {
     return (
@@ -44,16 +58,40 @@ export function DashboardClient({ firstName }: { firstName: string }) {
 
   const progress = goal.data && applications ? readGoalProgress(goal.data, applications) : null
   const isReady = !isFirstLoad && setup && applications
+  const savedService = profil ? toSavedService(profil) : null
 
   return (
     <>
       <WarmBackground level={warmthOf(progress)} />
+      {isReady && !setup.ai_configured && (
+        <AiSetupNotice text={describeAiSetup(savedService)} onOpen={setupWindow.open} />
+      )}
       {!isReady ? (
         <DashboardSkeleton />
       ) : isFirstDay(setup) ? (
-        <FirstDay firstName={firstName} setup={setup} applications={applications} goal={goal} />
+        <FirstDay
+          firstName={firstName}
+          setup={setup}
+          applications={applications}
+          goal={goal}
+          savedService={savedService}
+          onSetUpService={setupWindow.open}
+        />
       ) : (
-        <DashboardView applications={applications} scores={scores} goal={goal} />
+        <DashboardView
+          applications={applications}
+          scores={scores}
+          goal={goal}
+        />
+      )}
+      {isReady && setupWindow.steps && profil && (
+        <SetupModal
+          firstName={firstName}
+          steps={setupWindow.steps}
+          profil={profil}
+          allowLocal={allowLocal}
+          onClose={setupWindow.close}
+        />
       )}
     </>
   )

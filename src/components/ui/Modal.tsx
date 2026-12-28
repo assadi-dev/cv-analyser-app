@@ -12,6 +12,10 @@ interface ModalProps {
   open: boolean
   onClose: () => void
   title: string
+  /** Under the title, and read out with it when the modal opens. */
+  description?: ReactNode
+  /** The progress through the steps: it stays in place while the content scrolls. */
+  steps?: ReactNode
   icon?: ReactNode
   children: ReactNode
   footer?: ReactNode
@@ -40,11 +44,15 @@ const SIZES = {
 
 const FIRST_FIELD =
   "input:not([type=hidden], [type=file], [tabindex='-1'], :disabled), textarea:not(:disabled), [role=combobox]:not(:disabled)"
+// Tiles to choose from, when there is no field yet.
+const FIRST_CHOICE = "button[aria-pressed]:not(:disabled)"
 
 export function Modal({
   open,
   onClose,
   title,
+  description,
+  steps,
   icon,
   children,
   footer,
@@ -87,6 +95,7 @@ export function Modal({
           initialFocus={(openType) =>
             openType === "touch" ||
             (bodyRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ??
+              bodyRef.current?.querySelector<HTMLElement>(FIRST_CHOICE) ??
               footerRef.current?.querySelector<HTMLElement>("button:not(:disabled)") ??
               true)
           }
@@ -98,7 +107,7 @@ export function Modal({
             className,
           )}
         >
-          <div className="flex shrink-0 items-center gap-3 border-b px-6 py-3">
+          <div className={cn("flex shrink-0 items-center gap-3 px-6 py-3", description && "items-start max-sm:px-5", !steps && "border-b")}>
             {icon && (
               <div
                 aria-hidden="true"
@@ -107,7 +116,10 @@ export function Modal({
                 {icon}
               </div>
             )}
-            <Dialog.Title className="min-w-0 text-lg leading-tight font-bold text-foreground">{title}</Dialog.Title>
+            <div className="min-w-0">
+              <Dialog.Title className={cn("text-lg leading-tight font-bold text-foreground", description && "text-2xl wrap-anywhere")}>{title}</Dialog.Title>
+              {description && <Dialog.Description className="text-pretty text-muted-foreground">{description}</Dialog.Description>}
+            </div>
             <Dialog.Close
               render={<Button variant="ghost" size="icon-sm" className="ml-auto" />}
               aria-label="Fermer"
@@ -115,6 +127,8 @@ export function Modal({
               <X />
             </Dialog.Close>
           </div>
+
+          {steps}
 
           <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto">
             {children}

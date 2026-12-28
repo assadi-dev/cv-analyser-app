@@ -61,7 +61,7 @@ export function ApiKeyField({ provider }: { provider: AIProviderConfig }) {
           </InputGroup>
           {!fieldState.error && (
             <FormDescription>
-              {provider.id === "custom" && "Laissez vide si votre service n'en demande pas. "}
+              {provider.id === "custom" ? "Laissez vide si votre service n'en demande pas. " : "Vous pouvez l'ajouter plus tard. "}
               Elle est chiffrée dès l&apos;enregistrement.
             </FormDescription>
           )}

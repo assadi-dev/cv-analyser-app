@@ -2,11 +2,12 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
+import { ME_QUERY_KEY } from "@/api/me.api"
 import { useToast } from "@/hooks/useToast"
 import { authClient } from "@/lib/auth-client"
 import { logError } from "@/lib/logger"
 import type { User } from "@/types"
-import { ME_QUERY_KEY, updateProfil, type UpdateProfilResponse } from "../_api/profil.api"
+import { updateProfil, type UpdateProfilResponse } from "../_api/profil.api"
 
 // The welcome and the session use better-auth's own `user.name`, kept apart
 // from the profile of the API: without this, it would keep the old name.

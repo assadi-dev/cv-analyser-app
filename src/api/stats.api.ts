@@ -7,7 +7,11 @@ export const SCORE_STATS_QUERY_KEY = "stats-scores"
 
 /** What a new user has already done. */
 export interface SetupStatus {
+  /** The service, its model, and the key it needs. */
   ai_configured: boolean
+  has_title: boolean
+  /** The welcome window was closed: it no longer opens by itself. */
+  welcome_seen: boolean
   has_cv: boolean
   has_analysis: boolean
   has_application: boolean

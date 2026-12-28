@@ -1,10 +1,11 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { ME_QUERY_KEY } from "@/api/me.api"
 import { useToast } from "@/hooks/useToast"
 import { logError } from "@/lib/logger"
 import type { User } from "@/types"
-import { ME_QUERY_KEY, updateAnalysisSettings, type AnalysisSettings } from "../_api/profil.api"
+import { updateAnalysisSettings, type AnalysisSettings } from "../_api/profil.api"
 
 const SCOPE = "analysis-settings"
 

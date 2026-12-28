@@ -11,7 +11,8 @@ import { syncProfile } from "../helper"
 import { isExistingAccount, registerErrorMessage, toAuthError } from "../_lib/auth-errors"
 import { registerSchema, type RegisterFormValues } from "../_lib/auth.schema"
 
-export const WELCOME_PATH = "/bienvenue"
+/** Where a new account lands: the welcome window opens there. */
+export const WELCOME_PATH = "/dashboard"
 
 export type RegisterRefusal = { existingAccount: true } | { existingAccount: false; message: string }
 

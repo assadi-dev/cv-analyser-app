@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { postForEvents } from "@/lib/event-stream"
+import { StreamRefusedError, postForEvents } from "@/lib/event-stream"
 import { logError } from "@/lib/logger"
 import { useMessagesStore } from "@/store/useMessagesStore"
 import type { ChatMessageSSEStepEvent } from "@/types"
@@ -73,6 +73,7 @@ export function useChatMessage(analyseId: string) {
     } catch (error) {
       if (signal.aborted) return
       logError(error, "useChatMessage")
+      if (error instanceof StreamRefusedError) setLostCause(error.reason ?? null)
     }
     if (!signal.aborted) setPending(null)
   }

@@ -7,15 +7,17 @@ vi.mock("@/api/stats.api", async (original) => ({
   ...(await original<object>()),
   fetchSetup: vi.fn(), fetchApplicationStats: vi.fn(), fetchScoreStats: vi.fn(),
 }))
+vi.mock("@/api/me.api", async (original) => ({ ...(await original<object>()), fetchMe: vi.fn() }))
 vi.mock("@/api/goal.api", async (original) => ({
   ...(await original<object>()),
   fetchGoal: vi.fn(), saveGoal: vi.fn(), deleteGoal: vi.fn(),
 }))
 
 import * as goalApi from "@/api/goal.api"
+import { fetchMe } from "@/api/me.api"
 import * as statsApi from "@/api/stats.api"
 import { DashboardClient } from "@/app/(dashboard)/dashboard/_components/DashboardClient"
-import { applications, goal, noApplications, noScores, scores, setup } from "./fixtures"
+import { applications, goal, noApplications, noScores, scores, setup, user } from "./fixtures"
 
 const down = new Error("503")
 const api = { ...vi.mocked(statsApi), ...vi.mocked(goalApi) }
@@ -23,7 +25,7 @@ const api = { ...vi.mocked(statsApi), ...vi.mocked(goalApi) }
 function show() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
-      <main id="contenu" tabIndex={-1}><DashboardClient firstName="Camille" /></main>
+      <main id="contenu" tabIndex={-1}><DashboardClient firstName="Camille" allowLocal /></main>
     </QueryClientProvider>,
   )
 }
@@ -36,6 +38,7 @@ beforeEach(() => {
   api.fetchApplicationStats.mockResolvedValue(applications)
   api.fetchScoreStats.mockResolvedValue(scores)
   api.fetchGoal.mockResolvedValue(goal)
+  vi.mocked(fetchMe).mockResolvedValue(user)
 })
 
 describe("the dashboard", () => {
@@ -116,7 +119,7 @@ describe("the dashboard", () => {
 
 describe("the first day", () => {
   beforeEach(() => {
-    api.fetchSetup.mockResolvedValue({ ai_configured: false, has_cv: false, has_analysis: false, has_application: false })
+    api.fetchSetup.mockResolvedValue({ ...setup, ai_configured: false, has_cv: false, has_analysis: false, has_application: false })
     api.fetchApplicationStats.mockResolvedValue(noApplications)
     api.fetchScoreStats.mockResolvedValue(noScores)
     api.fetchGoal.mockResolvedValue(null)
@@ -126,16 +129,17 @@ describe("the first day", () => {
     show()
     expect(await loaded()).toHaveTextContent("Bienvenue, Camille")
     expect(within(screen.getAllByRole("list")[0]!).getAllByRole("listitem")).toHaveLength(3)
-    expect(screen.getByRole("link", { name: /^Choisir/ })).toHaveAttribute("href", "/bienvenue")
+    // The banner, then the first step.
+    expect(screen.getAllByRole("button", { name: "Choisir : Choisissez votre service d'IA" })).toHaveLength(2)
     expect(screen.getByRole("link", { name: /^Importer/ })).toHaveAttribute("href", "/parametres?section=cvs")
     expect(screen.queryByRole("slider")).not.toBeInTheDocument()
   })
 
   it("no longer opens the AI setup once a service is chosen", async () => {
-    api.fetchSetup.mockResolvedValue({ ai_configured: true, has_cv: false, has_analysis: false, has_application: false })
+    api.fetchSetup.mockResolvedValue({ ...setup, has_cv: false, has_analysis: false, has_application: false })
     show()
     await loaded()
-    expect(screen.queryByRole("link", { name: /^Choisir/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Choisir/ })).not.toBeInTheDocument()
     expect(screen.getByText("1 étape terminée sur 3")).toBeInTheDocument()
   })
 })

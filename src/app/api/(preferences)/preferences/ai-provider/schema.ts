@@ -2,7 +2,8 @@ import { z } from "zod"
 
 export const aiProviderPreferencesBodySchema = z.object({
   ai_provider: z.enum(["openai", "anthropic", "groq", "mistral", "openrouter", "ollama", "custom"]),
-  ai_model: z.string().min(1, "AI model cannot be empty"),
+  /** The model and the key can come later: the service is then kept, but not ready. */
+  ai_model: z.string().nullable(),
   ai_api_key: z.string().nullable(),
   // Only meaningful for Ollama and a custom service: the others ignore it.
   ai_base_url: z.string().nullable().optional(),

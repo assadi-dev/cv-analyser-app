@@ -62,6 +62,8 @@ export class ApiRequestError extends Error {
     public readonly code: string,
     message: string,
     public readonly requestId?: string,
+    /** The details the API gives with some codes. */
+    public readonly context?: Record<string, unknown>,
   ) {
     super(message)
     this.name = "ApiRequestError"
@@ -228,6 +230,7 @@ export async function apiExternalFetchStream(
       errorData.error.code,
       errorData.error.message,
       errorData.request_id,
+      errorData.error.context,
     )
   }
 

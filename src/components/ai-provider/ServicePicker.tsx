@@ -48,7 +48,7 @@ export function ServicePicker({ allowLocal, disabled, saved }: ServicePickerProp
             key={id}
             value={id}
             label={label}
-            detail={id === saved?.provider ? "Utilisé" : DETAILS[id]}
+            detail={id === saved?.provider ? (saved.missing ? "À compléter" : "Utilisé") : DETAILS[id]}
             // Alone on its row: it takes the whole width.
             className={index === providers.length - 1 && providers.length % 3 === 1 ? "col-span-full" : undefined}
           />

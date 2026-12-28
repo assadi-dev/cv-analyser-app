@@ -1,6 +1,7 @@
 import type { AiProviderTestError, AiProviderTestResult } from "@/api/ai-provider.api"
 import type { AIProvider } from "@/types"
 import { getAIProvider } from "./config"
+import type { MissingSetting } from "./saved"
 import type { AiServiceFormValues } from "./schema"
 
 /** The service at the start of a sentence. */
@@ -56,8 +57,18 @@ export function describeSavedFailure(result: AiProviderTestResult, provider: AIP
   if (result.error_code === "key_rejected" && hasKey) message = message.replace("puis réessayez", "puis remplacez-la")
   if (!isJustSaved) return message
   // The name of a service keeps its capital.
-  const isName = message.startsWith(getAIProvider(provider).label)
-  return `Enregistré, mais ${isName ? message : message[0]!.toLowerCase() + message.slice(1)}`
+  return message.startsWith(getAIProvider(provider).label) ? `Enregistré, mais ${message}` : butSaved(message)
+}
+
+const butSaved = (message: string) => `Enregistré, mais ${message[0]!.toLowerCase()}${message.slice(1)}`
+
+/** A service without all it needs, and what comes of it. */
+export function describeMissing(missing: MissingSetting, provider: AIProvider, isJustSaved = false): string {
+  const message =
+    missing === "model_missing"
+      ? "Il manque le modèle. Sans lui, aucune analyse ne peut démarrer."
+      : `Il manque votre clé ${getAIProvider(provider).label}. Sans elle, aucune analyse ne peut démarrer.`
+  return isJustSaved ? butSaved(message) : message
 }
 
 /** What is lost when another service takes the place of the saved one. */

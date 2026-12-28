@@ -6,6 +6,8 @@ export type ServiceStatus =
   | { step: "idle" }
   | { step: "testing" }
   | { step: "ready"; message: string }
+  /** Saved, but the model or the key is still to come. */
+  | { step: "incomplete"; message: string }
   | { step: "failed"; message: string }
 
 /** Always in the page, even empty: a screen reader only announces a region it already knows. */
@@ -19,6 +21,7 @@ export function ServiceStatusLine({ status, ref }: { status: ServiceStatus; ref?
         "flex w-full min-w-0 items-start gap-2.5 font-semibold text-pretty outline-none empty:hidden",
         status.step === "testing" && "text-muted-foreground",
         status.step === "ready" && "text-success-text",
+        status.step === "incomplete" && "text-warning-text",
         status.step === "failed" && "text-danger-text",
       )}
     >
@@ -34,7 +37,7 @@ export function ServiceStatusLine({ status, ref }: { status: ServiceStatus; ref?
           {status.message}
         </>
       )}
-      {status.step === "failed" && (
+      {(status.step === "failed" || status.step === "incomplete") && (
         <>
           <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           {status.message}

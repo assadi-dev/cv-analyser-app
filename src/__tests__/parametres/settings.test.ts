@@ -20,7 +20,13 @@ describe("a saved key", () => {
   })
 
   it("belongs to nobody while the service was never chosen", () => {
-    expect(service({ ai_provider: "ollama", ai_configured: false })).toBeNull()
+    expect(service({ ai_provider: null })).toBeNull()
+  })
+
+  it("is only missing for a service that needs one", () => {
+    expect(service({ ai_provider: "openai", has_ai_key: false })?.missing).toBe("key_missing")
+    expect(service({ ai_provider: "openai", ai_model: null })?.missing).toBe("model_missing")
+    for (const ai_provider of ["ollama", "custom"] as const) expect(service({ ai_provider, has_ai_key: false })?.missing).toBeNull()
   })
 })
 
