@@ -4,6 +4,7 @@ import { useEffect, useRef, type ComponentProps } from "react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Modal } from "@/components/ui/Modal"
+import type { BoardCard } from "@/types"
 import { useCandidatureWizard, type CandidatureWizardOptions } from "../../_hooks/useCandidatureWizard"
 import { CandidatureForm } from "../forms/CandidatureForm"
 
@@ -13,10 +14,11 @@ interface CandidatureWizardModalProps extends CandidatureWizardOptions {
   title: string
   isPending: boolean
   finalFocus?: ComponentProps<typeof Modal>["finalFocus"]
+  currentJobBoard?: BoardCard["job_board"]
 }
 
 /** Mounted only while it is wanted: each opening starts from a new form. */
-export function CandidatureWizardModal({ title, isPending, finalFocus, ...options }: CandidatureWizardModalProps) {
+export function CandidatureWizardModal({ title, isPending, finalFocus, currentJobBoard, ...options }: CandidatureWizardModalProps) {
   const wizard = useCandidatureWizard(options)
   const { mode, stepIndex, isLast, isImporting, isLeaving, requestClose } = wizard
 
@@ -62,7 +64,7 @@ export function CandidatureWizardModal({ title, isPending, finalFocus, ...option
         )
       }
     >
-      <CandidatureForm formId={FORM_ID} wizard={wizard} />
+      <CandidatureForm formId={FORM_ID} wizard={wizard} currentJobBoard={currentJobBoard} />
     </Modal>
   )
 }

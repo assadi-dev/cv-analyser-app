@@ -3,6 +3,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
+vi.mock("@/api/job-boards.api", async (original) => ({
+  ...(await original<object>()),
+  fetchFavoriteJobBoards: vi.fn(async () => [{ id: "apec", name: "Apec", description: null, logo: null, is_favorite: true }]),
+}))
 vi.mock("@/api/cvs.api", async (original) => ({
   ...(await original<object>()),
   fetchCvs: vi.fn(async () => [{ id: "cv-1", name: "CV backend.pdf", is_default: true }]),
@@ -14,6 +18,10 @@ import { AddToCandidaturesConfirmModal } from "@/app/(dashboard)/analyser/_compo
 import { AddCandidatureModal } from "@/app/(dashboard)/candidatures/_components/modals/AddCandidatureModal"
 import { CANDIDATURE_FORM_DEFAULTS, type CandidatureFormValues } from "@/app/(dashboard)/candidatures/_lib/candidature.schema"
 import { uploadCv } from "@/api/cvs.api"
+import { CompanyStep } from "@/app/(dashboard)/candidatures/_components/forms/CandidatureForm/CompanyStep"
+import { fetchFavoriteJobBoards } from "@/api/job-boards.api"
+import { useForm } from "react-hook-form"
+import { Form } from "@/components/ui/form"
 
 const onClose = vi.fn()
 const onSubmit = vi.fn()
@@ -35,6 +43,29 @@ function show(initialValues?: Partial<CandidatureFormValues>) {
 }
 
 beforeEach(() => vi.clearAllMocks())
+
+function Company({ current }: { current?: { id: string; name: string; logo: null } }) {
+  const form = useForm<CandidatureFormValues>({ defaultValues: { ...CANDIDATURE_FORM_DEFAULTS, job_board_id: current?.id ?? "" } })
+  return <Form {...form}><CompanyStep currentJobBoard={current} /></Form>
+}
+
+const offeredBoards = async (current?: { id: string; name: string; logo: null }) => {
+  render(<QueryClientProvider client={new QueryClient()}><Company current={current} /></QueryClientProvider>)
+  await waitFor(() => expect(fetchFavoriteJobBoards).toHaveBeenCalled())
+  await userEvent.click(screen.getByRole("combobox", { name: "Job board" }))
+  await screen.findByRole("option", { name: "Apec" })
+  return screen.getAllByRole("option").map((option) => option.textContent)
+}
+
+describe("the job boards of the form", () => {
+  it("offers the favorites", async () => {
+    expect(await offeredBoards()).toEqual(["Non renseigné", "Apec"])
+  })
+
+  it("keeps the one a candidature already has, favorite or not", async () => {
+    expect(await offeredBoards({ id: "zety", name: "Zety", logo: null })).toEqual(["Non renseigné", "Zety", "Apec"])
+  })
+})
 
 describe("adding a candidature", () => {
   it("goes through the offer, the CV, the company, the contacts and the notes", async () => {

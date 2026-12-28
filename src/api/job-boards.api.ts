@@ -18,8 +18,8 @@ export interface JobBoardInput {
   logo: string | null
 }
 
-/** Favorites first, then by name. */
-export const fetchJobBoards = () => api.get<JobBoard[]>("/api/job-boards")
+/** The only ones offered when a candidature is written, by name. */
+export const fetchFavoriteJobBoards = () => api.get<JobBoard[]>("/api/job-boards/favorites")
 
 export type JobBoardSort = "name" | "created_at"
 
@@ -40,7 +40,10 @@ export const searchJobBoards = (q: string, sort: JobBoardSort, page: number) =>
 
 export const createJobBoard = (input: JobBoardInput) => api.post<JobBoard>("/api/job-boards", input)
 
-export const updateJobBoard = (id: string, changes: Partial<JobBoardInput & { is_favorite: boolean }>) =>
+export const updateJobBoard = (id: string, changes: Partial<JobBoardInput>) =>
   api.patch<JobBoard>(`/api/job-boards/${id}`, changes)
+
+export const setJobBoardFavorite = (id: string, isFavorite: boolean) =>
+  isFavorite ? api.put<JobBoard>(`/api/job-boards/${id}/favorite`, {}) : api.delete<JobBoard>(`/api/job-boards/${id}/favorite`)
 
 export const deleteJobBoard = (id: string) => api.delete<void>(`/api/job-boards/${id}`)

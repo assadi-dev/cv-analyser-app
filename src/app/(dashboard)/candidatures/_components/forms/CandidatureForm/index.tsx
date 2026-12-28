@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { StepTransition } from "@/components/steps/StepTransition"
 import { Stepper } from "@/components/steps/Stepper"
 import { Form } from "@/components/ui/form"
+import type { BoardCard } from "@/types"
 import type { CandidatureWizard } from "../../../_hooks/useCandidatureWizard"
 import type { CandidatureStepId } from "../../../_lib/candidature-steps"
 import { CompanyStep } from "./CompanyStep"
@@ -12,13 +13,19 @@ import { CvStep } from "./CvStep"
 import { NotesStep } from "./NotesStep"
 import { OfferStep } from "./OfferStep"
 
-export function CandidatureForm({ formId, wizard }: { formId: string; wizard: CandidatureWizard }) {
+interface CandidatureFormProps {
+  formId: string
+  wizard: CandidatureWizard
+  currentJobBoard?: BoardCard["job_board"]
+}
+
+export function CandidatureForm({ formId, wizard, currentJobBoard }: CandidatureFormProps) {
   const { form, mode, steps, stepIndex, current, direction, stepRef, cvImport, goTo, submit } = wizard
 
   const content: Record<CandidatureStepId, ReactNode> = {
     offer: <OfferStep />,
     cv: <CvStep cvImport={cvImport} />,
-    company: <CompanyStep />,
+    company: <CompanyStep currentJobBoard={currentJobBoard} />,
     contacts: <ContactsStep />,
     notes: <NotesStep />,
   }

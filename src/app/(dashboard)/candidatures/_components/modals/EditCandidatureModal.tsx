@@ -34,6 +34,7 @@ export function EditCandidatureModal({ candidature, initialStep, onClose }: Edit
       onSubmit={save}
       onClose={onClose}
       isPending={isPending}
+      currentJobBoard={original.job_board}
     />
   )
 }

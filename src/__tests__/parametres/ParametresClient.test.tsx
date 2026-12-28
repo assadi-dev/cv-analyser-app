@@ -50,7 +50,6 @@ const board = (id: string, name: string, is_favorite = false): JobBoard => ({ id
 function answer(path: string): unknown {
   if (path === "/api/me") return user
   if (path === "/api/cvs") return cvs
-  if (path === "/api/job-boards") return boards
   if (path.startsWith("/api/job-boards/search?")) {
     const page = Number(new URLSearchParams(path.split("?")[1]).get("page"))
     return { items: boards, total: 6, page, pages: 2 }
@@ -341,7 +340,7 @@ describe("the candidatures", () => {
     show("applications")
     expect(await screen.findByRole("button", { name: "Favori : Indeed" })).toHaveAttribute("aria-pressed", "true")
     await press("Favori : Monster")
-    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/monster", { is_favorite: true })
+    expect(api.put).toHaveBeenCalledWith("/api/job-boards/monster/favorite", {})
   })
 
   it("adds a job board, and refuses one without a name", async () => {
@@ -391,8 +390,8 @@ describe("the candidatures", () => {
     await userEvent.click(await screen.findByRole("checkbox", { name: "Tout sélectionner sur la page" }))
     expect(screen.getByText("2 job boards sélectionnés")).toBeInTheDocument()
     await press("Ajouter aux favoris")
-    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/indeed", { is_favorite: true })
-    expect(api.patch).toHaveBeenCalledWith("/api/job-boards/monster", { is_favorite: true })
+    expect(api.put).toHaveBeenCalledWith("/api/job-boards/indeed/favorite", {})
+    expect(api.put).toHaveBeenCalledWith("/api/job-boards/monster/favorite", {})
     await waitFor(() => expect(screen.queryByRole("group", { name: "Sélection" })).not.toBeInTheDocument())
   })
 

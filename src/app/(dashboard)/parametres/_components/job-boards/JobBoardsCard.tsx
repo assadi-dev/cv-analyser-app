@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useRetry } from "@/hooks/useRetry"
 import { cn } from "@/lib/utils"
 import { useCardSelection } from "../../../candidatures/_hooks/useCardSelection"
-import { useFavoriteJobBoards } from "../../_hooks/useFavoriteJobBoards"
+import { useSetFavoriteJobBoards } from "../../_hooks/useSetFavoriteJobBoards"
 import { useJobBoardSearch } from "../../_hooks/useJobBoardSearch"
 import { SettingsCard } from "../SettingsCard"
 import { DeleteJobBoardsModal } from "./DeleteJobBoardsModal"
@@ -30,7 +30,7 @@ export function JobBoardsCard() {
     useJobBoardSearch()
   const jobBoards = result?.items ?? []
   const { zoneRef, retry } = useRetry<HTMLDivElement>(refetch)
-  const favorite = useFavoriteJobBoards()
+  const favorite = useSetFavoriteJobBoards()
   const selection = useCardSelection(jobBoards)
   /** `null`: the form of a new one. `undefined`: no form. */
   const [edited, setEdited] = useState<JobBoard | null>()
@@ -40,7 +40,7 @@ export function JobBoardsCard() {
     <div ref={zoneRef} tabIndex={-1} className="outline-none">
       <SettingsCard
         title="Job boards"
-        description="Les favoris apparaissent en premier quand vous ajoutez une candidature."
+        description="Seuls les favoris sont proposés quand vous ajoutez une candidature."
         action={
           !isLoading &&
           !isError && (
