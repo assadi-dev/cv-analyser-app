@@ -353,6 +353,16 @@ Contrôles actuels retirés, car ils n'ont aucun effet : « Changer la photo »,
 
 Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat à droite. L'exemple disparaît sous 1024 px. L'en-tête ne montre que le logo.
 
+**L'exemple est animé** (écrans A1 à A11, validés le 29 décembre 2026, TASK-45). Six scènes en boucle de 31 s, sans son : préparer, analyse, résultat, chat, candidatures, dashboard. La scène des candidatures, demandée ensuite, n'a pas d'écran dans la maquette.
+
+- Le film démarre sur le résultat, identique à la carte fixe : rien ne saute quand il prend sa place.
+- Les éléments passent d'une scène à l'autre : les demandes trouvées montent former le résultat, le score va du résultat à l'en-tête du chat, puis à la carte de la candidature et à la courbe du dashboard.
+- Dans le chat, le fil défile tout seul pour suivre le dernier message.
+- Dans les candidatures, une carte glisse d'« Envoyée » à « Entretien », puis à « Acceptée ». Chaque dépôt lance les confettis de l'application, sans son. Sur une carte étroite, le tableau défile pour montrer la dernière colonne.
+- Sous la carte : un bouton pause et le nom des scènes. Sur une carte étroite, seule la scène en cours est nommée.
+- Le score s'écrit « 78 % » dans cette carte. Le reste de l'application garde « sur 100 ».
+- La carte fixe reste seule quand le système demande moins d'animations, ou si le film ne se charge pas.
+
 - **Google ou e-mail**. La connexion par LinkedIn est supprimée, sur demande du propriétaire du projet : retirer aussi le fournisseur dans `lib/auth.ts` et ses variables d'environnement. Prévoir le cas des comptes déjà créés avec LinkedIn.
 - **Connexion** : e-mail, mot de passe, « Rester connecté ». En cas de refus, le message ne dit pas lequel des deux est faux, et l'adresse saisie est conservée.
 - **Inscription** : prénom, nom, e-mail, mot de passe, conditions. La confirmation du mot de passe laisse place au bouton qui l'affiche. Le titre professionnel se remplit dans Paramètres.

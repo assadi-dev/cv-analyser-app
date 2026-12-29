@@ -1,12 +1,10 @@
 import type { CreateTypes, Options } from "canvas-confetti"
 import { useCandidatureSettingsStore } from "@/store/candidatureSettings.store"
 import type { CandidatureStatus } from "@/types"
+import { GREEN, VIOLET } from "./confetti-colors"
 
 const SOUND = "/sons/candidature-acceptee.mp3"
 const BURST_GAP = 260
-
-const VIOLET = ["#7C3AED", "#A78BFA", "#C4B5FD", "#FBBF24", "#F9A8D4"]
-const GREEN = ["#10B981", "#6EE7B7", "#7C3AED", "#C4B5FD", "#FBBF24", "#F9A8D4"]
 
 let confetti: CreateTypes | null = null
 let bursts: number[] = []

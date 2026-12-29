@@ -25,6 +25,7 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 - **react-hook-form** and **zod** for forms
 - **better-auth** and **Drizzle ORM** on PostgreSQL for the sessions of the browser. The accounts and passwords are in the API
 - **Motion** for animations, **dnd-kit** for the board
+- **Remotion** for the example that plays on the sign-in pages. It is not open source: free for an individual or a team of up to 3, [paid beyond](https://www.remotion.dev/docs/license/faq)
 - **Vitest** and Testing Library
 
 React Compiler memoizes components and hooks on its own: `useMemo`, `useCallback` and `React.memo` are rarely needed.
