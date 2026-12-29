@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:12:01Z'
-updated_date: '2026-12-29T20:19:08Z'
+updated_date: '2026-12-29T20:24:47Z'
 labels:
   - front
   - mise-en-ligne
@@ -39,4 +39,6 @@ L'inscription demande d'accepter les conditions, mais /conditions et /confidenti
 
 <!-- SECTION:NOTES:BEGIN -->
 Textes écrits, non commités. Restent à compléter dans src/app/(legal)/_lib/publisher.ts : éditeur, contact, hébergeur. À valider : gratuité, âge minimum de 15 ans.
+
+Éditeur, contact et hébergeur renseignés. La boîte de contact doit recevoir des messages avant l'ouverture du service. Restent à valider : le texte, la gratuité, l'âge minimum.
 <!-- SECTION:NOTES:END -->

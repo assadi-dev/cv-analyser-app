@@ -1,8 +1,8 @@
-/** Who answers for the service. To fill in before opening it to others. */
+/** Who answers for the service. */
 export const PUBLISHER = {
-  name: "[nom de l'éditeur à compléter]",
-  contact: "[adresse de contact à compléter]",
-  host: "[hébergeur à compléter : nom et adresse]",
+  name: "Assadi Halifa",
+  contact: "contact@cv-analyser.com",
+  host: "IONOS SARL, 7 place de la Gare, 57200 Sarreguemines",
 }
 
 export const LEGAL_UPDATED_AT = "29 décembre 2026"
