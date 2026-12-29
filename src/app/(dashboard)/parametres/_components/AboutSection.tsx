@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/layout/LegalLinks"
 import { APP_NAME } from "@/lib/app-name"
 import { APP_VERSION } from "@/lib/version"
 import { SettingsCard } from "./SettingsCard"
@@ -12,6 +13,7 @@ export function AboutSection() {
         <dt className="font-bold">Version</dt>
         <dd className="text-muted-foreground tabular-nums">{APP_VERSION}</dd>
       </dl>
+      <LegalLinks />
     </SettingsCard>
   )
 }

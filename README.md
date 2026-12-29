@@ -15,7 +15,7 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 | `/login`, `/register` | Email or Google |
 | `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Asks for a reset link, then sets the new password |
 | `/confirmer-adresse` | Confirms the e-mail address, from the link sent after signing up |
-| `/conditions`, `/confidentialite` | Terms and privacy. The texts are still to be written |
+| `/mentions-legales`, `/conditions`, `/confidentialite` | Legal notice, terms and privacy, open to everyone |
 
 ## Stack
 

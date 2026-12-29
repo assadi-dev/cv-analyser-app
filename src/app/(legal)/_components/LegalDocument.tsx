@@ -7,12 +7,20 @@ export interface LegalSection {
   content: ReactNode
 }
 
-export function LegalDocument({ title, sections }: { title: string; sections: LegalSection[] }) {
+export function LegalDocument({
+  title,
+  sections,
+  updatedAt = LEGAL_UPDATED_AT,
+}: {
+  title: string
+  sections: LegalSection[]
+  updatedAt?: string
+}) {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-bold md:text-4xl">{title}</h1>
-        <p className="text-muted-foreground">Dernière mise à jour : {LEGAL_UPDATED_AT}</p>
+        <p className="text-muted-foreground">Dernière mise à jour : {updatedAt}</p>
       </header>
       <Card padding="lg" className="flex flex-col gap-8">
         {sections.map((section) => (

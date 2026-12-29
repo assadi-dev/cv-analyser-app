@@ -495,6 +495,7 @@ describe("À propos", () => {
 
     expect(await screen.findByRole("heading", { name: "À propos" })).toBeInTheDocument()
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Mentions légales" })).toHaveAttribute("href", "/mentions-legales")
   })
 })
 
