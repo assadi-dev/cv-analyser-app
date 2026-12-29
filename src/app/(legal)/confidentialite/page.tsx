@@ -55,6 +55,13 @@ const SECTIONS: LegalSection[] = [
             l&apos;Union européenne : lisez-les avant de le choisir.
           </li>
           <li>
+            <strong>Langfuse</strong>, sur des serveurs de l&apos;Union européenne, pour surveiller le fonctionnement de
+            l&apos;IA. Il reçoit, pour chaque analyse, réponse ou résumé de discussion, le service et le modèle utilisés,
+            l&apos;étape, la durée, la quantité de texte traitée, le résultat ou la cause d&apos;un échec, et un numéro
+            d&apos;analyse ou de discussion. Il ne reçoit ni votre CV, ni l&apos;offre, ni vos messages, ni votre clé, ni
+            votre identité.
+          </li>
+          <li>
             <strong>Google</strong>, si vous vous connectez avec Google, et pour l&apos;envoi de nos e-mails (confirmation,
             mot de passe, alertes).
           </li>
@@ -78,6 +85,7 @@ const SECTIONS: LegalSection[] = [
           Une session de connexion expire au plus tard 30 jours après sa dernière utilisation.
         </li>
         <li>Les journaux techniques sont remplacés au fur et à mesure : seuls les plus récents sont conservés.</li>
+        <li>Les mesures de fonctionnement de l&apos;IA envoyées à Langfuse sont effacées au bout de 30 jours.</li>
       </ul>
     ),
   },
