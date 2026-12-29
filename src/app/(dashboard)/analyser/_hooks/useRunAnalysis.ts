@@ -9,7 +9,7 @@ import { logError } from "@/lib/logger"
 import { useAnalyseStore, type AnalyseFailure } from "@/store/analyse.store"
 import type { SSEEvent } from "@/types"
 import { ANALYSE_STREAM_ENDPOINT, toAnalyseForm } from "../_api/analyse.api"
-import { CONNECTION_LOST, describeCvError } from "../_lib/analyse-failure"
+import { CONNECTION_LOST, UNUSABLE_ANSWER, describeCvError, describeFailure } from "../_lib/analyse-failure"
 import { stepAfter } from "../_lib/analyse-steps"
 
 /**
@@ -37,8 +37,15 @@ export function useRunAnalysis() {
       const store = current()
       if (!store) return
       const cvError = describeCvError(failure.code)
-      if (cvError) store.rejectCv(cvError)
-      else store.fail({ ...failure, step: failure.step ?? stepAfter(store.run?.step ?? null) })
+      if (cvError) return store.rejectCv(cvError)
+
+      const failed = { ...failure, step: failure.step ?? stepAfter(store.run?.step ?? null) }
+      store.fail(failed)
+      // Said on every page: the analysis may end while the user is elsewhere.
+      if (failed.cause === UNUSABLE_ANSWER) {
+        const { title, text } = describeFailure(failed)
+        toast.error(title, text, { id: "analyse-failed" })
+      }
     }
 
     try {

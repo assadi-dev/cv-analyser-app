@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
+import { toast } from "sonner"
 
 vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn(), loading: vi.fn(), dismiss: vi.fn() },
@@ -167,6 +168,14 @@ describe("Analyser", () => {
     expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
     expect(sent[1]?.get("cv_id")).toBe("cv-2")
     expect(sent[1]?.get("job_description")).toBe(OFFER)
+  })
+
+  it("raises an alert when the model gives no score", async () => {
+    answers = [refused("unusable_answer")]
+    await fillAndLaunch()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("OpenAI n'a pas donné de note")
+    expect(toast.error).toHaveBeenCalledWith("OpenAI n'a pas donné de note", expect.objectContaining({ id: "analyse-failed" }))
   })
 
   it.each([

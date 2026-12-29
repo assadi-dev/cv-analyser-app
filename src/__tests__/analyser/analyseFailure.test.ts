@@ -15,6 +15,7 @@ describe("describeFailure", () => {
     ["unreachable", "retry"],
     ["timeout", "retry"],
     ["rate_limited", "retry"],
+    ["unusable_answer", "settings"],
     ["unknown", "retry"],
   ] as const)("gives a way out of %s: %s", (cause, wayOut) => {
     expect(describeFailure({ code: AI, cause, provider: "openai", step: "scoring" }).wayOut).toBe(wayOut)
@@ -27,6 +28,15 @@ describe("describeFailure", () => {
       text: "Vérifiez qu'il est lancé, puis relancez.",
     })
     expect(describeFailure({ code: AI, cause: "timeout", provider: "custom", step: null }).title).toMatch(/^Votre service d'IA/)
+  })
+
+  it("says that the model gave no score, without blaming the connection", () => {
+    expect(describeFailure({ code: AI, cause: "unusable_answer", provider: "mistral", step: "scoring" }).title).toBe(
+      "Mistral n'a pas donné de note",
+    )
+    expect(describeFailure({ code: AI, cause: "unusable_answer", provider: "mistral", step: "recommendations" }).title).toBe(
+      "Mistral n'a pas donné de conseils",
+    )
   })
 
   it("says what an unfinished service lacks, even when it is not named", () => {
