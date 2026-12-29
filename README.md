@@ -79,10 +79,10 @@ The two sides can use one database: Drizzle only manages the better-auth tables 
 
 ## Deploying
 
-The `Dockerfile` builds the app. The two public addresses are written into the pages at build time, so they are build arguments:
+`docker/Dockerfile` builds the app, with the root of the repository as context. The two public addresses are written into the pages at build time, so they are build arguments:
 
 ```bash
-docker build \
+docker build -f docker/Dockerfile \
   --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
   --build-arg NEXT_PUBLIC_API_URL=https://api.example.com \
   -t cv-analyser-app .
@@ -90,7 +90,7 @@ docker build \
 
 The container applies the migrations of the web side, then listens on port 3000.
 
-In Dokploy: build type **Dockerfile**, the two build arguments above, and at run time:
+In Dokploy: build type **Dockerfile** (Docker File `docker/Dockerfile`, Context Path `.`), the two build arguments above, and at run time:
 
 | Variable | Value |
 |---|---|
