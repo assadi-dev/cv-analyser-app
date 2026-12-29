@@ -2,6 +2,9 @@ const NETWORK = "Le serveur ne répond pas. Vérifiez votre connexion, puis rée
 const UNKNOWN_LOGIN = "La connexion a échoué. Réessayez dans un instant."
 const UNKNOWN_REGISTER = "Votre compte n'a pas pu être créé. Réessayez dans un instant."
 
+const UNKNOWN_FORGOT = "Votre demande n'a pas pu être envoyée. Réessayez dans un instant."
+const UNKNOWN_RESET = "Votre mot de passe n'a pas pu être modifié. Réessayez dans un instant."
+
 /** What better-auth's client returns when a call fails. */
 export interface AuthClientError {
   code?: string
@@ -19,7 +22,7 @@ function tooManyMessage(retryAfter = 60): string {
   return `Trop d'essais. Patientez ${minutes > 1 ? `${minutes} minutes` : "une minute"}, puis réessayez.`
 }
 
-/** Common to both forms. No status means the request never got an answer. */
+/** Common to all the forms. No status means the request never got an answer. */
 function sharedMessage({ status, retryAfter }: AuthClientError): string | null {
   if (!status) return NETWORK
   return status === 429 ? tooManyMessage(retryAfter) : null
@@ -39,6 +42,19 @@ export function isExistingAccount(error: AuthClientError): boolean {
 
 export function registerErrorMessage(error: AuthClientError): string {
   return sharedMessage(error) ?? UNKNOWN_REGISTER
+}
+
+export function forgotPasswordErrorMessage(error: AuthClientError): string {
+  return sharedMessage(error) ?? UNKNOWN_FORGOT
+}
+
+/** Expired, already used, or replaced by a more recent one. */
+export function isDeadLink(error: AuthClientError): boolean {
+  return error.code === "INVALID_RESET_LINK"
+}
+
+export function resetPasswordErrorMessage(error: AuthClientError): string {
+  return sharedMessage(error) ?? UNKNOWN_RESET
 }
 
 /**

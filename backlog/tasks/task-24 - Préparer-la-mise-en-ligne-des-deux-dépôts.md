@@ -4,7 +4,7 @@ title: Préparer la mise en ligne des deux dépôts
 status: To Do
 assignee: []
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-28T03:07:14Z'
+updated_date: '2026-12-29T13:00:22Z'
 labels:
   - config
   - api
@@ -43,4 +43,6 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 
 <!-- SECTION:NOTES:BEGIN -->
 Vu dans TASK-27 : le Procfile de l'API lance uvicorn avec --forwarded-allow-ips="*", qui prend la première adresse de X-Forwarded-For. Un visiteur peut l'écrire lui-même et échapper à la limite de tentatives. À restreindre au mandataire de l'hébergeur. Côté web, better-auth n'accepte qu'une adresse unique dans X-Forwarded-For, ou exige advanced.ipAddress.trustedProxies. WEB_SERVER_KEY est à régler sur les deux services.
+
+E-mails (repris de TASK-25) : choisir le fournisseur SMTP, renseigner SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, MAIL_FROM et WEB_APP_URL (adresse https du site), puis vérifier un envoi réel avec scripts/try_email.py.
 <!-- SECTION:NOTES:END -->

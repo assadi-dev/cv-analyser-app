@@ -17,6 +17,8 @@ export const authClient = createAuthClient({
 })
 
 export const {
+  forgotPassword,
+  resetPassword,
   signIn,
   signOut,
   signUp,

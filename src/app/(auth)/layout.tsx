@@ -1,15 +1,8 @@
-import { redirect } from "next/navigation"
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
-import { HOME_PATH } from "@/lib/login-url"
 import { LogoHeader } from "@/components/layout/LogoHeader"
 import { ResultExample } from "./_components/ResultExample"
 
-/** Login and registration: the form on the left, an example of a result on the right. */
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (session) redirect(HOME_PATH)
-
+/** The form on the left, an example of a result on the right. */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <LogoHeader />

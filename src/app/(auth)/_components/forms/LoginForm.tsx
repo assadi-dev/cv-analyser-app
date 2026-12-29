@@ -9,6 +9,7 @@ import { useLogin } from "../../_hooks/useLogin"
 import { googleErrorMessage } from "../../_lib/auth-errors"
 import { loginSchema, type LoginFormValues } from "../../_lib/auth.schema"
 import { AuthAlert } from "../AuthAlert"
+import { AuthLink } from "../AuthLink"
 import { GoogleSignIn } from "../GoogleSignIn"
 import { SessionNotice } from "../SessionNotice"
 import { AuthTextField } from "../fields/AuthTextField"
@@ -35,7 +36,10 @@ export function LoginForm() {
         )}
         <AuthTextField<LoginFormValues> name="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" />
         <PasswordField />
-        <RememberMeField />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <RememberMeField />
+          <AuthLink href="/mot-de-passe-oublie" className="zone-tactile relative">Mot de passe oublié ?</AuthLink>
+        </div>
         <Button type="submit" size="lg" className="w-full" loading={isPending}>
           Se connecter
         </Button>

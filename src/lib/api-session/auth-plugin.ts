@@ -9,6 +9,8 @@ import {
   readAccount,
   registerAccount,
   removeAccount,
+  requestPasswordReset,
+  resetPassword,
   type ApiTokens,
 } from "./accounts"
 import { getAccessToken } from "./access-token"
@@ -140,6 +142,27 @@ const endpoints = {
         },
         rememberMe,
       })
+    },
+  ),
+  forgotPasswordApi: createAuthEndpoint(
+    "/forgot-password/api",
+    { method: "POST", body: z.object({ email: z.string() }), use: [formCsrfMiddleware], requireHeaders: true },
+    async (ctx) => {
+      await requestPasswordReset(ctx.body.email, visitorAddress(ctx)).catch(toAuthError)
+      return ctx.json({ success: true })
+    },
+  ),
+  resetPasswordApi: createAuthEndpoint(
+    "/reset-password/api",
+    {
+      method: "POST",
+      body: z.object({ token: z.string(), password: z.string() }),
+      use: [formCsrfMiddleware],
+      requireHeaders: true,
+    },
+    async (ctx) => {
+      await resetPassword(ctx.body.token, ctx.body.password, visitorAddress(ctx)).catch(toAuthError)
+      return ctx.json({ success: true })
     },
   ),
 }

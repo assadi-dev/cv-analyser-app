@@ -59,11 +59,11 @@ describe("login", () => {
     await userEvent.click(screen.getByRole("button", { name: "Se connecter" }))
   }
 
-  it("offers Google and the e-mail, nothing else", () => {
+  it("offers Google, the e-mail and a way out of a forgotten password", () => {
     show(<LoginPage />)
     expect(screen.getByRole("button", { name: "Continuer avec Google" })).toBeInTheDocument()
     expect(screen.queryByText(/linkedin/i)).not.toBeInTheDocument()
-    expect(screen.queryByText(/oublié/i)).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Mot de passe oublié ?" })).toHaveAttribute("href", "/mot-de-passe-oublie")
   })
 
   it("signs in, then opens the page asked for", async () => {

@@ -8,6 +8,8 @@ export const isGoogleNotLinked = (error: unknown) =>
 export function toAuthError(error: unknown): never {
   if (error instanceof ApiRequestError) {
     switch (error.status) {
+      case 400:
+        throw new APIError("BAD_REQUEST", { code: error.code, message: error.message })
       case 401:
         throw new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD", message: error.message })
       case 409:

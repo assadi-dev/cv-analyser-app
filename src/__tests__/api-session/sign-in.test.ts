@@ -190,6 +190,35 @@ describe("sign-in with a password", () => {
   })
 })
 
+describe("a forgotten password", () => {
+  const ask = (page = browser()) => page.send("/forgot-password/api", { email: "camille@example.com" })
+  const choose = (page = browser()) => page.send("/reset-password/api", { token: "t-1", password: "Nouveau2026" })
+
+  it("passes the request on, for the visitor and not for this server", async () => {
+    expect((await ask(browser("198.51.100.9"))).status).toBe(200)
+    const { body, headers } = callsTo("/auth/forgot-password")[0]!
+    expect(body).toEqual({ email: "camille@example.com" })
+    expect(headers.get("x-visitor-address")).toBe("198.51.100.9")
+  })
+
+  it("passes the new password on, and signs nobody in", async () => {
+    const page = browser()
+    expect((await choose(page)).status).toBe(200)
+    expect(callsTo("/auth/reset-password")[0]?.body).toEqual({ token: "t-1", password: "Nouveau2026" })
+    expect(await page.session()).toBeNull()
+    expect(JSON.stringify(tables)).not.toContain("Nouveau2026")
+  })
+
+  it("says when the link is dead, or when to wait", async () => {
+    api["/auth/reset-password"] = () => refusal(400, "INVALID_RESET_LINK")
+    const dead = await choose()
+    expect([dead.status, (await dead.json()).code]).toEqual([400, "INVALID_RESET_LINK"])
+
+    api["/auth/forgot-password"] = () => refusal(429, "RATE_LIMIT_EXCEEDED", { retry_after: 840 })
+    expect(await (await ask()).json()).toMatchObject({ code: "TOO_MANY_ATTEMPTS", retryAfter: 840 })
+  })
+})
+
 describe("sign-in with Google", () => {
   it("shows Google's proof to the API, then keeps none of Google's tokens", async () => {
     const page = browser()

@@ -40,6 +40,14 @@ export const loginAccount = (credentials: { email: string; password: string }, a
 export const loginWithGoogle = (idToken: string, address: string | null) =>
   apiExternal.post<ApiTokens>("/api/v1/auth/google", { id_token: idToken }, options(onBehalfOf(address)))
 
+/** Answers before it looks for the account, and never says whether there is one. */
+export const requestPasswordReset = (email: string, address: string | null) =>
+  apiExternal.post<void>("/api/v1/auth/forgot-password", { email }, options(onBehalfOf(address)))
+
+/** `token` comes from the link of the e-mail. */
+export const resetPassword = (token: string, password: string, address: string | null) =>
+  apiExternal.post<void>("/api/v1/auth/reset-password", { token, password }, options(onBehalfOf(address)))
+
 export const refreshTokens = (refreshToken: string) =>
   apiExternal.post<ApiTokens>("/api/v1/auth/refresh", { refresh_token: refreshToken }, options())
 

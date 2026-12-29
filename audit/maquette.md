@@ -360,7 +360,8 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 - **Compte existant** : message avec un lien vers la connexion.
 - **Erreurs** : sous chaque champ, après l'envoi. Le focus va au premier champ à corriger.
 - **Conditions** : vraie case à cocher et vrais liens. Les deux pages liées restent à écrire.
-- Retirés : le témoignage de « Karim B. », la « note personnelle » et « Mot de passe oublié », qui ne fait rien. Réinitialiser un mot de passe demande un service d'envoi d'e-mails.
+- **Mot de passe oublié** : lien à droite de « Rester connecté ». On indique son adresse, puis l'écran répond la même chose que le compte existe ou non, et rappelle aux comptes Google qu'ils n'ont pas de mot de passe. Le lien reçu mène au choix du nouveau mot de passe, avec les mêmes règles qu'à l'inscription. Un lien expiré ou déjà utilisé propose d'en demander un autre.
+- Retirés : le témoignage de « Karim B. » et la « note personnelle ».
 
 ### États de chargement, d'erreur et premier jour
 

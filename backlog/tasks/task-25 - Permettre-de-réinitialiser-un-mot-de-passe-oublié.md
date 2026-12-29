@@ -1,10 +1,11 @@
 ---
 id: TASK-25
 title: Permettre de réinitialiser un mot de passe oublié
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-28T23:49:11Z'
+updated_date: '2026-12-29T13:00:18Z'
 labels:
   - api
   - front
@@ -30,13 +31,23 @@ Une personne inscrite par e-mail qui oublie son mot de passe perd l'accès à so
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Le service d'envoi d'e-mails est choisi
-- [ ] #2 Depuis la connexion, on reçoit un lien valable une heure pour choisir un nouveau mot de passe
-- [ ] #3 Le message affiché est le même, que l'adresse soit connue ou non
-- [ ] #4 Le nouveau mot de passe suit les mêmes règles qu'à l'inscription
-- [ ] #5 Changer de mot de passe ferme les autres sessions du compte
-- [ ] #6 Après chaque changement de mot de passe, la personne reçoit l'e-mail « Votre mot de passe a été modifié »
-- [ ] #7 Un compte créé avec Google ne reçoit pas de lien, et la réponse affichée reste la même
+- [x] #2 Depuis la connexion, on reçoit un lien valable une heure pour choisir un nouveau mot de passe
+- [x] #3 Le message affiché est le même, que l'adresse soit connue ou non
+- [x] #4 Le nouveau mot de passe suit les mêmes règles qu'à l'inscription
+- [x] #5 Changer de mot de passe ferme les autres sessions du compte
+- [x] #6 Après chaque changement de mot de passe, la personne reçoit l'e-mail « Votre mot de passe a été modifié »
+- [x] #7 Un compte créé avec Google ne reçoit pas de lien, et la réponse affichée reste la même
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. API : table password_resets (un lien par compte, empreinte seule, 1 heure), réglage WEB_APP_URL.
+2. API : POST /auth/forgot-password (202, recherche et envoi en arrière-plan) et POST /auth/reset-password (ferme toutes les sessions, e-mail « mot de passe modifié »).
+3. MailService : trois essais, sans insister sur un refus définitif.
+4. Web : deux points d'entrée dans l'extension better-auth, pages /mot-de-passe-oublie et /nouveau-mot-de-passe, lien sur la connexion. Les deux pages restent ouvertes à une personne connectée.
+5. Tests des deux côtés, essai complet en local, README.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -61,3 +72,17 @@ Décidé
 - La vérification se fait en arrière-plan et la réponse reste le même 202 : un compte Google ignoré ne doit pas se deviner.
 - Se fier à `auth_provider`, pas à la présence d'un mot de passe : un ancien compte créé par e-mail n'en a pas encore et doit pouvoir en définir un (decision-18).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Une personne inscrite par e-mail peut choisir un nouveau mot de passe depuis la connexion.
+
+API : POST /auth/forgot-password répond toujours le même 202, puis cherche le compte et envoie le lien en arrière-plan (decision-19), seulement pour un compte actif créé par e-mail (decision-20). POST /auth/reset-password ferme toutes les sessions et prévient par e-mail. Le lien dure une heure et sert une fois ; seule son empreinte est gardée, dans password_resets. MailService fait trois essais. Nouveau réglage : WEB_APP_URL.
+
+Web : pages /mot-de-passe-oublie et /nouveau-mot-de-passe, lien sur la connexion.
+
+Vérifié : suites complètes des deux côtés, parcours complet dans le navigateur, et un serveur d'e-mails local lent qui coupe le premier essai. Pas essayé avec un vrai fournisseur.
+
+Reste ouvert : le critère 1. Le fournisseur se choisit à la mise en ligne (TASK-24).
+<!-- SECTION:FINAL_SUMMARY:END -->
