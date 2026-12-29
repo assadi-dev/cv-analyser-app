@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-29T15:03:53Z'
+updated_date: '2026-12-29T15:15:09Z'
 labels:
   - config
   - api
@@ -52,8 +52,6 @@ E-mails (repris de TASK-25) : choisir le fournisseur SMTP, renseigner SMTP_HOST,
 État de la v1 (29/12/2026) : Dokploy, build Heroku, branche main ; API sur une adresse temporaire sslip.io, /health répond en version 0.1.0.
 
 À vérifier sur le VPS : montage pour uploads et secrets, base PostgreSQL utilisée, déploiement automatique de main. Ne pas fusionner feat/redesign avant.
-
-La route POST /api/v1/auth/token de la v1 délivre un jeton pour l'e-mail contenu dans la requête, sans vérifier de session : seule la clé publique RSA la protège. La refonte la supprime (TASK-28).
 
 Comptes v1 : ceux créés par e-mail passent par « Mot de passe oublié » ; le délai de confirmation part de created_at, donc les anciens comptes non confirmés seraient mis en pause dès la mise en ligne.
 
