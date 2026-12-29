@@ -4,7 +4,7 @@ title: 'API : suivre les appels à l''IA avec Langfuse, sans envoyer les CV ni l
 status: In Progress
 assignee: []
 created_date: '2026-12-29T21:00:22Z'
-updated_date: '2026-12-29T22:20:28Z'
+updated_date: '2026-12-29T22:26:00Z'
 labels:
   - api
   - config
@@ -60,7 +60,7 @@ Hors de cette tâche, à envisager ensuite : avis de l'utilisateur sur une répo
 - [x] #8 La page de confidentialité mentionne Langfuse, ce qui lui est envoyé et la durée de conservation avant l'activation en production
 - [x] #9 Les réglages sont décrits dans .env.example et le README de l'API
 - [ ] #10 Les traces de plus de 30 jours sont supprimées sans intervention
-- [ ] #11 Une réponse hors format, un second essai, une analyse arrêtée faute de réponse lisible et une panne du service se distinguent et se filtrent dans Langfuse, par modèle
+- [x] #11 Une réponse hors format, un second essai, une analyse arrêtée faute de réponse lisible et une panne du service se distinguent et se filtrent dans Langfuse, par modèle
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -81,4 +81,6 @@ Les quatre points « À décider » sont tranchés le 29/12/2026 dans decision-2
 
 Les traces sont écrites champ par champ (cv-analyser-api/app/core/tracing.py), sans le callback LangChain de Langfuse : ni l'état des graphes ni les textes n'y entrent, il n'y a donc rien à masquer. Vérifié sur les données exportées (tests/unit/test_tracing.py, tests/integration/test_chat_tracing.py) et par une analyse réelle sur Ollama envoyée à un serveur local jouant Langfuse : 460 tests unitaires et 407 d'intégration passés, application 676 passés. Page de confidentialité complétée.
 Restent, avec un vrai projet Langfuse : #10 (la suppression passe par la liste des observations de l'API publique, testée seulement contre un faux client) et #11 (les résultats sont bien dans les données envoyées, le filtrage à l'écran n'a pas été essayé). Les traces sont supprimées à 28 jours, pour ne pas sortir de la fenêtre de 30 jours que liste l'offre gratuite.
+
+Essai sur un vrai projet Langfuse (Europe, environnement de développement, CV fictif) : trois traces reçues, aucun texte ni clé, filtres par résultat et par modèle corrects (#11). La suppression est refusée (403, droit traces:delete) : il faut une clé « Full access », les droits d'une clé ne se changeant pas. #10 reste ouvert jusqu'à un essai avec cette clé. L'échec de la purge est maintenant journalisé en erreur.
 <!-- SECTION:NOTES:END -->
