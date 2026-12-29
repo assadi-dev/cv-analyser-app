@@ -23,4 +23,5 @@ export const {
   signOut,
   signUp,
   useSession,
+  verifyEmail,
 } = authClient

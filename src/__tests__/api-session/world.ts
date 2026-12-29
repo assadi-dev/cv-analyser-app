@@ -52,6 +52,7 @@ export function resetWorld() {
     "/auth/refresh": () => json(newTokens()),
     "/auth/forgot-password": () => json({ message: "ok" }, 202),
     "/auth/reset-password": () => json({ message: "ok" }),
+    "/auth/verify-email": () => json({ message: "ok" }),
     "/auth/logout": () => new Response(null, { status: 204 }),
     "/account/me": () => json({ first_name: "Camille", last_name: "Roy" }),
     "/account/remove": () => json({ message: "ok" }),

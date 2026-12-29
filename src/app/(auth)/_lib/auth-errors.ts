@@ -4,6 +4,7 @@ const UNKNOWN_REGISTER = "Votre compte n'a pas pu être créé. Réessayez dans 
 
 const UNKNOWN_FORGOT = "Votre demande n'a pas pu être envoyée. Réessayez dans un instant."
 const UNKNOWN_RESET = "Votre mot de passe n'a pas pu être modifié. Réessayez dans un instant."
+const UNKNOWN_CONFIRM = "Votre adresse n'a pas pu être confirmée. Réessayez dans un instant."
 
 /** What better-auth's client returns when a call fails. */
 export interface AuthClientError {
@@ -50,11 +51,15 @@ export function forgotPasswordErrorMessage(error: AuthClientError): string {
 
 /** Expired, already used, or replaced by a more recent one. */
 export function isDeadLink(error: AuthClientError): boolean {
-  return error.code === "INVALID_RESET_LINK"
+  return error.code === "INVALID_RESET_LINK" || error.code === "INVALID_VERIFICATION_LINK"
 }
 
 export function resetPasswordErrorMessage(error: AuthClientError): string {
   return sharedMessage(error) ?? UNKNOWN_RESET
+}
+
+export function confirmEmailErrorMessage(error: AuthClientError): string {
+  return sharedMessage(error) ?? UNKNOWN_CONFIRM
 }
 
 /**

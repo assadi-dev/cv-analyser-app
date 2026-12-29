@@ -48,6 +48,10 @@ export const requestPasswordReset = (email: string, address: string | null) =>
 export const resetPassword = (token: string, password: string, address: string | null) =>
   apiExternal.post<void>("/api/v1/auth/reset-password", { token, password }, options(onBehalfOf(address)))
 
+/** `token` comes from the link of the e-mail. */
+export const verifyEmail = (token: string, address: string | null) =>
+  apiExternal.post<void>("/api/v1/auth/verify-email", { token }, options(onBehalfOf(address)))
+
 export const refreshTokens = (refreshToken: string) =>
   apiExternal.post<ApiTokens>("/api/v1/auth/refresh", { refresh_token: refreshToken }, options())
 

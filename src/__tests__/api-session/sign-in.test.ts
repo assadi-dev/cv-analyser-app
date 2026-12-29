@@ -219,6 +219,25 @@ describe("a forgotten password", () => {
   })
 })
 
+describe("confirming the address", () => {
+  const confirm = (page = browser()) => page.send("/verify-email/api", { token: "t-1" })
+
+  it("passes the link on, and signs nobody in", async () => {
+    const page = browser("198.51.100.9")
+    expect((await confirm(page)).status).toBe(200)
+    const { body, headers } = callsTo("/auth/verify-email")[0]!
+    expect(body).toEqual({ token: "t-1" })
+    expect(headers.get("x-visitor-address")).toBe("198.51.100.9")
+    expect(await page.session()).toBeNull()
+  })
+
+  it("says when the link is dead", async () => {
+    api["/auth/verify-email"] = () => refusal(400, "INVALID_VERIFICATION_LINK")
+    const dead = await confirm()
+    expect([dead.status, (await dead.json()).code]).toEqual([400, "INVALID_VERIFICATION_LINK"])
+  })
+})
+
 describe("sign-in with Google", () => {
   it("shows Google's proof to the API, then keeps none of Google's tokens", async () => {
     const page = browser()

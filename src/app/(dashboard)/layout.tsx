@@ -9,6 +9,7 @@ import { getSessionCookie } from "better-auth/cookies"
 import { auth } from "@/lib/auth"
 import { loginUrl } from "@/lib/login-url"
 import { AppShell } from "@/components/layout/AppShell"
+import { ConfirmEmailGuard } from "./_components/email/ConfirmEmailGuard"
 
 export default async function DashboardLayout({
   children,
@@ -25,5 +26,9 @@ export default async function DashboardLayout({
 
   const { name, email, image } = session.user
 
-  return <AppShell user={{ name, email, image }}>{children}</AppShell>
+  return (
+    <AppShell user={{ name, email, image }}>
+      <ConfirmEmailGuard email={email}>{children}</ConfirmEmailGuard>
+    </AppShell>
+  )
 }

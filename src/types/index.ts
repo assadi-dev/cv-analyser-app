@@ -24,6 +24,9 @@ export interface User {
   ats_threshold: number
   recommendation_detail: "concise" | "detailed"
   is_active: boolean
+  email_verified: boolean
+  /** After that, the API refuses everything but the account itself. Null once the address is confirmed. */
+  confirm_email_by: string | null
   created_at: string
   updated_at: string
 }

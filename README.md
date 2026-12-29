@@ -14,6 +14,7 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 | `/parametres` | Profile, CVs, AI service, applications, account |
 | `/login`, `/register` | Email or Google |
 | `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Asks for a reset link, then sets the new password |
+| `/confirmer-adresse` | Confirms the e-mail address, from the link sent after signing up |
 | `/conditions`, `/confidentialite` | Terms and privacy. The texts are still to be written |
 
 ## Stack
@@ -95,6 +96,7 @@ The API decides who the user is; better-auth only keeps the session of the brows
 - Signing up and signing in go through this server, which asks the API and keeps the tokens it gives, encrypted, in `api_sessions`. The browser never receives them.
 - With Google, better-auth runs the exchange and the API checks the proof before anything is written here.
 - A forgotten password is reset by the API, not by better-auth. Its two pages stay open to a signed-in visitor, who may have clicked the link of the e-mail.
+- `ConfirmEmailGuard` asks for the confirmation of the address above every page, then takes their place after 7 days. The API enforces the limit.
 - In a route, call the API with `relay`, or with `withApiSession` for a stream. It renews the token when needed, once for all the calls, and closes the web session when the API has closed its own.
 - Do not turn on better-auth's `cookieCache`: a revoked session would stay open until the cache expires.
 - `TEST_DATABASE_URL=<a migrated database> npm test` also runs the tests of the renewal lock, which need PostgreSQL.
@@ -104,7 +106,7 @@ The API decides who the user is; better-auth only keeps the session of the brows
 ```
 src/
 ├── app/
-│   ├── (auth)/            # login, register, forgotten password
+│   ├── (auth)/            # login, register, forgotten password, address to confirm
 │   ├── (dashboard)/       # analyser, candidatures, dashboard, parametres
 │   ├── (legal)/           # terms, privacy
 │   ├── api/               # route handlers, between the browser and the API

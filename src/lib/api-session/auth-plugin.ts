@@ -11,6 +11,7 @@ import {
   removeAccount,
   requestPasswordReset,
   resetPassword,
+  verifyEmail,
   type ApiTokens,
 } from "./accounts"
 import { getAccessToken } from "./access-token"
@@ -162,6 +163,14 @@ const endpoints = {
     },
     async (ctx) => {
       await resetPassword(ctx.body.token, ctx.body.password, visitorAddress(ctx)).catch(toAuthError)
+      return ctx.json({ success: true })
+    },
+  ),
+  verifyEmailApi: createAuthEndpoint(
+    "/verify-email/api",
+    { method: "POST", body: z.object({ token: z.string() }), use: [formCsrfMiddleware], requireHeaders: true },
+    async (ctx) => {
+      await verifyEmail(ctx.body.token, visitorAddress(ctx)).catch(toAuthError)
       return ctx.json({ success: true })
     },
   ),
