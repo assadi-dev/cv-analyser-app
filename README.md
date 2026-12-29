@@ -77,6 +77,31 @@ The two sides can use one database: Drizzle only manages the better-auth tables 
 | `npm run db:migrate` | Applies the migrations |
 | `npm run db:studio` | Opens Drizzle Studio |
 
+## Deploying
+
+The `Dockerfile` builds the app. The two public addresses are written into the pages at build time, so they are build arguments:
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.example.com \
+  -t cv-analyser-app .
+```
+
+The container applies the migrations of the web side, then listens on port 3000.
+
+In Dokploy: build type **Dockerfile**, the two build arguments above, and at run time:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | `postgres://…`, the same database as the API |
+| `BETTER_AUTH_SECRET` | 32 characters at least |
+| `BETTER_AUTH_URL` | The `https` address of the app |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. In Google Cloud, allow the address of the app and `…/api/auth/callback/google` |
+| `WEB_SERVER_KEY` | Same value as in the API |
+
+On a database whose tables were created without migrations (`drizzle-kit push`), the first start fails: try it on a copy first.
+
 ## Version
 
 The version is declared in `package.json` only; the settings page shows it.

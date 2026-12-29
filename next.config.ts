@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
 
   typedRoutes: true,
 
+  // For the Docker image: the server with only what it uses.
+  output: "standalone",
+
   // The welcome page became a window of the dashboard. "/bienvenue" is its former address.
   redirects: async () =>
     ["/welcome", "/bienvenue"].map((source) => ({ source, destination: "/dashboard", permanent: false })),

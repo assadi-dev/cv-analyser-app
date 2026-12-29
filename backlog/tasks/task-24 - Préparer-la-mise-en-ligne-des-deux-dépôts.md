@@ -1,10 +1,11 @@
 ---
 id: TASK-24
 title: Préparer la mise en ligne des deux dépôts
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-29T13:00:22Z'
+updated_date: '2026-12-29T15:03:53Z'
 labels:
   - config
   - api
@@ -17,6 +18,8 @@ dependencies:
   - TASK-25
   - TASK-28
   - TASK-29
+references:
+  - decision-22
 priority: medium
 type: task
 ordinal: 24000
@@ -30,7 +33,7 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 L'hébergement des deux parties est choisi et noté dans une décision
+- [x] #1 L'hébergement des deux parties est choisi et noté dans une décision
 - [ ] #2 Les clés secrètes des deux parties sont fournies sans fichier dans les dépôts, et diffèrent de celles utilisées en local
 - [ ] #3 Les CV importés survivent à un redémarrage
 - [ ] #4 Les migrations des deux côtés passent au déploiement
@@ -45,4 +48,14 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 Vu dans TASK-27 : le Procfile de l'API lance uvicorn avec --forwarded-allow-ips="*", qui prend la première adresse de X-Forwarded-For. Un visiteur peut l'écrire lui-même et échapper à la limite de tentatives. À restreindre au mandataire de l'hébergeur. Côté web, better-auth n'accepte qu'une adresse unique dans X-Forwarded-For, ou exige advanced.ipAddress.trustedProxies. WEB_SERVER_KEY est à régler sur les deux services.
 
 E-mails (repris de TASK-25) : choisir le fournisseur SMTP, renseigner SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, MAIL_FROM et WEB_APP_URL (adresse https du site), puis vérifier un envoi réel avec scripts/try_email.py.
+
+État de la v1 (29/12/2026) : Dokploy, build Heroku, branche main ; API sur une adresse temporaire sslip.io, /health répond en version 0.1.0.
+
+À vérifier sur le VPS : montage pour uploads et secrets, base PostgreSQL utilisée, déploiement automatique de main. Ne pas fusionner feat/redesign avant.
+
+La route POST /api/v1/auth/token de la v1 délivre un jeton pour l'e-mail contenu dans la requête, sans vérifier de session : seule la clé publique RSA la protège. La refonte la supprime (TASK-28).
+
+Comptes v1 : ceux créés par e-mail passent par « Mot de passe oublié » ; le délai de confirmation part de created_at, donc les anciens comptes non confirmés seraient mis en pause dès la mise en ligne.
+
+Dockerfile écrits (non commités) : API dans cv-analyser-api/docker/Dockerfile (contexte = racine du dépôt, Tesseract fra+eng), web à la racine de cv-analyser-app (sortie standalone, scripts/migrate.mjs au démarrage). Testés en local (arm64) avec une base jetable : migrations des deux côtés au démarrage, inscription via le site, pages en 200, volume uploads conservé après redémarrage. Corrigé au passage : next build échouait sur /confirmer-adresse et /nouveau-mot-de-passe (Suspense manquant). Section « Deploying » dans les deux README. Restent à vérifier sur le VPS : construction sur son architecture, base et journal de migration drizzle de la v1, montages, déploiement automatique, domaines.
 <!-- SECTION:NOTES:END -->
