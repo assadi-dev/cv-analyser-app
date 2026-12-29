@@ -387,3 +387,60 @@ describe("leaving", () => {
     expect(tables.user).toHaveLength(1)
   })
 })
+
+describe("a new address", () => {
+  const change = (on: ReturnType<typeof browser>, email = "new@example.com") =>
+    on.send("/email-change/api", { email, password: "Exemple2026" })
+
+  it("asks the API as the user, then signs in with the same user", async () => {
+    const here = browser()
+    await here.signUp()
+
+    expect((await change(here)).status).toBe(200)
+
+    expect(callsTo("/account/email")[0]!.headers.get("authorization")).toMatch(/^Bearer access-/)
+    expect((await here.session()).user.email).toBe("new@example.com")
+    await browser().signIn({ email: "new@example.com" })
+    expect(tables.user).toHaveLength(1)
+  })
+
+  it("signs the other browsers out", async () => {
+    const [here, there] = [browser(), browser()]
+    await here.signUp()
+    await there.signIn()
+
+    await change(here)
+
+    expect(tables.session).toHaveLength(1)
+    expect(await there.session()).toBeNull()
+    expect(await here.session()).not.toBeNull()
+  })
+
+  it("never removes a leftover user that had the address: that would erase the account", async () => {
+    await browser().signUp({ email: "new@example.com" })
+    const here = browser()
+    await here.signUp()
+
+    expect((await change(here)).status).toBe(200)
+
+    expect(callsTo("/account/remove")).toHaveLength(0)
+    expect(tables.user!.filter(({ email }) => email === "new@example.com")).toHaveLength(1)
+  })
+
+  it("changes nothing when the API refuses", async () => {
+    const here = browser()
+    await here.signUp()
+    api["/account/email"] = () => refusal(400, "INVALID_PASSWORD")
+
+    const response = await change(here)
+
+    expect(response.status).toBe(400)
+    expect((await response.json()).code).toBe("INVALID_PASSWORD")
+    expect((await here.session()).user.email).toBe("camille@example.com")
+  })
+
+  it("needs a session", async () => {
+    expect((await change(browser())).status).toBe(401)
+    expect(callsTo("/account/email")).toHaveLength(0)
+  })
+})

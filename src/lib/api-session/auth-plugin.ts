@@ -1,8 +1,9 @@
 import type { BetterAuthPlugin, GenericEndpointContext, User, ValidateUserInfoSource } from "better-auth"
-import { APIError, createAuthEndpoint, formCsrfMiddleware, getIP } from "better-auth/api"
+import { APIError, createAuthEndpoint, formCsrfMiddleware, getIP, sessionMiddleware } from "better-auth/api"
 import { setSessionCookie } from "better-auth/cookies"
 import { z } from "zod"
 import {
+  changeAccountEmail,
   closeApiSession,
   loginAccount,
   loginWithGoogle,
@@ -111,7 +112,52 @@ const signUpBody = z.object({
 
 const signInBody = z.object({ email: z.string(), password: z.string(), rememberMe: z.boolean() })
 
+// ── A new address ───────────────────────────────────────────────────────────
+
+/**
+ * Once the API has replaced the address: the user here follows, or signing in
+ * with it would create a second one. The API has signed the other devices out.
+ */
+async function followNewAddress(
+  ctx: GenericEndpointContext,
+  current: { session: { token: string }; user: User },
+  email: string,
+) {
+  const { internalAdapter } = ctx.context
+  const stale = await internalAdapter.findUserByEmail(email)
+  // The API says the address was free: a user that still has it here is a leftover.
+  // Not deleted: that would ask the API to erase the account of this request.
+  if (stale && stale.user.id !== current.user.id) {
+    await internalAdapter.updateUser(stale.user.id, { email: `${stale.user.id}@stale.invalid` })
+  }
+  const user = await internalAdapter.updateUser(current.user.id, { email, emailVerified: false })
+  const sessions = await internalAdapter.listSessions(current.user.id)
+  for (const { token } of sessions) {
+    if (token !== current.session.token) await internalAdapter.deleteSession(token)
+  }
+  await setSessionCookie(ctx, { session: current.session as never, user })
+}
+
 const endpoints = {
+  emailChangeApi: createAuthEndpoint(
+    "/email-change/api",
+    {
+      method: "POST",
+      body: z.object({ email: z.string(), password: z.string() }),
+      use: [formCsrfMiddleware, sessionMiddleware],
+      requireHeaders: true,
+    },
+    async (ctx) => {
+      const current = ctx.context.session
+      const accessToken = await getAccessToken(current.session.id)
+      if (!accessToken) {
+        throw new APIError("UNAUTHORIZED", { code: "SESSION_OVER", message: "The session is over" })
+      }
+      const { email } = await changeAccountEmail(ctx.body, accessToken).catch(toAuthError)
+      await followNewAddress(ctx, current, email)
+      return ctx.json({ email })
+    },
+  ),
   signUpApi: createAuthEndpoint(
     "/sign-up/api",
     { method: "POST", body: signUpBody, use: [formCsrfMiddleware], requireHeaders: true },

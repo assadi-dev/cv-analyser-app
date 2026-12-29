@@ -13,7 +13,10 @@ vi.mock("@/lib/api", async (original) => ({
 vi.mock("@/api/cvs.api", async (original) => ({ ...(await original<object>()), uploadCv: vi.fn() }))
 vi.mock("@/lib/auth-client", () => ({
   signOut: vi.fn(),
-  authClient: { updateUser: vi.fn(async () => ({})), deleteUser: vi.fn(), listAccounts: vi.fn() },
+  authClient: {
+    updateUser: vi.fn(async () => ({})), deleteUser: vi.fn(), listAccounts: vi.fn(),
+    emailChange: { api: vi.fn() },
+  },
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock("@/lib/logger", () => ({ logError: vi.fn() }))
@@ -492,5 +495,45 @@ describe("À propos", () => {
 
     expect(await screen.findByRole("heading", { name: "À propos" })).toBeInTheDocument()
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
+  })
+})
+
+describe("the address of the account", () => {
+  const change = vi.mocked(authClient.emailChange.api)
+  const field = () => screen.findByLabelText("Adresse e-mail")
+
+  it("asks for the password once the address differs, then saves", async () => {
+    user = { ...USER, auth_provider: "email" }
+    change.mockResolvedValue({ data: { email: "new@example.com" }, error: null } as never)
+    show("account")
+    expect(await field()).toHaveValue("camille@example.com")
+    expect(screen.queryByLabelText("Mot de passe")).toBeNull()
+
+    await fill("Adresse e-mail", "New@example.com")
+    await userEvent.type(screen.getByLabelText("Mot de passe"), "Bonjour123")
+    await press("Changer l'adresse")
+
+    expect(change).toHaveBeenCalledWith({ email: "new@example.com", password: "Bonjour123" })
+    await waitFor(() => expect(screen.queryByLabelText("Mot de passe")).toBeNull())
+    expect(await field()).toHaveValue("new@example.com")
+  })
+
+  it("says a wrong password under its field", async () => {
+    user = { ...USER, auth_provider: "email" }
+    change.mockResolvedValue({ data: null, error: { code: "INVALID_PASSWORD" } } as never)
+    show("account")
+
+    await fill("Adresse e-mail", "new@example.com")
+    await userEvent.type(screen.getByLabelText("Mot de passe"), "Faux12345")
+    await press("Changer l'adresse")
+
+    expect(await screen.findByText("Ce n'est pas votre mot de passe.")).toBeInTheDocument()
+  })
+
+  it("is greyed out for a Google account", async () => {
+    user = { ...USER, auth_provider: "google" }
+    show("account")
+
+    expect(await field()).toBeDisabled()
   })
 })

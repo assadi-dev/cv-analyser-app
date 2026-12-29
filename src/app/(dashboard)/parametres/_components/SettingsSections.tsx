@@ -47,7 +47,7 @@ export function SettingsSections({ section, profil, allowLocal, onUnsavedChange 
     case "effects":
       return <EffectsSection />
     case "account":
-      return <AccountSection email={profil.email} />
+      return <AccountSection email={profil.email} canChangeEmail={profil.auth_provider === "email"} />
     case "about":
       return <AboutSection />
   }

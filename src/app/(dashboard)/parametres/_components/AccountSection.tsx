@@ -13,11 +13,12 @@ import { useSignInMethods } from "../_hooks/useSignInMethods"
 import { describeCandidatures } from "../_lib/describe-candidatures"
 import { describeSignInMethods } from "../_lib/sign-in-methods"
 import { ClearCandidaturesModal } from "./modals/ClearCandidaturesModal"
+import { ChangeEmailForm } from "./forms/ChangeEmailForm"
 import { DeleteAccountModal } from "./modals/DeleteAccountModal"
 import { SettingRow } from "./SettingRow"
 import { SettingsCard } from "./SettingsCard"
 
-export function AccountSection({ email }: { email: string }) {
+export function AccountSection({ email, canChangeEmail }: { email: string; canChangeEmail: boolean }) {
   const signOut = useSignOut()
   const [isLeaving, setIsLeaving] = useState(false)
   const signInMethods = useSignInMethods()
@@ -38,17 +39,17 @@ export function AccountSection({ email }: { email: string }) {
   return (
     <>
       <SettingsCard title="Connexion">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
-          <div className="min-w-0">
-            <p className="font-bold break-all">{email}</p>
-            {signInMethods.length > 0 && (
-              <p className="text-sm text-muted-foreground">{describeSignInMethods(signInMethods)}</p>
-            )}
+        <div className="flex flex-col gap-4 pb-1">
+          <ChangeEmailForm email={email} canChange={canChangeEmail} />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="min-w-0 text-sm text-muted-foreground">
+              {signInMethods.length > 0 && describeSignInMethods(signInMethods)}
+            </p>
+            <Button variant="outline" className="max-sm:w-full" loading={isLeaving} onClick={() => void leave()}>
+              {!isLeaving && <LogOut aria-hidden="true" />}
+              Se déconnecter
+            </Button>
           </div>
-          <Button variant="outline" className="max-sm:w-full" loading={isLeaving} onClick={() => void leave()}>
-            {!isLeaving && <LogOut aria-hidden="true" />}
-            Se déconnecter
-          </Button>
         </div>
       </SettingsCard>
 

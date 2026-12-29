@@ -56,6 +56,7 @@ export function resetWorld() {
     "/auth/logout": () => new Response(null, { status: 204 }),
     "/account/me": () => json({ first_name: "Camille", last_name: "Roy" }),
     "/account/remove": () => json({ message: "ok" }),
+    "/account/email": (body) => json({ email: body.email }),
   } satisfies Record<string, Handler>)
   vi.stubGlobal("fetch", vi.fn(answer))
 }

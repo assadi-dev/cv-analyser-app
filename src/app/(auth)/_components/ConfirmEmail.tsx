@@ -53,7 +53,7 @@ export function ConfirmEmail() {
   return (
     <AuthCard
       title="Confirmez votre adresse"
-      description={`Vous avez créé un compte ${APP_NAME} avec cette adresse e-mail. Confirmez qu'elle est bien la vôtre.`}
+      description={`Un compte ${APP_NAME} utilise cette adresse e-mail. Confirmez qu'elle est bien la vôtre.`}
       footer="Ce n'est pas vous ? Fermez cette page, sans confirmer."
     >
       <WarmBackground level={0.5} />

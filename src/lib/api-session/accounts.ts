@@ -58,6 +58,14 @@ export const refreshTokens = (refreshToken: string) =>
 export const closeApiSession = (refreshToken: string) =>
   apiExternal.post<void>("/api/v1/auth/logout", { refresh_token: refreshToken }, options())
 
+/** Takes effect at once: the address is what signs in. */
+export const changeAccountEmail = (change: { email: string; password: string }, accessToken: string) =>
+  apiExternal.post<{ email: string }>(
+    "/api/v1/account/email",
+    change,
+    options({ Authorization: `Bearer ${accessToken}` }),
+  )
+
 export const readAccount = (accessToken: string) =>
   apiExternal.get<{ first_name: string | null; last_name: string | null }>(
     "/api/v1/account/me",

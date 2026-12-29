@@ -12,6 +12,8 @@ export function toAuthError(error: unknown): never {
         throw new APIError("BAD_REQUEST", { code: error.code, message: error.message })
       case 401:
         throw new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD", message: error.message })
+      case 403:
+        throw new APIError("FORBIDDEN", { code: error.code, message: error.message })
       case 409:
         throw new APIError("CONFLICT", { code: "USER_ALREADY_EXISTS", message: error.message })
       case 422:
