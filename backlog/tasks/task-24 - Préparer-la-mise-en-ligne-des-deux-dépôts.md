@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-29T15:15:09Z'
+updated_date: '2026-12-29T15:18:03Z'
 labels:
   - config
   - api
@@ -20,6 +20,7 @@ dependencies:
   - TASK-29
 references:
   - decision-22
+  - decision-23
 priority: medium
 type: task
 ordinal: 24000
@@ -38,7 +39,7 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 - [ ] #3 Les CV importés survivent à un redémarrage
 - [ ] #4 Les migrations des deux côtés passent au déploiement
 - [ ] #5 Les adresses de retour Google et les origines autorisées sont celles du site en ligne
-- [ ] #6 Le sort des anciens comptes LinkedIn est décidé
+- [x] #6 Le sort des anciens comptes LinkedIn est décidé
 - [ ] #7 La licence du son de réussite est vérifiée
 <!-- AC:END -->
 
@@ -56,4 +57,6 @@ E-mails (repris de TASK-25) : choisir le fournisseur SMTP, renseigner SMTP_HOST,
 Comptes v1 : ceux créés par e-mail passent par « Mot de passe oublié » ; le délai de confirmation part de created_at, donc les anciens comptes non confirmés seraient mis en pause dès la mise en ligne.
 
 Dockerfile écrits (non commités) : API dans cv-analyser-api/docker/Dockerfile (contexte = racine du dépôt, Tesseract fra+eng), web à la racine de cv-analyser-app (sortie standalone, scripts/migrate.mjs au démarrage). Testés en local (arm64) avec une base jetable : migrations des deux côtés au démarrage, inscription via le site, pages en 200, volume uploads conservé après redémarrage. Corrigé au passage : next build échouait sur /confirmer-adresse et /nouveau-mot-de-passe (Suspense manquant). Section « Deploying » dans les deux README. Restent à vérifier sur le VPS : construction sur son architecture, base et journal de migration drizzle de la v1, montages, déploiement automatique, domaines.
+
+Décision du 29/12/2026 (decision-23) : mise en ligne sur une base neuve, sans reprise de données. La répétition des migrations sur une copie et le sort des comptes existants, LinkedIn compris, n'ont plus d'objet.
 <!-- SECTION:NOTES:END -->
