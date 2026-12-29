@@ -1,8 +1,8 @@
 ---
-updated_date: '2026-12-29T21:28:24Z'
-id: decision-26
+updated_date: '2026-12-29T21:47:50Z'
+id: decision-27
 title: Exemple animé de la connexion avec Remotion
-date: '2026-12-29T21:27:05Z'
+date: '2026-12-29T21:47:50Z'
 status: accepted
 ---
 ## Context

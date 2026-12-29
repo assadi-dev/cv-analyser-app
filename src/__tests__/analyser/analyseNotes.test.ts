@@ -33,6 +33,13 @@ describe("buildAnalyseNotes", () => {
     )
   })
 
+  it("leaves the Markdown marks out of the notes, which are plain text", () => {
+    const description = "Aucun des **mots-clés** : *LangChain, tests*. Écrivez *« un **agent** en `Python` »*."
+    const notes = buildAnalyseNotes(result({ recommandations: [{ type: "info", title: "**ATS**", description, impact: "low" }] }))
+
+    expect(notes).toContain("• ATS — Aucun des mots-clés : LangChain, tests. Écrivez « un agent en Python ».")
+  })
+
   it("sums up a long keyword list instead of printing it all", () => {
     const keywords = Array.from({ length: 20 }, (_, i) => `kw${i}`)
 

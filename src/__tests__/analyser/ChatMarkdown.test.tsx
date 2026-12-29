@@ -20,6 +20,15 @@ const LINE = "Une ligne à placer :\n\n> Mise en place d'**Airflow**, avec repri
 const FENCE = "Voici le code :\n\n```ts\nconst score = 80\nconsole.log(score)\n```\n"
 
 describe("ChatMarkdown", () => {
+  it("fetches no picture an answer names, and keeps its caption", () => {
+    const { container } = render(
+      <ChatMarkdown content={"Voici.\n\n![Schéma](https://exemple.test/a.png)\n\n![][b]\n\n[b]: https://exemple.test/b.png"} />,
+    )
+
+    expect(container.querySelector("img")).toBeNull()
+    expect(container).toHaveTextContent("Schéma")
+  })
+
   it("renders a fenced block as a CodeBlock titled with its language", () => {
     const { container } = render(<ChatMarkdown content={FENCE} />)
 

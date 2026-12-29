@@ -15,6 +15,9 @@ export interface FailureText {
 /** No answer, or cut before its end: the network, or the server gone. */
 export const CONNECTION_LOST = "CONNECTION_LOST"
 
+/** The service answered, but never with scores or advice that could be read. */
+export const UNUSABLE_ANSWER = "unusable_answer"
+
 /** Codes of a CV to replace: said under its field, not as a failure of the analysis. */
 const CV_CODES = ["CV_TEXT_UNREADABLE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE"]
 
@@ -63,6 +66,9 @@ export function describeFailure({ code, cause, provider, step }: AnalyseFailure)
       return { title: `${name} met trop de temps à répondre`, text: "Relancez dans un instant.", wayOut: "retry" }
     case "rate_limited":
       return { title: `${name} refuse la demande`, text: "Quota atteint, ou trop de demandes à la fois. Attendez un peu, puis relancez.", wayOut: "retry" }
+    // The API already asked twice: another model is the surest way out.
+    case UNUSABLE_ANSWER:
+      return { title: `${name} n'a pas donné de ${step === "recommendations" ? "conseils" : "note"}`, text: "Sa réponse était illisible, même après un second essai. Choisissez un autre modèle, souvent un plus grand, ou relancez.", wayOut: "settings" }
   }
 
   const during = STEPS.find(({ id }) => id === step)?.failure ?? "l'analyse"

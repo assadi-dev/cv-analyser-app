@@ -9,6 +9,10 @@ interface MarkdownContentProps {
   components?: Components
 }
 
+// The text comes from the model or from a pasted offer: a picture it names would
+// be fetched from someone else's server without a click. Its caption is kept.
+const noPicture: Components["img"] = ({ alt }) => alt || null
+
 /**
  * Renders LLM-produced Markdown (bold, headings, lists, links, tables) as
  * proper HTML instead of raw "**bold**"/"### heading" syntax.
@@ -42,7 +46,7 @@ export default function MarkdownContent({ content, className, components }: Mark
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ ...components, img: noPicture }}>
         {content}
       </ReactMarkdown>
     </div>

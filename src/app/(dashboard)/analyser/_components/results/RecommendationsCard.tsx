@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/Badge"
 import { counted } from "@/lib/plural"
 import { cn } from "@/lib/utils"
 import type { Recommendation, RecommendationType } from "@/types"
+import { withoutMarks } from "../../_lib/markdown-text"
+import { AdviceText } from "./AdviceText"
 
 const LOOKS: Record<RecommendationType, { icon: LucideIcon; tile: string }> = {
   warning: { icon: CircleAlert, tile: "bg-warning-light text-warning-text" },
@@ -29,8 +31,8 @@ export function RecommendationsCard({ recommendations }: { recommendations: Reco
                 <Icon className="size-4.5" />
               </span>
               <div className="flex min-w-0 flex-col gap-1">
-                <h3 className="font-sans text-base leading-snug font-bold">{title}</h3>
-                <p className="text-pretty text-muted-foreground">{description}</p>
+                <h3 className="font-sans text-base leading-snug font-bold">{withoutMarks(title)}</h3>
+                <AdviceText content={description} className="text-muted-foreground" />
               </div>
             </li>
           )

@@ -1,4 +1,5 @@
 import type { Analyse } from "@/types"
+import { withoutMarks } from "./markdown-text"
 
 /** Past this many, missing keywords are summed up rather than listed. */
 const MAX_KEYWORDS = 15
@@ -25,7 +26,7 @@ export function buildAnalyseNotes(result: Analyse): string {
   if (result.recommandations.length > 0) {
     lines.push("", "Recommandations :")
     for (const { title, description } of result.recommandations) {
-      lines.push(`• ${title} — ${description}`)
+      lines.push(`• ${withoutMarks(title)} — ${withoutMarks(description)}`)
     }
   }
 
