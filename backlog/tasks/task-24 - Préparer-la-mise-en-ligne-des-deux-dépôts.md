@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-29T20:19:08Z'
+updated_date: '2026-12-29T20:27:14Z'
 labels:
   - config
   - api
@@ -38,7 +38,7 @@ L'API garde les CV sur le disque : chez un hébergeur sans disque durable, ils d
 - [x] #2 Les clés secrètes des deux parties sont fournies sans fichier dans les dépôts, et diffèrent de celles utilisées en local
 - [x] #3 Les CV importés survivent à un redémarrage
 - [x] #4 Les migrations des deux côtés passent au déploiement
-- [ ] #5 Les adresses de retour Google et les origines autorisées sont celles du site en ligne
+- [x] #5 Les adresses de retour Google et les origines autorisées sont celles du site en ligne
 - [x] #6 Le sort des anciens comptes LinkedIn est décidé
 - [x] #7 La licence du son de réussite est vérifiée
 <!-- AC:END -->
@@ -67,4 +67,6 @@ Son de réussite (candidature-acceptee.mp3) : vient de Pixabay, d'après le prop
 Clés de production différentes de celles en local (confirmé par le responsable du projet). Conservation d'un CV après redéploiement vérifiée.
 
 Migrations des deux côtés passées au déploiement (confirmé par le responsable du projet).
+
+Connexion Google vérifiée sur le site en ligne par le responsable du projet.
 <!-- SECTION:NOTES:END -->
