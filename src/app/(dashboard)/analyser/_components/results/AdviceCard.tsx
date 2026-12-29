@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import type { DemandAnswer } from "@/store/answers.store"
 import type { Demands } from "../../_hooks/useDemands"
+import { withoutMarks } from "../../_lib/markdown-text"
+import { AdviceText } from "./AdviceText"
 
 /** What the user has just said takes the place of the advice. */
 const ANSWERED: Record<DemandAnswer, string> = {
@@ -35,9 +37,9 @@ export function AdviceCard({ selected, next, select, answer }: Demands) {
             <b>{label}</b>
             {state === "todo" && mentions > 1 && <Badge variant="warning">Cité {mentions} fois dans l&apos;offre</Badge>}
           </p>
-          <h2 className="text-2xl leading-snug font-bold text-balance">{advice.title}</h2>
+          <h2 className="text-2xl leading-snug font-bold text-balance">{withoutMarks(advice.title)}</h2>
         </div>
-        <p className="text-base text-pretty">{isAnswered ? ANSWERED[state] : advice.text}</p>
+        <AdviceText content={isAnswered ? ANSWERED[state] : advice.text} className="text-base" />
       </div>
       {state !== "covered" && (
         <div ref={actionsRef} className="-mx-4 -mb-4 flex flex-wrap gap-3 border-t bg-muted/50 p-4 pb-5 max-sm:*:w-full">
