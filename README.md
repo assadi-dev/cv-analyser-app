@@ -2,7 +2,7 @@
 
 MatchCV compares your CV with a job offer: a score, what is missing, and what to change before you apply. It also tracks your applications and your weekly goal.
 
-This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`, for the analyses, the CVs, the applications and the settings. The two are deployed together.
+This is the Next.js front end. It needs the FastAPI back end, [`cv-analyser-api`](https://github.com/assadi-dev/cv-analyser-api), for the analyses, the CVs, the applications and the settings. The two are deployed together.
 
 ## Pages
 
@@ -11,7 +11,7 @@ This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`,
 | `/analyser` | Two steps, the CV then the offer. Streams the analysis, then shows the results and a chat |
 | `/candidatures` | Applications as a list or a board, with a detail sheet and a five-step form |
 | `/dashboard` | Statistics and goal. A new account is offered its job title and AI service here |
-| `/parametres` | Profile, CVs, AI service, applications, account |
+| `/parametres` | Profile, CVs, AI service, job boards, sound effects, account, version |
 | `/login`, `/register` | Email or Google |
 | `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Asks for a reset link, then sets the new password |
 | `/confirmer-adresse` | Confirms the e-mail address, from the link sent after signing up |
@@ -91,7 +91,7 @@ docker build -f docker/Dockerfile \
 
 The container applies the migrations of the web side, then listens on port 3000.
 
-In Dokploy: build type **Dockerfile** (Docker File `docker/Dockerfile`, Context Path `.`), the two build arguments above, and at run time:
+In Dokploy: branch `main`, build type **Dockerfile** (Docker File `docker/Dockerfile`, Context Path `.`), the two build arguments above, and at run time:
 
 | Variable | Value |
 |---|---|
@@ -134,7 +134,7 @@ src/
 ├── app/
 │   ├── (auth)/            # login, register, forgotten password, address to confirm
 │   ├── (dashboard)/       # analyser, candidatures, dashboard, parametres
-│   ├── (legal)/           # terms, privacy
+│   ├── (legal)/           # legal notice, terms, privacy
 │   ├── api/               # route handlers, between the browser and the API
 │   └── globals.css        # design tokens
 ├── api/                   # shared queries: CVs, goal, statistics, AI service
