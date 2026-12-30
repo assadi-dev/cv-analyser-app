@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T17:40:34Z'
+updated_date: '2026-12-30T18:08:23Z'
 labels:
   - front
   - api
@@ -47,11 +47,21 @@ Fermer ou recharger la page continue d'interrompre l'analyse. TASK-57 notifiera 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. API : registre des traitements en cours, identifiés par un run_id créé par l'application. Route d'arrêt pour l'analyse et pour le chat. Le traitement s'arrête à n'importe quelle étape, et le flux se termine par « Traitement annulé par l'utilisateur ». Trop tard une fois l'enregistrement commencé. Le registre est en mémoire, l'API tournant en un seul processus.
-2. API, analyse : colonne statut (running, completed, canceled), demandée le 30/12/2026. Une analyse arrêtée, ou coupée par une page fermée, est gardée en canceled ; seules les completed comptent dans les scores, l'historique et les candidatures. Un échec ne garde rien.
-3. API, chat : marquer le message annulé (nouvelle colonne) pour que la mention reste après rechargement.
-4. Relais Next : transmettre l'identifiant et relayer l'arrêt.
-5. Écran d'analyse : bouton d'arrêt, retour à la préparation avec CV et offre, message sans ton d'échec.
-6. Chat : bouton d'arrêt à la place d'Envoyer ; le texte reçu s'affiche avec la mention, et la question peut être relancée. L'affichage pendant l'écriture ne change pas.
-7. Tests front et API, puis vérification jusqu'à l'API et au navigateur, clavier et mobile.
+Validé le 30/12/2026, en deux étapes : l'analyse, puis le chat après validation de la première.
+
+Étape 1, l'analyse
+1. L'application génère un UUID, qui devient l'id de l'analyse ; un id déjà pris est refusé.
+2. Colonne statut : running, completed, canceled (arrêt, page fermée, serveur redémarré). Seules les completed comptent. Une panne ne garde rien.
+3. Route d'arrêt réservée à l'auteur : arrête à n'importe quelle étape ; trop tard une fois l'enregistrement commencé. Registre en mémoire, l'API tournant en un seul processus.
+4. Bouton « Arrêter l'analyse », retour à la préparation avec CV et offre, message « Traitement annulé par l'utilisateur ».
+5. Tests front et API, essai avec un service d'IA lent, navigateur, clavier et mobile.
+
+Étape 2, le chat
+6. « Envoyer » devient « Arrêter » pendant la réponse ; le texte reçu s'affiche avec la mention, gardée après rechargement (colonne sur les messages), avec « Réessayer ». L'affichage pendant l'écriture ne change pas.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+30/12/2026, étape 1 (analyse) codée, en attente de validation : UUID de l'application utilisé comme id, colonne status, route d'arrêt, bouton « Arrêter l'analyse ». Tests API et application ajoutés. Essai de bout en bout avec un service d'IA qui ne répond pas : l'arrêt au clavier coupe l'appel en une seconde, et l'analyse passe en canceled ; un rechargement de la page aussi. Étape 2 (chat) non commencée, critères non cochés.
+<!-- SECTION:NOTES:END -->
