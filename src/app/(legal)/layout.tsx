@@ -8,7 +8,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <LogoHeader href="/" />
       <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-8 md:pt-8">{children}</main>
       <footer className="mx-auto w-full max-w-2xl px-4 pb-8">
-        <LegalLinks />
+        <LegalLinks className="justify-center" />
       </footer>
     </>
   )
