@@ -1,7 +1,6 @@
 "use client"
 
-import { Check, Square } from "lucide-react"
-import { Badge } from "@/components/ui/Badge"
+import { Square } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { MeterBar } from "@/components/ui/meter-bar"
@@ -10,6 +9,7 @@ import { useStopAnalysis } from "../../_hooks/useStopAnalysis"
 import { STEPS, stepAfter } from "../../_lib/analyse-steps"
 import { labelWords } from "../../_lib/offer-words"
 import { ScreenTitle } from "../ScreenTitle"
+import { FoundWords } from "./FoundWords"
 import { StepList } from "./StepList"
 
 export function RunningScreen({ run }: { run: AnalyseRun }) {
@@ -31,12 +31,7 @@ export function RunningScreen({ run }: { run: AnalyseRun }) {
         <StepList step={step} />
         <div className="-mx-4 -mb-4 flex min-h-16 flex-wrap items-center gap-2 border-t bg-muted/50 p-4 text-sm">
           <span className="text-muted-foreground">Trouvé dans votre CV</span>
-          {labelWords(run.found, offer).map((word) => (
-            <Badge key={word} variant="purple" className="animate-in fade-in zoom-in-90">
-              <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-              {word}
-            </Badge>
-          ))}
+          <FoundWords words={labelWords(run.found, offer)} />
         </div>
       </Card>
       <Button variant="outline" className="self-center" loading={run.isStopping} onClick={stop}>
