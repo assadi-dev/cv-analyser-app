@@ -19,7 +19,7 @@ export function AuthCard({ title, description, children, footer, titleRef }: Aut
         <p className="text-pretty text-muted-foreground">{description}</p>
       </div>
       {children}
-      <p className="text-center text-muted-foreground">{footer}</p>
+      <p className="text-center text-sm text-muted-foreground">{footer}</p>
     </Card>
   )
 }
