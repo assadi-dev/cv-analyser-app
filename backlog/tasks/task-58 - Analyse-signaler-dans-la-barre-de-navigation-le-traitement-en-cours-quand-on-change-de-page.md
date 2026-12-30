@@ -3,11 +3,11 @@ id: TASK-58
 title: >-
   Analyse : signaler dans la barre de navigation le traitement en cours quand on
   change de page
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:16:20Z'
-updated_date: '2026-12-30T20:56:30Z'
+updated_date: '2026-12-30T21:09:45Z'
 labels:
   - front
 dependencies: []
@@ -78,3 +78,17 @@ Reste à vérifier : un vrai lecteur d'écran, un vrai téléphone, une analyse 
 
 30/12/2026 : confettis ajoutés à la demande, autour du bouton quand le résultat est prêt, puis depuis la note à sa première consultation. Une seule fois par analyse réussie, aucun en cas d'échec ni quand les animations réduites sont demandées. Lanceur partagé avec le tableau des candidatures (src/lib/confetti.ts).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Pendant une analyse, un indicateur prend la place du logo sur toutes les pages : en cours avec son pourcentage, résultat prêt, échec ou interrompue. Il ramène à l'analyse et s'efface une fois la fin consultée. Ouvrir une autre candidature ne fait plus perdre l'analyse en cours, et une deuxième ne part pas avant sa fin. Le navigateur ne garde que des identifiants, l'état et un code d'erreur, effacés à la déconnexion.
+
+Ajouté dans la même livraison, à la demande : confettis à la réussite, titre « Résultat de l'analyse », notes en pourcentage, mots trouvés affichés un par un.
+
+Vérifié le 30/12/2026 : 729 tests ; essai dans Chrome avec une API simulée, de 320 à 1440 px ; testé et validé par l'utilisateur.
+
+Limite connue : une analyse interrompue peut être annoncée une seconde fois dans un autre onglet resté ouvert.
+
+Livraison : cv-analyser-app#10, sans changement de l'API.
+<!-- SECTION:FINAL_SUMMARY:END -->
