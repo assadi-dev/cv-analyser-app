@@ -20,7 +20,7 @@ export function GoogleSignIn({ destination, disabled }: GoogleSignInProps) {
         {!isPending && <GoogleLogo />}
         Continuer avec Google
       </Button>
-      <div className="flex items-center gap-3 text-muted-foreground">
+      <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <Separator className="flex-1" />
         ou avec votre e-mail
         <Separator className="flex-1" />

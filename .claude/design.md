@@ -66,6 +66,7 @@ Source : `src/app/fonts.ts`.
 | Élément | Taille |
 |---|---|
 | Titre de page | `text-3xl`, puis `md:text-4xl` |
+| Titre d'une carte de connexion, son texte | `text-2xl` puis `md:text-3xl`, `text-sm` |
 | Titre de carte | `text-lg` |
 | Texte courant | 16 px |
 | Texte dans une carte, aide | `text-sm` |
