@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T18:08:23Z'
+updated_date: '2026-12-30T18:35:47Z'
 labels:
   - front
   - api
@@ -42,6 +42,7 @@ Fermer ou recharger la page continue d'interrompre l'analyse. TASK-57 notifiera 
 - [ ] #5 Après un arrêt, une nouvelle analyse ou un nouveau message peut partir aussitôt
 - [ ] #6 Les boutons d'arrêt s'utilisent au clavier et au toucher, sur ordinateur comme sur mobile
 - [ ] #7 Des tests couvrent l'arrêt d'une analyse et d'une réponse
+- [ ] #8 Un arrêt demandé par l'utilisateur apparaît dans Langfuse comme une annulation, pas comme un échec ni une coupure
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -64,4 +65,6 @@ Validé le 30/12/2026, en deux étapes : l'analyse, puis le chat après validati
 
 <!-- SECTION:NOTES:BEGIN -->
 30/12/2026, étape 1 (analyse) codée, en attente de validation : UUID de l'application utilisé comme id, colonne status, route d'arrêt, bouton « Arrêter l'analyse ». Tests API et application ajoutés. Essai de bout en bout avec un service d'IA qui ne répond pas : l'arrêt au clavier coupe l'appel en une seconde, et l'analyse passe en canceled ; un rechargement de la page aussi. Étape 2 (chat) non commencée, critères non cochés.
+
+30/12/2026, demandé après l'étape 1 : la trace, l'étape en cours et l'appel au modèle finissent en canceled (interrupted reste pour une connexion perdue). Vérifié par les tests avec un exportateur en mémoire. Le chat suivra avec l'étape 2.
 <!-- SECTION:NOTES:END -->
