@@ -1,11 +1,11 @@
 ---
 id: TASK-59
 title: 'Analyse et chat : pouvoir interrompre le traitement en cours'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T18:55:55Z'
+updated_date: '2026-12-30T19:02:52Z'
 labels:
   - front
   - api
@@ -35,14 +35,14 @@ Fermer ou recharger la page continue d'interrompre l'analyse. TASK-57 notifiera 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pendant une analyse, un bouton permet de l'arrêter et ramène à l'écran de préparation avec le CV et l'offre toujours saisis
-- [ ] #2 Pendant qu'une réponse du chat s'écrit, un bouton permet de l'arrêter ; le texte déjà reçu reste affiché, signalé comme interrompu, et le reste après rechargement
-- [ ] #3 L'arrêt coupe aussi l'appel au service d'IA côté serveur, ce qui se vérifie jusqu'à l'API et pas seulement à l'écran
-- [ ] #4 Une analyse arrêtée ne laisse aucune analyse vide ou incomplète dans l'historique ni sur une candidature, et n'est pas présentée comme un échec
-- [ ] #5 Après un arrêt, une nouvelle analyse ou un nouveau message peut partir aussitôt
-- [ ] #6 Les boutons d'arrêt s'utilisent au clavier et au toucher, sur ordinateur comme sur mobile
-- [ ] #7 Des tests couvrent l'arrêt d'une analyse et d'une réponse
-- [ ] #8 Un arrêt demandé par l'utilisateur apparaît dans Langfuse comme une annulation, pas comme un échec ni une coupure
+- [x] #1 Pendant une analyse, un bouton permet de l'arrêter et ramène à l'écran de préparation avec le CV et l'offre toujours saisis
+- [x] #2 Pendant qu'une réponse du chat s'écrit, un bouton permet de l'arrêter ; le texte déjà reçu reste affiché, signalé comme interrompu, et le reste après rechargement
+- [x] #3 L'arrêt coupe aussi l'appel au service d'IA côté serveur, ce qui se vérifie jusqu'à l'API et pas seulement à l'écran
+- [x] #4 Une analyse arrêtée ne laisse aucune analyse vide ou incomplète dans l'historique ni sur une candidature, et n'est pas présentée comme un échec
+- [x] #5 Après un arrêt, une nouvelle analyse ou un nouveau message peut partir aussitôt
+- [x] #6 Les boutons d'arrêt s'utilisent au clavier et au toucher, sur ordinateur comme sur mobile
+- [x] #7 Des tests couvrent l'arrêt d'une analyse et d'une réponse
+- [x] #8 Un arrêt demandé par l'utilisateur apparaît dans Langfuse comme une annulation, pas comme un échec ni une coupure
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -71,3 +71,15 @@ Validé le 30/12/2026, en deux étapes : l'analyse, puis le chat après validati
 Étape 2 (chat) faite : « Arrêter » remplace « Envoyer » pendant la réponse ; le texte déjà reçu reste, marqué « Traitement annulé par l'utilisateur » (colonne is_cancelled sur les messages), aussi après rechargement ; « Réessayer » repose la question. La page choisit l'id de la réponse (message_id), visé par POST /chat/messages/{id}/stop.
 Vérifié : tests API (897) et front (703). Dans le navigateur, sur une copie isolée avec un faux service d'IA : arrêt au clavier avec du texte reçu puis avant le premier mot sur écran étroit émulé, appel à l'IA raccroché dans les deux cas, messages enregistrés comme attendu, Réessayer sans doublon. Pas testé sur un vrai téléphone.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Une analyse en cours et une réponse du chat s'arrêtent d'un bouton, et l'appel au service d'IA est coupé côté serveur. La page choisit l'id de l'analyse ou de la réponse, qu'une route d'arrêt désigne. Les analyses ont un statut (running, completed, canceled) et seules les completed comptent ; une réponse arrêtée garde le texte reçu, marqué annulé. Langfuse distingue l'arrêt d'une connexion perdue et d'une panne.
+
+Vérifié le 30/12/2026 : tests API (897) et application (703) ; navigateur sur une copie isolée avec un faux service d'IA, au clavier et sur écran étroit émulé ; chat validé par l'utilisateur.
+
+Limites : pas essayé sur un vrai téléphone (sur écran étroit, le bouton d'arrêt de l'analyse a été mesuré mais pas pressé) ; Langfuse vérifié avec un exportateur en mémoire, pas sur un vrai projet ; le registre des traitements est en mémoire, l'API doit tourner en un seul processus. L'exécution en arrière-plan reste à part (TASK-60).
+
+Livraison : cv-analyser-api#8 à déployer avant cv-analyser-app#9, pas encore fusionnées.
+<!-- SECTION:FINAL_SUMMARY:END -->
