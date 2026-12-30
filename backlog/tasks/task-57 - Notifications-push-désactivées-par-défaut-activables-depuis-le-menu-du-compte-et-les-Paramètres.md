@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T00:03:55Z'
-updated_date: '2026-12-30T00:07:14Z'
+updated_date: '2026-12-30T00:19:30Z'
 labels:
   - front
   - api
@@ -48,3 +48,9 @@ Constaté le 30/12/2026 :
 - [ ] #10 La fin d'une analyse, réussie ou en erreur, arrive en notification quand la page est fermée ou hors de vue, et pas quand l'utilisateur la regarde
 - [ ] #11 Un clic sur la notification ouvre le résultat, ou en cas d'erreur la page d'analyse avec la cause et la possibilité de relancer
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+30/12/2026 : le responsable du projet indique que fermer la page annule l'analyse (voir la tâche sur l'interruption). À confirmer avant de développer : cela contredit les critères #9 et #10, qui prévoient une notification page fermée.
+<!-- SECTION:NOTES:END -->
