@@ -1,30 +1,14 @@
-import { apiExternal, ApiRequestError } from "@/lib/api";
-import { auth } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server"
+import { ApiRequestError, apiExternal } from "@/lib/api"
+import { relay } from "@/lib/relay"
+import { aiProviderPreferencesBodySchema } from "../schema"
 
-// No body: the backend tests whatever provider config is currently saved.
-export async function POST(req: NextRequest) {
-    try {
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-
-        const token = session?.user?.api?.token
-        const options = {
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        }
-
-        const res = await apiExternal.post(`/api/v1/preferences/ai-provider/test`, {}, options)
-        return NextResponse.json(res);
-    } catch (error) {
-        // Relay the backend's real status/message instead of a blanket 500 —
-        // this endpoint's failures (e.g. "AI preferences not found") are
-        // legitimate, diagnosable errors, not just transport failures.
-        if (error instanceof ApiRequestError) {
-            return NextResponse.json({ error: { code: error.code, message: error.message } }, { status: error.status });
-        }
-        return NextResponse.json({ error: "Failed to test AI provider" }, { status: 500 });
-    }
-}
+/** Tests the settings of the body, and saves nothing. Without any, tests the ones already saved. */
+export const POST = (req: NextRequest) =>
+  relay(req, async (options) => {
+    const body: unknown = await req.json().catch(() => null)
+    const isDraft = typeof body === "object" && body !== null && Object.keys(body).length > 0
+    const draft = isDraft ? aiProviderPreferencesBodySchema.safeParse(body) : null
+    if (draft && !draft.success) throw new ApiRequestError(422, "VALIDATION_ERROR", "Invalid AI settings")
+    return apiExternal.post("/api/v1/preferences/ai-provider/test", draft?.data ?? null, options)
+  })

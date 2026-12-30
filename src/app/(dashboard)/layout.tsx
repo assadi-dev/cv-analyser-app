@@ -1,34 +1,34 @@
 /**
- * Dashboard layout — sidebar + topbar.
+ * Layout of the signed-in pages.
  * Redirects unauthenticated users to /login.
  */
 
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
+import { getSessionCookie } from "better-auth/cookies"
 import { auth } from "@/lib/auth"
-import { Sidebar } from "@/components/layout/Sidebar"
-import { Topbar } from "@/components/layout/Topbar"
+import { loginUrl } from "@/lib/login-url"
+import { AppShell } from "@/components/layout/AppShell"
+import { ConfirmEmailGuard } from "./_components/email/ConfirmEmailGuard"
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const requestHeaders = await headers()
+  const session = await auth.api.getSession({ headers: requestHeaders })
 
   if (!session) {
-    redirect("/login")
+    // A cookie without a session: it has just ended. No cookie: never signed in, or long ago.
+    redirect(loginUrl(getSessionCookie(requestHeaders) ? "expiree" : "requise"))
   }
 
+  const { name, email, image } = session.user
+
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--color-bg)]">
-      <Sidebar />
-      <div className="flex flex-col flex-1 overflow-hidden" style={{ marginLeft: "var(--spacing-sidebar)" }}>
-        <Topbar user={session.user} />
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-    </div>
+    <AppShell user={{ name, email, image }}>
+      <ConfirmEmailGuard email={email}>{children}</ConfirmEmailGuard>
+    </AppShell>
   )
 }

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Shared TypeScript types for the Job Optimizer application
+// Shared TypeScript types for the MatchCV application
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
@@ -12,22 +12,28 @@ export interface User {
   professional_title: string | null
   avatar_url: string | null
   auth_provider: string
-  ai_provider: AIProvider
-  ai_model: string
-  /** Encrypted at rest — never plaintext. Treat as an opaque "a key is set" flag, never display or resend as-is. */
-  ai_api_key: string | null
+  /** Null until one is chosen. */
+  ai_provider: AIProvider | null
+  ai_model: string | null
+  /** The key itself never comes back. */
+  has_ai_key: boolean
+  /** False without a service, or while its model or the key it needs is missing. */
+  ai_configured: boolean
   ai_base_url: string | null
   preferred_language: "fr" | "en"
   ats_threshold: number
   recommendation_detail: "concise" | "detailed"
   is_active: boolean
+  email_verified: boolean
+  /** After that, the API refuses everything but the account itself. Null once the address is confirmed. */
+  confirm_email_by: string | null
   created_at: string
   updated_at: string
 }
 
 // ─── AI Providers ────────────────────────────────────────────────────────────
 
-export type AIProvider = "openai" | "anthropic" | "groq" | "mistral" | "openrouter" | "ollama"
+export type AIProvider = "openai" | "anthropic" | "groq" | "mistral" | "openrouter" | "ollama" | "custom"
 
 // ─── CV ──────────────────────────────────────────────────────────────────────
 
@@ -68,9 +74,10 @@ export interface Candidature {
   company_name: string
   company_city: string | null
   job_title: string
-  contract_type: ContractType
-  work_mode: WorkMode
-  source_platform: string | null
+  contract_type: ContractType | null
+  work_mode: WorkMode | null
+  job_board_id: string | null
+  job_board: { id: string; name: string; logo: string | null } | null
   source_name: string | null
   source_url: string | null
   status: CandidatureStatus
@@ -83,36 +90,45 @@ export interface Candidature {
 export interface CandidatureSummary {
   id: string
   company_name: string
+  company_city: string | null
   job_title: string
   status: CandidatureStatus
-  contract_type: ContractType
-  work_mode: WorkMode
-  source_platform: string | null
-  // Returned by the API but not shown in the list: the edit form pre-fills from them.
-  source_url?: string | null
-  company_city?: string | null
-  notes?: string | null
-  // Only on the single-candidature endpoint, not on list rows.
-  job_description?: string | null
-  analyse_id?: string | null
-  cv_id?: string | null
-  contacts?: Contact[]
+  /** Null: the offer does not say. */
+  contract_type: ContractType | null
+  work_mode: WorkMode | null
+  job_board_id: string | null
+  job_board: { id: string; name: string; logo: string | null } | null
+  source_name: string | null
+  source_url: string | null
+  notes: string | null
+  cv_id: string | null
+  analyse_id: string | null
   created_at: string
   updated_at: string
+}
+
+/** One candidature read in full. */
+export interface CandidatureDetail extends CandidatureSummary {
+  job_description: string | null
+  contacts: Contact[]
+}
+
+/** One candidature on the Candidatures page. */
+export interface BoardCard extends CandidatureSummary {
+  /** Global score of its analysis. Null until one is complete. */
+  score: number | null
+  /** Null while it is still to be sent. */
+  sent_at: string | null
 }
 
 // ─── Kanban ──────────────────────────────────────────────────────────────────
 
 /**
- * Payload of a board move.
+ * Where a card goes on the board. No position is sent: the API reads the live
+ * rank of its neighbours, so a stale page cannot write a wrong order.
  *
- * Positions are never sent: the board reports the cards framing the drop
- * point and the API resolves their live ranks. That way a stale cache cannot
- * write a wrong order, and the client never has to track positions at all.
- *
- * `after_id` is the primary anchor — the card takes its place and pushes it
- * down. `before_id` only matters when dropping at the end of a column. Both
- * null means an empty column.
+ * It takes the place of `after_id`, else it goes right under `before_id`.
+ * Both null: the end of the column.
  */
 export interface CandidatureMovePayload {
   status: CandidatureStatus
@@ -134,7 +150,7 @@ export interface CandidatureMoveResponse {
  * last card would leave nowhere to drop one back into.
  */
 export interface KanbanBoardResponse {
-  columns: Record<CandidatureStatus, CandidatureSummary[]>
+  columns: Record<CandidatureStatus, BoardCard[]>
 }
 
 // ─── Analyse ─────────────────────────────────────────────────────────────────
@@ -149,14 +165,9 @@ export interface Recommendation {
   impact: RecommendationImpact
 }
 
-export interface ChatMessage {
-  role: "user" | "assistant"
-  content: string
-}
-
 export interface Analyse {
   id: string
-  candidature_id?: string
+  /** Null when it ran on a file that was not kept. */
   cv_id?: string | null
   job_description?: string | null
   score_global: number
@@ -166,23 +177,20 @@ export interface Analyse {
   keywords_found: string[]
   keywords_missing: string[]
   recommandations: Recommendation[]
-  chat_history: ChatMessage[]
-  ai_provider: string
-  ai_model: string
-  created_at: string
-  updated_at?: string
+  /** The chat about this analysis, once a question has been asked. */
+  conversation_id?: string | null
 }
 
 // ─── SSE Events ──────────────────────────────────────────────────────────────
 
-export type SSEEventType = "progress" | "result" | "error" | "done"
 export type AnalyseStep = "parsing" | "ats" | "scoring" | "recommendations"
 
 export interface SSEProgressEvent {
   type: "progress"
   step: AnalyseStep
   progress: number
-  data: Record<string, unknown>
+  /** `keywords_found` comes with the "ats" step. */
+  data: Record<string, unknown> & { keywords_found?: string[] }
 }
 
 export interface SSEResultEvent {
@@ -201,6 +209,10 @@ export interface SSEErrorEvent {
   type: "error"
   message: string
   error_code: string
+  /** The three below come with the code AI_PROVIDER_ERROR: what is wrong, whose fault, and when. */
+  cause?: string
+  provider?: AIProvider | null
+  step?: AnalyseStep | null
 }
 
 export interface SSEDoneEvent {
@@ -214,6 +226,8 @@ export interface ChatMessageSSEStepEvent {
   conversation_id: string
   message: string | null
   error?: string
+  /** Same codes as the test of an AI service. */
+  error_code?: string
   data?: {
     id: string
     chunk: string | null
@@ -223,23 +237,15 @@ export interface ChatMessageSSEStepEvent {
      * Absent for a model that does not think, and on "token" frames.
      */
     reasoning?: string
-    role: ChatMessage['role']
+    role: "user" | "assistant"
     timestamp: string
   }
   complete?: boolean
 }
 
-export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent | ChatMessageSSEStepEvent
+export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent
 
 // ─── API responses ───────────────────────────────────────────────────────────
-
-export interface PaginatedResponse<T> {
-  items: T[]
-  total: number
-  page: number
-  page_size: number
-  pages: number
-}
 
 export interface ApiError {
   error: {
@@ -249,49 +255,3 @@ export interface ApiError {
   }
   request_id: string
 }
-
-
-
-// ─── Settings ──────────────────────────────────────────────────────────────
-
-export interface Profile {
-  id: string
-  user_id: string
-  first_name: string
-  last_name: string
-  professional_title: string
-  avatar_url: string
-  ai_provider: AIProvider
-  ai_model: string
-  preferred_language: "fr" | "en"
-  ats_threshold: number
-  recommendation_detail: "concise" | "detailed"
-  is_active: boolean
-  created_at: string
-  updated_at: string
-}
-
-
-export interface CustomUserSession {
-  user: {
-    id: string;
-    email: string;
-    name: string;
-    image: string | null | undefined;
-    api: {
-      token: string | null | undefined;
-      expires_at: string | null | undefined;
-    };
-    createdAt: Date;
-    updatedAt: Date;
-    emailVerified: boolean;
-  };
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  userId: string;
-  expiresAt: Date;
-  token: string;
-  ipAddress?: string | null | undefined;
-  userAgent?: string | null | undefined;
-} 

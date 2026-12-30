@@ -1,23 +1,10 @@
-import { apiExternal } from "@/lib/api";
-import { headersStructureFromSession } from "@/lib/apiCall";
-import { auth } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server"
+import { apiExternal } from "@/lib/api"
+import { relay } from "@/lib/relay"
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic"
 
-type AnalyseParams = {
-    id: string
-}
-export const GET = async (req: NextRequest, { params }: { params: Promise<AnalyseParams> }) => {
-    try {
-        const { id } = await params
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-        const options = await headersStructureFromSession(session)
-        const res = await apiExternal.get(`/api/v1/analyses/${id}/`, options)
-        return NextResponse.json(res);
-    } catch (error) {
-        return NextResponse.json({ error: "Failed to fetch analysis" }, { status: 500 });
-    }
+export const GET = async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params
+  return relay(req, (options) => apiExternal.get(`/api/v1/analyses/${encodeURIComponent(id)}/`, options))
 }

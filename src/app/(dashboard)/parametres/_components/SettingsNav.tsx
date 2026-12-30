@@ -1,36 +1,38 @@
-"use client"
-
 import { cn } from "@/lib/utils"
-import { SETTINGS_NAV } from "../_lib/settings-nav.config"
-import type { SettingsSectionId } from "../_types"
+import { SETTINGS_SECTIONS } from "../_lib/sections"
+import type { SettingsSectionId, UnsavedSections } from "../_types"
 
 interface SettingsNavProps {
-  active: SettingsSectionId
-  onChange: (id: SettingsSectionId) => void
+  current: SettingsSectionId
+  onChange: (section: SettingsSectionId) => void
+  unsaved: UnsavedSections
 }
 
-export function SettingsNav({ active, onChange }: SettingsNavProps) {
+/** A column on a wide screen; under it, tabs that wrap onto a second line rather than squeeze. */
+export function SettingsNav({ current, onChange, unsaved }: SettingsNavProps) {
   return (
     <nav
-      className="w-full md:w-[220px] shrink-0 border-b md:border-b-0 md:border-r p-4 flex md:flex-col gap-1 overflow-x-auto"
-      style={{ borderColor: "var(--color-border)", background: "white" }}
+      aria-label="Rubriques des paramètres"
+      className="flex flex-wrap gap-1 rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
     >
-      <span className="hidden md:block text-[9px] font-bold tracking-widest px-2 mb-1" style={{ color: "var(--color-text-subtle)" }}>
-        PARAMÈTRES
-      </span>
-      {SETTINGS_NAV.map(({ id, label, icon: Icon }) => (
+      {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
-          onClick={() => onChange(id)}
+          type="button"
+          aria-current={id === current ? "true" : undefined}
+          onClick={() => id !== current && onChange(id)}
           className={cn(
-            "flex items-center gap-2.5 h-[38px] rounded-[8px] px-3 text-[13px] text-left transition-colors whitespace-nowrap shrink-0",
-            active === id
-              ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold"
-              : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+            "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-[14px] px-2.5 font-bold whitespace-nowrap text-neutral-text transition-colors -outline-offset-2 hover:bg-card/70 max-lg:grow max-[380px]:px-1.5 max-[380px]:text-sm sm:px-3.5 lg:w-full lg:justify-start",
+            "aria-[current=true]:bg-card aria-[current=true]:text-secondary-foreground aria-[current=true]:shadow-sm",
           )}
         >
-          <Icon size={15} />
+          <Icon className="size-4.5 shrink-0 max-md:hidden" aria-hidden="true" />
           {label}
+          {unsaved[id] && (
+            <span className="size-2 shrink-0 rounded-full bg-primary lg:ml-auto">
+              <span className="sr-only">, modifications non enregistrées</span>
+            </span>
+          )}
         </button>
       ))}
     </nav>

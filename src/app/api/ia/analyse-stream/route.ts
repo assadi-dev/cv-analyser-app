@@ -1,5 +1,4 @@
-import { headersStructureFromSession } from "@/lib/apiCall";
-import { auth } from "@/lib/auth";
+import { withApiSession } from "@/lib/api-session/with-api-session";
 import { NextRequest, NextResponse } from "next/server";
 import { analyseStreamDecoder } from "./schema";
 import { ApiRequestError, apiExternal } from "@/lib/api";
@@ -8,10 +7,6 @@ export const dynamic = "force-dynamic";
 
 export const POST = async (req: NextRequest) => {
     try {
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-        const options = await headersStructureFromSession(session)
         const body = await req.formData();
 
 
@@ -20,15 +15,15 @@ export const POST = async (req: NextRequest) => {
             return NextResponse.json({ error: "Invalid request body", details: parsedBody.error.issues }, { status: 400 });
         }
 
-        const { job_description, cv_file, cv_id, candidature_id } = parsedBody.data
+        const { job_description, cv_id, candidature_id } = parsedBody.data
         const formData = new FormData();
         formData.append("job_description", job_description);
-        // A file wins over a stored CV, as it does in the API.
-        if (cv_file) formData.append("cv_file", cv_file);
-        else if (cv_id) formData.append("cv_id", cv_id);
+        formData.append("cv_id", cv_id);
         if (candidature_id) formData.append("candidature_id", candidature_id);
 
-        const res = await apiExternal.multipart(`/api/v1/analyses/temporary/stream`, formData, options)
+        const res = await withApiSession(req.headers, (options) =>
+            apiExternal.multipart(`/api/v1/analyses/stream`, formData, options),
+        )
 
         const stream = res.body;
 

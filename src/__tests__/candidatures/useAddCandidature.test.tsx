@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import type { ReactNode } from "react"
-import { act, renderHook, waitFor } from "@testing-library/react"
+import { renderHook, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 vi.mock("../../app/(dashboard)/candidatures/_api/candidatures.api", async (importOriginal) => ({
@@ -11,7 +11,6 @@ vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ success: vi.fn(), error:
 
 import { createCandidature } from "../../app/(dashboard)/candidatures/_api/candidatures.api"
 import { useAddCandidature } from "../../app/(dashboard)/candidatures/_hooks/useAddCandidature"
-import { useCandidatureWizard } from "../../app/(dashboard)/candidatures/_hooks/useCandidatureWizard"
 import {
   CANDIDATURE_FORM_DEFAULTS,
   type CandidatureFormValues,
@@ -55,21 +54,5 @@ describe("useAddCandidature", () => {
 
     await waitFor(() => expect(create).toHaveBeenCalled())
     expect(create.mock.calls[0]?.[0]).toMatchObject({ analyse_id: null })
-  })
-})
-
-describe("the candidature wizard", () => {
-  it("hands the analysis id back on submit although no field shows it", async () => {
-    const onSubmit = vi.fn()
-    const { result } = renderHook(() =>
-      useCandidatureWizard(onSubmit, { initialValues: values({ analyse_id: "analyse-1", notes: "Résumé" }) })
-    )
-
-    await act(async () => {
-      await result.current.form.handleSubmit(onSubmit)()
-    })
-
-    expect(onSubmit).toHaveBeenCalledTimes(1)
-    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ analyse_id: "analyse-1", notes: "Résumé" })
   })
 })

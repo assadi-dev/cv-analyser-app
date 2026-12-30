@@ -43,11 +43,13 @@ const hasSslMode = connectionString.includes("sslmode=")
 
 /**
  * postgres-js client.
- * `max: 1` for serverless/edge environments (Next.js API routes).
- * Increase for long-running server processes.
+ * More than one connection: renewing a session of the API holds one until the
+ * API answers, and the other visitors must not wait for it. Unused ones close,
+ * which also cleans up after each reload in development.
  */
 const client = postgres(connectionString, {
-  max: 1,
+  max: 10,
+  idle_timeout: 20,
   ...(hasSslMode ? {} : { ssl: "prefer" as const }),
 })
 

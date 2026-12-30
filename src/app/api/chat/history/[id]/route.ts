@@ -1,41 +1,29 @@
-import { apiExternal } from "@/lib/api";
-import { headersStructureFromSession } from "@/lib/apiCall";
-import { auth } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server"
+import type { MessageApiResponse } from "@/app/(dashboard)/analyser/_types/api"
+import { apiExternal } from "@/lib/api"
+import { relay } from "@/lib/relay"
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic"
 
-interface ApiResponse<T> {
-    items: T[];
-    total: number;
-    page: number;
-    pages: number;
-    limit: number;
-}
-interface Message {
-    id: string;
-    conversation_id: string;
-    content: string;
-    reasoning?: string | null;
-    role: string;
-    created_at: string;
+/** The most the API gives at once. */
+const PAGE_SIZE = 100
+
+interface MessagesPage {
+  items: MessageApiResponse[]
+  pages: number
 }
 
-type ChatHistoryParams = {
-    id: string
-}
-export const GET = async (req: NextRequest, { params }: { params: Promise<ChatHistoryParams> }) => {
-    try {
-        const { id } = await params
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-        const options = await headersStructureFromSession(session)
-        const res = await apiExternal.get(`/api/v1/chat/conversations/${id}/messages`, options) as ApiResponse<Message>
-        const messages = res.items
-        const title = `Chat ${id}`
-        return NextResponse.json({ conversation_id: id, title: title, messages: messages });
-    } catch (error) {
-        return NextResponse.json({ error: "Failed to fetch chat history" }, { status: 500 });
+/** The whole conversation: the API gives it by pages, the oldest messages first. */
+export const GET = async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+  const url = `/api/v1/chat/conversations/${encodeURIComponent((await params).id)}/messages`
+  return relay(req, async (options) => {
+    const messages: MessageApiResponse[] = []
+    let pages = 1
+    for (let page = 1; page <= pages; page++) {
+      const answer = await apiExternal.get<MessagesPage>(`${url}?page=${page}&page_size=${PAGE_SIZE}`, options)
+      messages.push(...answer.items)
+      pages = answer.pages
     }
+    return { messages }
+  })
 }

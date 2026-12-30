@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+**/.env*
+*.sql
+!src/db/migrations/*.sql
+backlog
+audit
+v7
+coverage
+*.tsbuildinfo

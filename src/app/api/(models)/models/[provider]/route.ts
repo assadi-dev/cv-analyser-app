@@ -1,5 +1,5 @@
 import { ApiRequestError, apiExternal } from "@/lib/api"
-import { auth } from "@/lib/auth"
+import { withApiSession } from "@/lib/api-session/with-api-session"
 import { NextRequest, NextResponse } from "next/server"
 import { aiProviderPreferencesBodySchema } from "../../../(preferences)/preferences/ai-provider/schema"
 
@@ -19,18 +19,6 @@ type ModelsParams = {
  */
 export const GET = async (req: NextRequest, { params }: { params: Promise<ModelsParams> }) => {
     try {
-        const session = await auth.api.getSession({
-            headers: req.headers,
-        })
-
-        const token = session?.user?.api?.token
-        if (!token) {
-            return NextResponse.json(
-                { error: { code: "UNAUTHORIZED", message: "Authentication required" } },
-                { status: 401 }
-            )
-        }
-
         // Checked here too: the value is interpolated into the backend path.
         const parsed = aiProviderPreferencesBodySchema.shape.ai_provider.safeParse((await params).provider)
         if (!parsed.success) {
@@ -40,14 +28,16 @@ export const GET = async (req: NextRequest, { params }: { params: Promise<Models
             )
         }
 
-        const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
+        const headers: Record<string, string> = {}
         const draftApiKey = req.headers.get(PROVIDER_API_KEY_HEADER)
         if (draftApiKey) headers["X-Provider-Api-Key"] = draftApiKey
 
         const baseUrl = req.nextUrl.searchParams.get("base_url")
         const query = baseUrl ? `?base_url=${encodeURIComponent(baseUrl)}` : ""
 
-        const res = await apiExternal.get(`/api/v1/models/${parsed.data}${query}`, { headers })
+        const res = await withApiSession(req.headers, (options) =>
+            apiExternal.get(`/api/v1/models/${parsed.data}${query}`, { headers: { ...headers, ...options.headers } }),
+        )
         return NextResponse.json(res)
     } catch (error) {
         // Relay the backend's real status/message: "OpenAI rejected the API key" is

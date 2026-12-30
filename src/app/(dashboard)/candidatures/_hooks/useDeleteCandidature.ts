@@ -1,35 +1,33 @@
 "use client"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { logError } from "@/lib/logger"
+import { useMutation } from "@tanstack/react-query"
 import { useToast } from "@/hooks/useToast"
-import { CANDIDATURES_QUERY_KEY, deleteCandidature } from "../_api/candidatures.api"
-import type { PaginatedResponse, CandidatureSummary } from "@/types"
+import { logError } from "@/lib/logger"
+import type { BoardCard } from "@/types"
+import { deleteCandidature } from "../_api/candidatures.api"
+import type { BoardColumns } from "../_lib/board"
+import { useBoardCache } from "./useBoardCache"
 
 export function useDeleteCandidature() {
-  const queryClient = useQueryClient()
+  const board = useBoardCache()
   const toast = useToast()
 
   return useMutation({
-    mutationFn: (ids: string[]) => deleteCandidature(ids),
-    onSuccess: (_data, ids) => {
-      queryClient.setQueriesData<PaginatedResponse<CandidatureSummary>>(
-        { queryKey: [CANDIDATURES_QUERY_KEY] },
-        (old) => {
-          if (!old) return old
-          return {
-            ...old,
-            items: old.items.filter((item) => !ids.includes(item.id)),
-            total: Math.max(0, old.total - ids.length),
-          }
-        }
+    mutationFn: (card: BoardCard) => deleteCandidature(card.id),
+    onSuccess: async (_answer, card) => {
+      await board.pause()
+      board.write(
+        (columns) =>
+          Object.fromEntries(
+            Object.entries(columns).map(([status, cards]) => [status, cards.filter((other) => other.id !== card.id)]),
+          ) as BoardColumns,
       )
-      queryClient.invalidateQueries({ queryKey: [CANDIDATURES_QUERY_KEY] })
-      toast.success("Candidature supprimée")
+      void board.refresh(card.id)
+      toast.success(`${card.company_name} est supprimée`)
     },
-    onError: (error) => {
+    onError: (error, card) => {
       logError(error, "useDeleteCandidature")
-      toast.error("Impossible de supprimer la candidature")
+      toast.error(`${card.company_name} n'a pas été supprimée`, "Réessayez dans un instant.")
     },
   })
 }

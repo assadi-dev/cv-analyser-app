@@ -1,7 +1,7 @@
 "use client"
 
-import { Save } from "lucide-react"
-import { Modal } from "@/components/ui/Modal"
+import { BriefcaseBusiness } from "lucide-react"
+import { Modal, ModalDescription } from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 
 interface AddToCandidaturesConfirmModalProps {
@@ -21,12 +21,12 @@ export function AddToCandidaturesConfirmModal({
       open={isOpen}
       onClose={onClose}
       title="Ajouter à mes candidatures"
-      icon={<Save size={15} className="text-primary" />}
+      icon={<BriefcaseBusiness size={18} className="text-primary" />}
       size="md"
-      lockBackdrop
+      alert
       footer={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Annuler
           </Button>
           <div className="flex-1" />
@@ -36,17 +36,17 @@ export function AddToCandidaturesConfirmModal({
         </>
       }
     >
-      <div className="px-6 py-5">
-        <p className="text-[14px] text-text-secondary">
+      <ModalDescription render={<div />} className="flex flex-col gap-2 px-6 py-5">
+        <p>
           Voulez-vous ajouter cette offre à vos candidatures ? La fiche de poste,
           le CV et un résumé de l&apos;analyse (dans les notes) seront pré-remplis
           dans le formulaire.
         </p>
-        <p className="mt-2 text-[14px] text-text-secondary">
+        <p>
           Une copie de l&apos;analyse, avec ses recommandations et la conversation
           avec l&apos;assistant, sera enregistrée avec cette candidature.
         </p>
-      </div>
+      </ModalDescription>
     </Modal>
   )
 }

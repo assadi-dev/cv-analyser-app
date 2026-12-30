@@ -88,7 +88,7 @@ describe("useDeleteAccount", () => {
     expect(assign).not.toHaveBeenCalled()
     expect(toast.error).toHaveBeenCalledWith(
       "Impossible de supprimer le compte",
-      "Failed to fetch"
+      "Vérifiez votre connexion, puis réessayez."
     )
   })
 })

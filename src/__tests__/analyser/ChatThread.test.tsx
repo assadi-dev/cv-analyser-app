@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 
-import { ChatThread } from "@/app/(dashboard)/analyser/_components/ChatBot/ChatThread"
+import { ChatThread as Thread } from "@/app/(dashboard)/analyser/_components/chat/ChatThread"
 import type { ChatMessageItem } from "@/app/(dashboard)/analyser/_types"
 
 // jsdom has no layout, so the scrolling itself cannot be measured here (it was
@@ -24,6 +24,10 @@ vi.mock("@/components/ui/message-scroller", async (importOriginal) => {
     useMessageScroller: () => ({ ...actual.useMessageScroller(), scrollToEnd: seen.scrollToEnd }),
   }
 })
+
+function ChatThread(props: Partial<ComponentProps<typeof Thread>> & { messages: ChatMessageItem[] }) {
+  return <Thread demands={[]} onAdded={vi.fn()} intro={null} {...props} />
+}
 
 const messages: ChatMessageItem[] = [
   { id: "u1", role: "user", content: "Une question", timestamp: "" },

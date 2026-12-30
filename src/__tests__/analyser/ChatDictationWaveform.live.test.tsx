@@ -14,7 +14,7 @@ vi.mock("../../app/(dashboard)/analyser/_hooks/useVoiceLevels", () => ({
   },
 }))
 
-import { ChatDictationWaveform } from "../../app/(dashboard)/analyser/_components/ChatBot/ChatDictationWaveform"
+import { ChatDictationWaveform } from "../../app/(dashboard)/analyser/_components/chat/ChatDictationWaveform"
 
 function bars(container: HTMLElement) {
   return Array.from(container.querySelectorAll<HTMLElement>("[aria-hidden=true] > span"))
@@ -40,7 +40,7 @@ describe("ChatDictationWaveform with the voice measured", () => {
 
     for (const bar of bars(container)) {
       expect(bar.className).toContain("h-[calc(0.25rem_+_var(--level,0)_*_1rem)]")
-      expect(bar.className).toContain("bg-[var(--color-primary)]")
+      expect(bar.className).toContain("bg-primary")
       expect(bar.className).not.toContain("animate-dictation-wave")
     }
     expect(container.querySelector("[aria-hidden=true]")?.className).not.toMatch(/scale-y/)

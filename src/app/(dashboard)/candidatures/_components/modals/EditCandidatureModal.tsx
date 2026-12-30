@@ -1,47 +1,40 @@
 "use client"
 
-import { Pencil } from "lucide-react"
-import { useCandidature } from "../../_hooks/useCandidature"
-import { candidatureToFormValues, toUpdatePayload } from "../../_lib/candidature.mapper"
-import type { UpdateCandidaturePayload } from "../../_api/candidatures.api"
+import { useState } from "react"
+import type { CandidatureDetail } from "@/types"
+import { useUpdateCandidature } from "../../_hooks/useUpdateCandidature"
+import { toFormValues, toUpdatePayload } from "../../_lib/candidature.mapper"
+import type { CandidatureFormValues } from "../../_lib/candidature.schema"
+import type { CandidatureStepId } from "../../_lib/candidature-steps"
 import { CandidatureWizardModal } from "./CandidatureWizardModal"
-import { CandidatureModalFallback } from "./CandidatureModalFallback"
 
 interface EditCandidatureModalProps {
-  /** The candidature being edited — `undefined` keeps the modal closed. */
-  candidatureId: string | undefined
+  candidature: CandidatureDetail
+  initialStep: CandidatureStepId
   onClose: () => void
-  /** Receives only what changed; empty when the form was left as it was. */
-  onSubmit: (candidatureId: string, changes: UpdateCandidaturePayload) => void
-  isPending: boolean
 }
 
-export function EditCandidatureModal({
-  candidatureId,
-  onClose,
-  onSubmit,
-  isPending,
-}: EditCandidatureModalProps) {
-  // The list rows do not carry the job description, so the modal reads the
-  // candidature in full when it opens — and diffs against that same copy.
-  const { data: candidature, isError } = useCandidature(candidatureId)
+export function EditCandidatureModal({ candidature, initialStep, onClose }: EditCandidatureModalProps) {
+  const { mutate: update, isPending } = useUpdateCandidature()
+  // As it was at the opening: what changed is measured from there.
+  const [original] = useState(candidature)
 
-  if (!candidatureId) return null
-  if (isError) return <CandidatureModalFallback state="error" onClose={onClose} />
-  if (!candidature) return <CandidatureModalFallback state="loading" onClose={onClose} />
+  function save(values: CandidatureFormValues) {
+    const payload = toUpdatePayload(original, values)
+    if (Object.keys(payload).length === 0) onClose()
+    else update({ id: original.id, payload }, { onSuccess: onClose })
+  }
 
   return (
     <CandidatureWizardModal
-      // One form per candidature: switching target remounts it, pre-filled
-      // with that candidature's values.
-      key={candidature.id}
       mode="edit"
-      title="Modifier la candidature"
-      icon={<Pencil size={15} style={{ color: "#7C3AED" }} />}
-      initialValues={candidatureToFormValues(candidature)}
+      title={`Modifier ${original.company_name}`}
+      initialValues={toFormValues(original)}
+      initialStep={initialStep}
+      onSubmit={save}
       onClose={onClose}
-      onSubmit={(values) => onSubmit(candidature.id, toUpdatePayload(candidature, values))}
       isPending={isPending}
+      currentJobBoard={original.job_board}
     />
   )
 }

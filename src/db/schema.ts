@@ -4,7 +4,7 @@
  * These tables are managed by better-auth via the Drizzle adapter.
  * Column names must match exactly what better-auth expects.
  * Kept in sync with the output of `npx @better-auth/cli generate`
- * (see auth-schema.ts), including the `username` plugin columns.
+ * (see auth-schema.ts). `api_sessions` is ours: better-auth does not know it.
  *
  * Business tables (candidatures, analyses, cvs, contacts) live in
  * the FastAPI/SQLAlchemy side of the same PostgreSQL database.
@@ -32,7 +32,7 @@ export const user = pgTable("user", {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
-  // `username` plugin
+  // Of the former `username` plugin, no longer used.
   username:        text("username").unique(),
   displayUsername: text("display_username"),
 })
@@ -58,7 +58,29 @@ export const session = pgTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 )
 
-// ─── Account (OAuth providers) ───────────────────────────────────────────────
+// ─── Session of the API behind each web session ───────────────────────────────
+
+/**
+ * Kept out of `session`, whose columns better-auth sends to the browser. The
+ * tokens are encrypted, and the row goes away with its web session.
+ */
+export const apiSessions = pgTable("api_sessions", {
+  sessionId:       text("session_id")
+    .primaryKey()
+    .references(() => session.id, { onDelete: "cascade" }),
+  accessToken:     text("access_token").notNull(),
+  refreshToken:    text("refresh_token").notNull(),
+  accessExpiresAt: timestamp("access_expires_at").notNull(),
+  createdAt:       timestamp("created_at").notNull().defaultNow(),
+  updatedAt:       timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+})
+
+// ─── Account (sign-in methods) ───────────────────────────────────────────────
+// Which methods the user has, nothing more: the API holds the passwords, and
+// the tokens Google gives are not kept.
 
 export const account = pgTable(
   "account",

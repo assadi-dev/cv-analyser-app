@@ -1,78 +1,52 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useAddCandidature } from "@/app/(dashboard)/candidatures/_hooks/useAddCandidature"
-import {
-  CANDIDATURE_FORM_DEFAULTS,
-  type CandidatureFormValues,
-} from "@/app/(dashboard)/candidatures/_lib/candidature.schema"
-import { logError } from "@/lib/logger"
-
-/** Where the "add to my candidatures" flow is: nothing, asking, or filling the form. */
-type AddToCandidaturesStep = "closed" | "confirm" | "form"
-
-interface UseAddToCandidaturesParams {
-  /** The offer the analysis ran on: pre-fills the candidature's job description. */
-  jobDescription: string
-  /** The CV the analysis ran on, when it is a stored one. */
-  cvId?: string | null
-  /**
-   * The analysis being saved. The candidature gets its own copy of it — scores,
-   * recommendations and chat conversation as they stand — so the same analysis
-   * can be added again, even for the same offer, without anything being shared.
-   */
-  analyseId?: string | null
-  /** Pre-fills the notes — a written record of the analysis. */
-  notes?: string
-}
+import { CANDIDATURE_FORM_DEFAULTS, type CandidatureFormValues } from "@/app/(dashboard)/candidatures/_lib/candidature.schema"
+import { useAnalyseStore } from "@/store/analyse.store"
+import { useAnswersStore } from "@/store/answers.store"
+import type { Analyse } from "@/types"
+import { buildAnalyseNotes } from "../_lib/analyse-notes"
 
 /**
- * Turns the current analysis into a candidature in two moves: a confirmation,
- * then the usual "add candidature" form, pre-filled from the analysis.
+ * Turns the analysis into a candidature in two moves: a confirmation, then the
+ * usual form, already filled. The candidature gets its own copy of the analysis
+ * and of its chat, as they stand.
  */
-export function useAddToCandidatures({
-  jobDescription,
-  cvId,
-  analyseId,
-  notes,
-}: UseAddToCandidaturesParams) {
-  const [step, setStep] = useState<AddToCandidaturesStep>("closed")
+export function useAddToCandidatures(analyse: Analyse) {
+  const [step, setStep] = useState<"closed" | "confirm" | "form">("closed")
   const { mutate: addCandidature, isPending } = useAddCandidature()
+  const markSaved = useAnalyseStore((state) => state.markSaved)
+  const copyAnswers = useAnswersStore((state) => state.copy)
 
   const initialValues = useMemo<CandidatureFormValues>(
     () => ({
       ...CANDIDATURE_FORM_DEFAULTS,
-      job_description: jobDescription,
-      cv_id: cvId ?? "",
-      analyse_id: analyseId ?? "",
-      notes: notes ?? "",
+      job_description: analyse.job_description ?? "",
+      cv_id: analyse.cv_id ?? "",
+      analyse_id: analyse.id,
+      notes: buildAnalyseNotes(analyse),
     }),
-    [jobDescription, cvId, analyseId, notes]
+    [analyse],
   )
 
-  const start = useCallback(() => setStep("confirm"), [])
-  const close = useCallback(() => setStep("closed"), [])
-  const confirm = useCallback(() => setStep("form"), [])
-
-  const submit = useCallback(
-    (values: CandidatureFormValues) => {
-      try {
-        addCandidature(values, { onSuccess: close })
-      } catch (error) {
-        logError(error, "useAddToCandidatures.submit")
-      }
-    },
-    [addCandidature, close]
-  )
+  const close = () => setStep("closed")
 
   return {
     isConfirmOpen: step === "confirm",
     isFormOpen: step === "form",
     initialValues,
     isPending,
-    start,
+    start: () => setStep("confirm"),
     close,
-    confirm,
-    submit,
+    confirm: () => setStep("form"),
+    submit: (values: CandidatureFormValues) =>
+      addCandidature(values, {
+        onSuccess: ({ analyse_id }) => {
+          if (analyse_id) copyAnswers(analyse.id, analyse_id)
+          markSaved()
+          close()
+        },
+      }),
   }
 }

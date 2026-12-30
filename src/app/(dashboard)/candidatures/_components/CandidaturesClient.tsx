@@ -1,127 +1,113 @@
 "use client"
 
-import { useCallback, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import { BriefcaseBusiness, Plus, RotateCcw, ServerOff, Zap } from "lucide-react"
+import Link from "next/link"
+import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
+import { PageMessage } from "@/components/layout/PageMessage"
+import { WarmBackground } from "@/components/layout/WarmBackground"
+import { Button } from "@/components/ui/Button"
+import { buttonVariants } from "@/components/ui/button-variants"
+import { useAiSetup } from "@/hooks/useAiSetup"
+import { useApplicationStats } from "@/hooks/useApplicationStats"
+import { useGoal } from "@/hooks/useGoal"
 import { useModal } from "@/hooks/useModal"
-import { useCandidaturesParams } from "../_hooks/useCandidaturesParams"
-import { useCandidatures } from "../_hooks/useCandidatures"
+import { readGoalProgress, warmthOf } from "@/lib/goal/goal-progress"
 import { useAddCandidature } from "../_hooks/useAddCandidature"
-import { useDeleteCandidature } from "../_hooks/useDeleteCandidature"
-import { useUpdateCandidature } from "../_hooks/useUpdateCandidature"
-import { CandidaturesHeader } from "./CandidaturesHeader"
-import { FilterBar } from "./FilterBar/FilterBar"
-import { StatusTabs } from "./StatusTabs/StatusTabs"
-import { CandidaturesTable } from "./CandidaturesTable/CandidaturesTable"
-import { DeleteConfirmModal } from "./modals/DeleteConfirmModal"
-import { AddCandidatureModal } from "./modals/AddCandidatureModal"
-import { EditCandidatureModal } from "./modals/EditCandidatureModal"
-import type { UpdateCandidaturePayload } from "../_api/candidatures.api"
+import { useBoard } from "../_hooks/useBoard"
+import { useCandidaturesParams } from "../_hooks/useCandidaturesParams"
+import { allCards } from "../_lib/board"
 import type { CandidatureFormValues } from "../_lib/candidature.schema"
+import { CandidaturesHeader } from "./CandidaturesHeader"
+import { CandidaturesSkeleton } from "./CandidaturesSkeleton"
+import { CandidaturesToolbar } from "./CandidaturesToolbar"
+import { CandidaturesView } from "./CandidaturesView"
+import { AddCandidatureModal } from "./modals/AddCandidatureModal"
 
 export function CandidaturesClient() {
-  const { page, status, search, setPage, setStatus, setSearch } = useCandidaturesParams()
-  const { candidatures, total, isLoading } = useCandidatures({ page, status })
-  const { mutate: addMutation, isPending: isAdding } = useAddCandidature()
-  const { mutate: deleteMutation, isPending: isDeleting } = useDeleteCandidature()
-  const { mutate: updateMutation, isPending: isUpdating } = useUpdateCandidature()
-  const router = useRouter()
-  const deleteModal = useModal<string>()
+  const params = useCandidaturesParams()
+  const { data, isPending, refetch } = useBoard()
+  const goal = useGoal()
+  const stats = useApplicationStats()
+  const aiSetup = useAiSetup()
   const addModal = useModal()
-  const editModal = useModal<string>()
+  const { mutate: add, isPending: isAdding } = useAddCandidature()
 
-  const filtered = useMemo(
-    () =>
-      search
-        ? candidatures.filter(
-          (c) =>
-            c.company_name.toLowerCase().includes(search.toLowerCase()) ||
-            c.job_title.toLowerCase().includes(search.toLowerCase())
-        )
-        : candidatures,
-    [candidatures, search, isLoading]
+  const progress = goal.data && stats.data ? readGoalProgress(goal.data, stats.data) : null
+  const isEmpty = data !== undefined && allCards(data.columns).length === 0
+
+  function submit(values: CandidatureFormValues) {
+    add(values, {
+      onSuccess: () => {
+        params.showNewest()
+        addModal.close()
+      },
+    })
+  }
+
+  function retry() {
+    // The button goes away with the message.
+    document.getElementById("contenu")?.focus()
+    void refetch()
+  }
+
+  const addButton = (
+    <Button size="lg" onClick={() => addModal.open()} data-add-candidature>
+      <Plus aria-hidden="true" />
+      Ajouter une candidature
+    </Button>
   )
-
-
-
-  const handleDeleteRequest = useCallback((id: string) => deleteModal.open(id), [deleteModal.open])
-
-  const handleDeleteConfirm = useCallback(() => {
-    if (!deleteModal.modalProps) return
-    deleteMutation([deleteModal.modalProps], { onSuccess: deleteModal.close })
-  }, [deleteModal.modalProps, deleteModal.close, deleteMutation])
-
-  const handleView = useCallback((_id: string) => {
-    // TODO: navigate to candidature detail
-  }, [])
-
-  const handleEditRequest = useCallback((id: string) => editModal.open(id), [editModal.open])
-
-  const handleEditSubmit = useCallback(
-    (id: string, payload: UpdateCandidaturePayload) => {
-      // Nothing changed: no request, no "modified" toast for an untouched form.
-      if (Object.keys(payload).length === 0) {
-        editModal.close()
-        return
-      }
-      updateMutation({ id, payload }, { onSuccess: editModal.close })
-    },
-    [editModal.close, updateMutation]
-  )
-
-  // The analysis itself runs on the Analyser page, which needs the CV and the
-  // offer text — neither is stored on the candidature. The id travels along so
-  // the result is attached to it.
-  const handleAnalyse = useCallback(
-    (id: string) => router.push(`/analyser?candidature_id=${id}`),
-    [router]
-  )
-
-  const handleAdd = useCallback(() => addModal.open(), [addModal.open])
-
-  const handleAddSubmit = useCallback((values: CandidatureFormValues) => {
-    addMutation(values, { onSuccess: addModal.close })
-  }, [addMutation, addModal.close])
 
   return (
-    // h-full: the page fills the window so the table can take what is left.
-    <div className="flex h-full min-h-0 flex-col gap-5 p-4 sm:p-8">
-      <CandidaturesHeader onAdd={handleAdd} />
+    <>
+      <WarmBackground level={warmthOf(progress)} />
+      {aiSetup && <AiSetupNotice text={aiSetup} />}
+      <CandidaturesHeader goal={goal.data ?? null} progress={progress} isGoalLoading={goal.isPending || (goal.data != null && stats.isPending)}>
+        {!isEmpty && <div className="max-sm:grid max-sm:w-full">{addButton}</div>}
+      </CandidaturesHeader>
 
-      <FilterBar search={search} onSearchChange={setSearch} />
+      {(isPending || (data && !isEmpty)) && <CandidaturesToolbar params={params} />}
 
-      <StatusTabs active={status} total={total} onTabChange={setStatus} />
-      <CandidaturesTable
-        items={filtered}
-        isLoading={isLoading}
-        page={page}
-        total={total}
-        onPageChange={setPage}
-        onDelete={handleDeleteRequest}
-        onView={handleView}
-        onEdit={handleEditRequest}
-        onAnalyse={handleAnalyse}
-      />
+      {isPending ? (
+        <CandidaturesSkeleton view={params.view} />
+      ) : !data ? (
+        <PageMessage
+          alert
+          heading="h2"
+          className="max-w-none md:mt-4"
+          icon={ServerOff}
+          title="Vos candidatures ne se chargent pas"
+          actions={
+            <Button size="lg" onClick={retry}>
+              <RotateCcw aria-hidden="true" />
+              Réessayer
+            </Button>
+          }
+        >
+          Le serveur n&apos;a pas répondu. Elles restent enregistrées.
+        </PageMessage>
+      ) : isEmpty ? (
+        <PageMessage
+          heading="h2"
+          className="max-w-none md:mt-4"
+          icon={BriefcaseBusiness}
+          title="Votre première candidature"
+          actions={
+            <>
+              {addButton}
+              <Link href="/analyser" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <Zap aria-hidden="true" />
+                Analyser une offre
+              </Link>
+            </>
+          }
+        >
+          Notez où vous postulez, puis suivez chaque réponse ici, de l&apos;envoi à l&apos;entretien.
+        </PageMessage>
+      ) : (
+        <CandidaturesView columns={data.columns} params={params} />
+      )}
 
-      <DeleteConfirmModal
-        isOpen={deleteModal.isOpen}
-        onClose={deleteModal.close}
-        onConfirm={handleDeleteConfirm}
-        isPending={isDeleting}
-      />
-
-      <AddCandidatureModal
-        isOpen={addModal.isOpen}
-        onClose={addModal.close}
-        onSubmit={handleAddSubmit}
-        isPending={isAdding}
-      />
-
-      <EditCandidatureModal
-        candidatureId={editModal.modalProps}
-        onClose={editModal.close}
-        onSubmit={handleEditSubmit}
-        isPending={isUpdating}
-      />
-    </div>
+      <AddCandidatureModal isOpen={addModal.isOpen} onClose={addModal.close} onSubmit={submit} isPending={isAdding} />
+    </>
   )
 }

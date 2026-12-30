@@ -1,72 +1,98 @@
 "use client"
 
-import { useCallback } from "react"
-import { useRouter } from "next/navigation"
-import type { CandidatureMovePayload } from "@/types"
+import { RotateCcw, ServerOff } from "lucide-react"
+import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
+import { PageMessage } from "@/components/layout/PageMessage"
+import { WarmBackground } from "@/components/layout/WarmBackground"
 import { Button } from "@/components/ui/Button"
-import { useKanbanBoard, useMoveCandidature } from "../_hooks/useKanbanBoard"
-import { useDashboardStats } from "../_hooks/useDashboardStats"
-import type { KanbanColumns } from "../_lib/board"
-import { StatsSection } from "./StatsSection/StatsSection"
-import BoardView from "./Board/BoardView"
-import { BoardHeader } from "./Board/BoardHeader"
-import { BoardSkeleton } from "./Board/BoardSkeleton"
+import { toSavedService } from "@/lib/ai-provider/saved"
+import { describeAiSetup } from "@/lib/ai-provider/setup"
+import { readGoalProgress, warmthOf } from "@/lib/goal/goal-progress"
+import { useDashboard } from "../_hooks/useDashboard"
+import { useSetupWindow } from "../_hooks/useSetupWindow"
+import { isFirstDay } from "../_lib/setup-steps"
+import { AnalyseLink } from "./AnalyseLink"
+import { DashboardSkeleton } from "./DashboardSkeleton"
+import { DashboardView } from "./DashboardView"
+import { FirstDay } from "./FirstDay"
+import { SetupModal } from "./modals/SetupModal"
 
-export function DashboardClient() {
-  const router = useRouter()
-  const { columns, candidatures, isLoading, isError, refetch } = useKanbanBoard()
-  const { mutate: move } = useMoveCandidature()
-  const stats = useDashboardStats(candidatures)
+/** The focus follows: the button pressed disappears with the message. */
+const focusPage = () => document.getElementById("contenu")?.focus()
 
-  const handleMove = useCallback(
-    (id: string, payload: CandidatureMovePayload, board: KanbanColumns) => {
-      move({ id, payload, board })
-    },
-    [move]
-  )
+interface DashboardClientProps {
+  firstName: string
+  /** Ollama on the user's machine is out of reach of a server in production. */
+  allowLocal: boolean
+}
 
-  const handleNewAnalysis = useCallback(() => router.push("/analyser"), [router])
+export function DashboardClient({ firstName, allowLocal }: DashboardClientProps) {
+  const { setup, isSetupFresh, applications, scores, goal, profilQuery, isError, isFirstLoad, retry } = useDashboard()
+  const { profil } = profilQuery
+  // Behind the window, the page is there: it does not open over a skeleton.
+  const setupWindow = useSetupWindow(isFirstLoad || isError || !isSetupFresh ? undefined : setup, profilQuery)
 
-  const handleOpenCard = useCallback((_id: string) => {
-    // TODO: navigate to candidature detail — no such route yet, same gap as
-    // the "voir" action of the /candidatures table.
-  }, [])
+  if (isError) {
+    return (
+      <>
+        <WarmBackground level={0.35} />
+        <PageMessage
+          alert
+          icon={ServerOff}
+          title="Vos statistiques ne se chargent pas"
+          actions={
+            <>
+              <Button size="lg" onClick={() => { focusPage(); retry() }}>
+                <RotateCcw aria-hidden="true" />
+                Réessayer
+              </Button>
+              <AnalyseLink variant="outline" />
+            </>
+          }
+        >
+          Le serveur n&apos;a pas répondu. Vos candidatures et vos analyses restent enregistrées.
+        </PageMessage>
+      </>
+    )
+  }
+
+  const progress = goal.data && applications ? readGoalProgress(goal.data, applications) : null
+  const isReady = !isFirstLoad && setup && applications
+  const savedService = profil ? toSavedService(profil) : null
 
   return (
-    // From `lg` the page is exactly one viewport tall (the layout's <main> has
-    // a fixed height): the board takes whatever the stats leave and scrolls
-    // inside its columns, so the page itself never grows past the screen.
-    <div className="flex flex-col gap-6 p-4 sm:p-8 lg:h-full">
-      <StatsSection stats={stats} />
-
-      <div className="flex flex-col gap-4 lg:min-h-[360px] lg:flex-1">
-        <BoardHeader
-          total={candidatures.length}
-          onNewAnalysis={handleNewAnalysis}
+    <>
+      <WarmBackground level={warmthOf(progress)} />
+      {isReady && !setup.ai_configured && (
+        <AiSetupNotice text={describeAiSetup(savedService)} onOpen={setupWindow.open} />
+      )}
+      {!isReady ? (
+        <DashboardSkeleton />
+      ) : isFirstDay(setup) ? (
+        <FirstDay
+          firstName={firstName}
+          setup={setup}
+          applications={applications}
+          goal={goal}
+          savedService={savedService}
+          onSetUpService={setupWindow.open}
         />
-
-        {isError ? (
-          // An empty board and an unreachable API look identical once
-          // rendered, so the failure has to say so rather than show five
-          // empty columns.
-          <div className="flex flex-col items-center gap-3 rounded-[12px] border border-dashed border-border px-4 py-12">
-            <p className="text-[13px] text-text-muted">
-              Le tableau n&apos;a pas pu être chargé.
-            </p>
-            <Button size="sm" variant="secondary" onClick={() => refetch()}>
-              Réessayer
-            </Button>
-          </div>
-        ) : isLoading ? (
-          <BoardSkeleton />
-        ) : (
-          <BoardView
-            columns={columns}
-            onMove={handleMove}
-            onOpenCard={handleOpenCard}
-          />
-        )}
-      </div>
-    </div>
+      ) : (
+        <DashboardView
+          applications={applications}
+          scores={scores}
+          goal={goal}
+        />
+      )}
+      {isReady && setupWindow.steps && profil && (
+        <SetupModal
+          firstName={firstName}
+          steps={setupWindow.steps}
+          profil={profil}
+          allowLocal={allowLocal}
+          onClose={setupWindow.close}
+        />
+      )}
+    </>
   )
 }

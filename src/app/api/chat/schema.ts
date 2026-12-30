@@ -34,8 +34,6 @@ export const chatStreamSchema = z
         },
     )
 
-export type ChatStreamSchemaInfer = z.infer<typeof chatStreamSchema>
-
 
 export const chatStreamDecoder = {
     temporary_chat_stream_input: (inputs: unknown) => chatStreamSchema.safeParse(inputs),

@@ -1,21 +1,40 @@
 "use client"
 
+import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { fetchChatHistory } from "../_api/chat-message.api"
-import { CHAT_HISTORY_QUERY_KEY } from "../_api/queries"
-import { defaultChatHistoryApiResponse } from "../_api/initialState"
+import { logError } from "@/lib/logger"
+import { useMessagesStore } from "@/store/useMessagesStore"
+import { CHAT_HISTORY_QUERY_KEY, fetchChatHistory, toChatMessages } from "../_api/chat-message.api"
 
-export const useChatHistory = ({ conversation_id }: { conversation_id: string | null }) => {
-    // Always called, never behind an early return: the id can arrive after the
-    // first render (it is read off the analysis once that has loaded), and a
-    // hook that appears between two renders makes React throw.
-    const { data, isLoading, error } = useQuery({
-        queryKey: [CHAT_HISTORY_QUERY_KEY, conversation_id],
-        queryFn: async () => await fetchChatHistory(conversation_id),
-        enabled: !!conversation_id
-    })
+/** Brings back the conversation of a saved analysis, once: from there, the store has the latest. */
+export function useChatHistory(conversationId: string | null) {
+  const isLoaded = useMessagesStore((state) => state.conversation_id !== null)
+  const setConversationId = useMessagesStore((state) => state.setConversationId)
+  const setMessages = useMessagesStore((state) => state.setMessages)
+  const isWanted = conversationId !== null && !isLoaded
 
-    if (!conversation_id) return defaultChatHistoryApiResponse
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey: [CHAT_HISTORY_QUERY_KEY, conversationId],
+    queryFn: () => fetchChatHistory(conversationId ?? ""),
+    enabled: isWanted,
+    staleTime: 0,
+    gcTime: 0,
+  })
 
-    return { messages: data?.messages, conversation_id: data?.conversation_id, title: data?.title, isLoading, error }
+  useEffect(() => {
+    if (!isWanted || !data) return
+    setMessages(toChatMessages(data.messages))
+    setConversationId(conversationId)
+  }, [isWanted, data, conversationId, setConversationId, setMessages])
+
+  useEffect(() => {
+    if (error) logError(error, "useChatHistory")
+  }, [error])
+
+  return {
+    /** Nothing can be asked yet: the question would start another conversation. */
+    isMissing: isWanted,
+    isError: isWanted && Boolean(error) && !isFetching,
+    reload: () => void refetch(),
+  }
 }

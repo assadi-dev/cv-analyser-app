@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { buildAnalyseNotes } from "../../app/(dashboard)/analyser/_lib/analyse-notes"
-import type { AnalyseResult } from "../../app/(dashboard)/analyser/_types"
+import type { Analyse } from "@/types"
 
-const result = (overrides: Partial<AnalyseResult> = {}): AnalyseResult => ({
-  type: "result",
+const result = (overrides: Partial<Analyse> = {}): Analyse => ({
   score_global: 70,
   score_ats: 32,
   score_competences: 90,
@@ -14,7 +13,7 @@ const result = (overrides: Partial<AnalyseResult> = {}): AnalyseResult => ({
     { type: "warning", title: "ATS score critique", description: "Intégrez les mots-clés.", impact: "high" },
     { type: "success", title: "Stack alignée", description: "Gardez-la visible.", impact: "low" },
   ],
-  analyse_id: "analyse-1",
+  id: "analyse-1",
   ...overrides,
 })
 
@@ -32,6 +31,13 @@ describe("buildAnalyseNotes", () => {
         "• Stack alignée — Gardez-la visible.",
       ].join("\n")
     )
+  })
+
+  it("leaves the Markdown marks out of the notes, which are plain text", () => {
+    const description = "Aucun des **mots-clés** : *LangChain, tests*. Écrivez *« un **agent** en `Python` »*."
+    const notes = buildAnalyseNotes(result({ recommandations: [{ type: "info", title: "**ATS**", description, impact: "low" }] }))
+
+    expect(notes).toContain("• ATS — Aucun des mots-clés : LangChain, tests. Écrivez « un agent en Python ».")
   })
 
   it("sums up a long keyword list instead of printing it all", () => {

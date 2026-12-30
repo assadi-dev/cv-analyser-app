@@ -1,86 +1,162 @@
-# Job Optimizer App
+# MatchCV, web app
 
-AI-powered personal job application tracker — Next.js 15 frontend.
+MatchCV compares your CV with a job offer: a score, what is missing, and what to change before you apply. It also tracks your applications and your weekly goal.
+
+This is the Next.js front end. It needs the FastAPI back end, `cv-analyser-api`, for the analyses, the CVs, the applications and the settings. The two are deployed together.
+
+## Pages
+
+| Page | What it does |
+|---|---|
+| `/analyser` | Two steps, the CV then the offer. Streams the analysis, then shows the results and a chat |
+| `/candidatures` | Applications as a list or a board, with a detail sheet and a five-step form |
+| `/dashboard` | Statistics and goal. A new account is offered its job title and AI service here |
+| `/parametres` | Profile, CVs, AI service, applications, account |
+| `/login`, `/register` | Email or Google |
+| `/mot-de-passe-oublie`, `/nouveau-mot-de-passe` | Asks for a reset link, then sets the new password |
+| `/confirmer-adresse` | Confirms the e-mail address, from the link sent after signing up |
+| `/mentions-legales`, `/conditions`, `/confidentialite` | Legal notice, terms and privacy, open to everyone |
 
 ## Stack
-- **Next.js 16** (App Router + Turbopack + **React Compiler stable**)
-- **React 19**
-- **TypeScript** (strict mode)
-- **Tailwind CSS v4** with custom `@theme` design tokens
-- **better-auth** for authentication (email + Google + LinkedIn)
-- **Zustand** for global state
-- **Jest + Testing Library** for unit tests
 
-## React Compiler
+- **Next.js 16** (App Router, Turbopack, React Compiler) and **React 19**, in strict TypeScript
+- **Tailwind CSS v4** and **shadcn/ui** components built on **Base UI**
+- **TanStack Query** for server data, **Zustand** for client state, **nuqs** for the URL
+- **react-hook-form** and **zod** for forms
+- **better-auth** and **Drizzle ORM** on PostgreSQL for the sessions of the browser. The accounts and passwords are in the API
+- **Motion** for animations, **dnd-kit** for the board
+- **Remotion** for the example that plays on the sign-in pages. It is not open source: free for an individual or a team of up to 3, [paid beyond](https://www.remotion.dev/docs/license/faq)
+- **Vitest** and Testing Library
 
-Next.js 16 includes stable React Compiler support (`reactCompiler: true` in `next.config.ts`).
-
-**What this means:**
-- Components are automatically memoized — no need for `React.memo`
-- Functions are automatically stable — no need for `useCallback`
-- Values are automatically cached — no need for `useMemo`
-- Next.js uses SWC analysis to only compile relevant files (faster builds)
-
-> ⚠️ Expect slightly longer build times vs Next.js 15 due to Babel compilation.
+React Compiler memoizes components and hooks on its own: `useMemo`, `useCallback` and `React.memo` are rarely needed.
 
 ## Setup
 
+You need:
+
+- Node.js 24 or later;
+- the API, `cv-analyser-api`, cloned next to this repository and installed as its README says (Python, PostgreSQL, Tesseract, and Ollama if you want a local AI service).
+
 ```bash
-# Install dependencies
+# 1. In cv-analyser-api: follow its README up to "Configuration"
+# 2. Here
 npm install
-
-# Copy and configure environment
-cp .env.local.example .env.local
-
-# Generate Drizzle migrations from schema
-npm run db:generate
-
-# Apply migrations to PostgreSQL
-npm run db:migrate
-
-# Start dev server
-npm run dev
+cp .env.local.example .env   # then fill it in: DATABASE_URL and BETTER_AUTH_SECRET at least
+npm run dev:all              # migrations of both sides, then the API and the app
 ```
 
-## Database (Drizzle)
+Then open http://localhost:3000, create an account, and choose an AI service when the dashboard asks for it. Import a CV (PDF) in Analyser and compare it with an offer.
+
+`npm run dev:all` expects the API in `../cv-analyser-api` with its `.venv`; `API_DIR`, `API_PORT` and `APP_PORT` change that. Ctrl+C stops both servers. To run this app alone: `npm run db:migrate`, then `npm run dev`.
+
+The two sides can use one database: Drizzle only manages the better-auth tables and `api_sessions`, Alembic the others.
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the API, `http://localhost:8000` in development |
+| `NEXT_PUBLIC_APP_URL` | Address of this app, `http://localhost:3000` in development |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | Secret that signs the sessions and encrypts the tokens of the API |
+| `BETTER_AUTH_URL` | Address of this app |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
+| `WEB_SERVER_KEY` | Same value as in the API, 32 characters at least. The API then limits the sign-in attempts of each visitor, not those of the whole site. Optional in development |
+
+`.env.local.example` names every variable. `.env` is ignored by git. Never put a secret in a `NEXT_PUBLIC_` variable: the browser receives those.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run dev:all` | Migrations of both sides, then the API and the app |
+| `npm run build`, `npm start` | Production build, then server |
+| `npm test`, `npm run test:watch` | Tests |
+| `npm run test:coverage` | Tests with coverage |
+| `npm run lint` | ESLint, with the rules of Next.js |
+| `npm run type-check` | Types. Run a build first: typed routes are generated by Next.js |
+| `npm run db:generate` | Writes a migration after a change in `src/db/schema.ts` |
+| `npm run db:migrate` | Applies the migrations |
+| `npm run db:studio` | Opens Drizzle Studio |
+
+## Deploying
+
+`docker/Dockerfile` builds the app, with the root of the repository as context. The two public addresses are written into the pages at build time, so they are build arguments:
 
 ```bash
-npm run db:generate   # Generate SQL migrations from schema changes
-npm run db:migrate    # Apply pending migrations
-npm run db:push       # Push schema directly (dev only — no migration files)
-npm run db:studio     # Open Drizzle Studio (visual DB browser)
+docker build -f docker/Dockerfile \
+  --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.example.com \
+  -t cv-analyser-app .
 ```
 
-## Run tests
+The container applies the migrations of the web side, then listens on port 3000.
+
+In Dokploy: build type **Dockerfile** (Docker File `docker/Dockerfile`, Context Path `.`), the two build arguments above, and at run time:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | `postgres://…`, the same database as the API |
+| `BETTER_AUTH_SECRET` | 32 characters at least |
+| `BETTER_AUTH_URL` | The `https` address of the app |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. In Google Cloud, allow the address of the app and `…/api/auth/callback/google` |
+| `WEB_SERVER_KEY` | Same value as in the API |
+
+On a database whose tables were created without migrations (`drizzle-kit push`), the first start fails: try it on a copy first.
+
+## Version
+
+The version is declared in `package.json` only; the settings page shows it.
+It follows [semantic versioning](https://semver.org) and moves independently of the API's.
+
+With everything committed:
+
 ```bash
-npm test
-npm run test:coverage
+npm version patch   # or minor, major: bumps, commits, tags vX.Y.Z
+git push --follow-tags
 ```
 
-## Project structure
+## Authentication
+
+The API decides who the user is; better-auth only keeps the session of the browser (`src/lib/auth.ts`, `src/lib/api-session/`).
+
+- Signing up and signing in go through this server, which asks the API and keeps the tokens it gives, encrypted, in `api_sessions`. The browser never receives them.
+- With Google, better-auth runs the exchange and the API checks the proof before anything is written here.
+- A forgotten password is reset by the API, not by better-auth. Its two pages stay open to a signed-in visitor, who may have clicked the link of the e-mail.
+- `ConfirmEmailGuard` asks for the confirmation of the address above every page, then takes their place after 7 days. The API enforces the limit.
+- In a route, call the API with `relay`, or with `withApiSession` for a stream. It renews the token when needed, once for all the calls, and closes the web session when the API has closed its own.
+- Do not turn on better-auth's `cookieCache`: a revoked session would stay open until the cache expires.
+- `TEST_DATABASE_URL=<a migrated database> npm test` also runs the tests of the renewal lock, which need PostgreSQL.
+
+## Structure
 
 ```
 src/
 ├── app/
-│   ├── (auth)/login/      # Login page
-│   ├── (dashboard)/       # Protected pages with sidebar
-│   │   ├── analyser/      # CV analysis + SSE streaming
-│   │   ├── dashboard/     # Kanban board
-│   │   ├── candidatures/  # Table view
-│   │   └── parametres/    # Settings
-│   ├── api/auth/          # better-auth handler
-│   └── globals.css        # Tailwind v4 @theme tokens
+│   ├── (auth)/            # login, register, forgotten password, address to confirm
+│   ├── (dashboard)/       # analyser, candidatures, dashboard, parametres
+│   ├── (legal)/           # terms, privacy
+│   ├── api/               # route handlers, between the browser and the API
+│   └── globals.css        # design tokens
+├── api/                   # shared queries: CVs, goal, statistics, AI service
 ├── components/
-│   ├── ui/                # Button, Input, Badge, Switch, Card, Modal
-│   └── layout/            # Sidebar, Topbar
-├── hooks/
-│   └── useSSE.ts          # SSE streaming hook
-├── lib/
-│   ├── api.ts             # FastAPI client with JWT
-│   ├── auth.ts            # better-auth server config
-│   └── auth-client.ts     # better-auth client
-├── store/
-│   └── analyse.store.ts   # Zustand analysis state
-└── types/
-    └── index.ts           # All TypeScript types
+│   ├── ui/                # base components
+│   ├── layout/            # top bar, mobile menu, page header, messages
+│   └── …                  # shared by several pages: cv, goal, offer, steps, ai-provider
+├── db/                    # Drizzle schema and migrations
+├── hooks/                 # shared hooks
+├── lib/                   # auth, API client, utilities
+├── store/                 # Zustand stores
+├── types/                 # shared types
+└── __tests__/
 ```
+
+Each page keeps its own code beside it, in `_api`, `_components`, `_hooks`, `_lib` and `_types`. Forms go in `forms/`, modals in `modals/`. A piece moves to a shared folder once a second page needs it.
+
+The browser does not call the API itself. It calls the route handlers in `src/app/api`, which add the user's token and pass the request on. The one exception is sign-up, which sends the encrypted profile straight to the API.
+
+## Further reading
+
+- [CLAUDE.md](CLAUDE.md): code conventions
+- [.claude/design.md](.claude/design.md): colours, buttons, components, wording
+- [audit/maquette.md](audit/maquette.md): what each page must do
+- [backlog](backlog): tasks and decisions, managed with the `backlog` CLI

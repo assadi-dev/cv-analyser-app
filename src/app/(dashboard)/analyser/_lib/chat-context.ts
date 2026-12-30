@@ -26,6 +26,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   mistral: "Mistral",
   openrouter: "OpenRouter",
   ollama: "Ollama",
+  custom: "Votre service",
 }
 
 /** The provider as its brand writes it; an id this app does not know is shown as is. */
@@ -48,17 +49,14 @@ export function formatPercent(percent: number): string {
   return `${Math.round(percent)} %`
 }
 
-/** The ring is a share of a circle: it cannot show more than all of it. */
-export function ringFill(percent: number | null): number {
+/** The gauge cannot show more than all of it. */
+export function gaugeFill(percent: number | null): number {
   if (percent === null || Number.isNaN(percent)) return 0
   return Math.min(100, Math.max(0, percent))
 }
 
-/** The screen-reader / tooltip sentence for the ring button. */
-export function contextSummary(context: ChatContextApiResponse | undefined): string {
-  if (!context) return "Fenêtre de contexte"
-  if (context.usage_percent === null || context.context_window === null) {
-    return `Fenêtre de contexte : ${formatTokens(context.used_tokens)} utilisés`
-  }
-  return `Fenêtre de contexte : ${formatPercent(context.usage_percent)} utilisé`
+/** What the chat shows of it, in the user's words. */
+export function memoryLabel(context: ChatContextApiResponse | undefined): string {
+  const percent = context?.usage_percent ?? null
+  return percent === null ? "Mémoire" : `Mémoire : ${formatPercent(percent)} utilisés`
 }

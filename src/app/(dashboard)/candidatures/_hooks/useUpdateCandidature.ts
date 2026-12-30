@@ -1,50 +1,25 @@
 "use client"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { logError } from "@/lib/logger"
+import { useMutation } from "@tanstack/react-query"
 import { useToast } from "@/hooks/useToast"
-import { KANBAN_QUERY_KEY } from "@/app/(dashboard)/dashboard/_api/kanban.api"
-import {
-  CANDIDATURES_QUERY_KEY,
-  updateCandidature,
-  type UpdateCandidaturePayload,
-} from "../_api/candidatures.api"
-import type { PaginatedResponse, CandidatureSummary } from "@/types"
-
-interface UpdateCandidatureVariables {
-  id: string
-  payload: UpdateCandidaturePayload
-}
+import { logError } from "@/lib/logger"
+import { updateCandidature, type UpdateCandidaturePayload } from "../_api/candidatures.api"
+import { useBoardCache } from "./useBoardCache"
 
 export function useUpdateCandidature() {
-  const queryClient = useQueryClient()
+  const board = useBoardCache()
   const toast = useToast()
 
   return useMutation({
-    mutationFn: ({ id, payload }: UpdateCandidatureVariables) =>
-      updateCandidature(id, payload),
-    onSuccess: (updated) => {
-      // Patch the row in place so the table shows the change right away,
-      // then refetch to settle on the server's version.
-      queryClient.setQueriesData<PaginatedResponse<CandidatureSummary>>(
-        { queryKey: [CANDIDATURES_QUERY_KEY] },
-        (old) =>
-          old && {
-            ...old,
-            items: old.items.map((item) =>
-              item.id === updated.id ? { ...item, ...updated } : item
-            ),
-          }
-      )
-      queryClient.invalidateQueries({ queryKey: [CANDIDATURES_QUERY_KEY] })
-      // The dashboard board shows the same candidatures: a renamed company or
-      // a new status must not wait for its next refresh.
-      queryClient.invalidateQueries({ queryKey: [KANBAN_QUERY_KEY] })
-      toast.success("Candidature modifiée")
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateCandidaturePayload }) => updateCandidature(id, payload),
+    onSuccess: async (updated) => {
+      // Waited for: the modal closes on a sheet that is already up to date.
+      await board.refresh()
+      toast.success(`${updated.company_name} est à jour`)
     },
     onError: (error) => {
       logError(error, "useUpdateCandidature")
-      toast.error("Impossible de modifier la candidature")
+      toast.error("Vos modifications n'ont pas été enregistrées", "Votre saisie est toujours là. Réessayez.")
     },
   })
 }

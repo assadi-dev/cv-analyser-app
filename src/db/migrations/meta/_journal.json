@@ -15,6 +15,13 @@
       "when": 1795606554979,
       "tag": "0001_needy_true_believers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798426857403,
+      "tag": "0002_api_sessions",
+      "breakpoints": true
     }
   ]
 }
