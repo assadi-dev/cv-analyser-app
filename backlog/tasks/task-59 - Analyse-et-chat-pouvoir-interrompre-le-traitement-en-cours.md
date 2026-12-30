@@ -1,10 +1,11 @@
 ---
 id: TASK-59
 title: 'Analyse et chat : pouvoir interrompre le traitement en cours'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T00:36:14Z'
+updated_date: '2026-12-30T17:40:34Z'
 labels:
   - front
   - api
@@ -42,3 +43,15 @@ Fermer ou recharger la page continue d'interrompre l'analyse. TASK-57 notifiera 
 - [ ] #6 Les boutons d'arrêt s'utilisent au clavier et au toucher, sur ordinateur comme sur mobile
 - [ ] #7 Des tests couvrent l'arrêt d'une analyse et d'une réponse
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. API : registre des traitements en cours, identifiés par un run_id créé par l'application. Route d'arrêt pour l'analyse et pour le chat. Le traitement s'arrête à n'importe quelle étape, et le flux se termine par « Traitement annulé par l'utilisateur ». Trop tard une fois l'enregistrement commencé. Le registre est en mémoire, l'API tournant en un seul processus.
+2. API, analyse : colonne statut (running, completed, canceled), demandée le 30/12/2026. Une analyse arrêtée, ou coupée par une page fermée, est gardée en canceled ; seules les completed comptent dans les scores, l'historique et les candidatures. Un échec ne garde rien.
+3. API, chat : marquer le message annulé (nouvelle colonne) pour que la mention reste après rechargement.
+4. Relais Next : transmettre l'identifiant et relayer l'arrêt.
+5. Écran d'analyse : bouton d'arrêt, retour à la préparation avec CV et offre, message sans ton d'échec.
+6. Chat : bouton d'arrêt à la place d'Envoyer ; le texte reçu s'affiche avec la mention, et la question peut être relancée. L'affichage pendant l'écriture ne change pas.
+7. Tests front et API, puis vérification jusqu'à l'API et au navigateur, clavier et mobile.
+<!-- SECTION:PLAN:END -->
