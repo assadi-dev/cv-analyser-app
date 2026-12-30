@@ -58,6 +58,11 @@ export function ChatScreen({ chat, history, demands, score, question, onQuestion
             isThinking={chat.isPending}
             reasoning={chat.reasoning}
             isReasoning={chat.isReasoning}
+            onRetry={() => {
+              chat.retry()
+              // The button goes away with the mark.
+              focusConversation()
+            }}
             intro={
               <>
                 <ChatBubble author="assistant">{welcome(demands.summary, demands.demands.length)}</ChatBubble>
@@ -92,6 +97,13 @@ export function ChatScreen({ chat, history, demands, score, question, onQuestion
           onSend={chat.ask}
           suggestions={suggestionsFor(demands.selected)}
           isBusy={isBusy}
+          isAnswering={chat.isPending}
+          isStopping={chat.isStopping}
+          onStop={() => {
+            chat.stop()
+            // Envoyer takes the place of the button pressed.
+            focusConversation()
+          }}
         />
       </Card>
     </div>

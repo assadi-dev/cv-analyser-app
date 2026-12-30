@@ -110,4 +110,14 @@ describe("answers store", () => {
     store().rejectCv("Illisible")
     expect(store()).toMatchObject({ phase: "form", step: "cv", rejectedCv: { cv: "cv-1" } })
   })
+
+  it("goes back to the offer, with what was typed, once stopped", () => {
+    store().setDraft(draft)
+    const id = store().start()
+    expect(store().run).toMatchObject({ id, isStopping: false })
+
+    store().cancel()
+
+    expect(store()).toMatchObject({ phase: "form", step: "offer", draft, run: null, failure: null })
+  })
 })

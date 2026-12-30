@@ -12,15 +12,18 @@ vi.mock("sonner", () => ({
 
 const ask = vi.fn()
 const retry = vi.fn()
+const stop = vi.fn()
 const chat = {
   messages: [] as ChatMessageItem[],
   isPending: false,
+  isStopping: false,
   reasoning: "",
   isReasoning: true,
   isAnswerLost: false,
   lostCause: null as string | null,
   ask,
   retry,
+  stop,
 }
 const history = { isMissing: false, isError: false, reload: vi.fn() }
 
@@ -78,7 +81,7 @@ describe("ChatScreen", () => {
     vi.clearAllMocks()
     vi.stubGlobal("scrollTo", vi.fn())
     useAnswersStore.setState({ byAnalyse: {} })
-    Object.assign(chat, { messages: [], isPending: false, reasoning: "", isReasoning: true, isAnswerLost: false, lostCause: null })
+    Object.assign(chat, { messages: [], isPending: false, isStopping: false, reasoning: "", isReasoning: true, isAnswerLost: false, lostCause: null })
     Object.assign(history, { isMissing: false, isError: false })
   })
 
@@ -506,5 +509,75 @@ describe("ChatScreen", () => {
       await userEvent.keyboard("{Escape}")
       expect(screen.queryByText("gemma4:e4b")).not.toBeInTheDocument()
     })
+  })
+
+  describe("while an answer is on its way", () => {
+    beforeEach(() => {
+      Object.assign(chat, {
+        isPending: true,
+        messages: [{ id: "1", role: "user", content: "Mes points forts ?", timestamp: "" }],
+      })
+    })
+
+    it("offers to stop it instead of sending, from the keyboard too", async () => {
+      layOut()
+      renderChat()
+      const field = screen.getByRole("textbox", { name: "Votre question" })
+      expect(screen.queryByRole("button", { name: "Envoyer" })).not.toBeInTheDocument()
+
+      screen.getByRole("button", { name: "Arrêter" }).focus()
+      await userEvent.keyboard("{Enter}")
+
+      expect(stop).toHaveBeenCalledOnce()
+      expect(ask).not.toHaveBeenCalled()
+      await waitFor(() => expect(field).toHaveFocus())
+    })
+
+    it("does not stop it on a double click meant for Envoyer", async () => {
+      renderChat()
+
+      await userEvent.dblClick(screen.getByRole("button", { name: "Arrêter" }))
+
+      // The first click of the pair counts, the second is ignored.
+      expect(stop).toHaveBeenCalledOnce()
+    })
+
+    it("cannot be pressed again while stopping", () => {
+      Object.assign(chat, { isStopping: true })
+      renderChat()
+
+      expect(screen.getByRole("button", { name: "Arrêter" })).toBeDisabled()
+    })
+  })
+
+  it("says an answer was stopped, and asks for it again", async () => {
+    Object.assign(chat, {
+      messages: [
+        { id: "1", role: "user", content: "Mes points forts ?", timestamp: "" },
+        { id: "2", role: "assistant", content: "Vos points", timestamp: "", isCancelled: true },
+      ],
+    })
+    renderChat()
+
+    expect(screen.getByText("Vos points")).toBeInTheDocument()
+    expect(screen.getByText("Traitement annulé par l'utilisateur")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Réessayer" }))
+
+    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  it("offers to ask again for the last answer only", () => {
+    Object.assign(chat, {
+      messages: [
+        { id: "1", role: "user", content: "Première", timestamp: "", isCancelled: true },
+        { id: "2", role: "user", content: "Seconde", timestamp: "" },
+        { id: "3", role: "assistant", content: "Réponse", timestamp: "" },
+      ],
+    })
+    renderChat()
+
+    expect(screen.getByText("Traitement annulé par l'utilisateur")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument()
   })
 })

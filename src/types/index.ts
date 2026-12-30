@@ -222,7 +222,8 @@ export interface SSEDoneEvent {
 
 export interface ChatMessageSSEStepEvent {
   // "reasoning" only comes from a model that thinks: start → reasoning* → token* → complete.
-  type: "start" | "reasoning" | "token" | "complete" | "error"
+  // "cancelled" ends the answer the user stopped, "start" sent or not.
+  type: "start" | "reasoning" | "token" | "complete" | "error" | "cancelled"
   conversation_id: string
   message: string | null
   error?: string
@@ -243,7 +244,13 @@ export interface ChatMessageSSEStepEvent {
   complete?: boolean
 }
 
-export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent
+/** The user stopped the analysis: it is the last event. */
+export interface SSECancelledEvent {
+  type: "cancelled"
+  message: string
+}
+
+export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent | SSECancelledEvent
 
 // ─── API responses ───────────────────────────────────────────────────────────
 

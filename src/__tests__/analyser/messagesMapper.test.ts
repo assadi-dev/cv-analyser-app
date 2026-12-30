@@ -13,6 +13,8 @@ const row = (overrides: Partial<MessageApiResponse> = {}): MessageApiResponse =>
 })
 
 describe("toChatMessages", () => {
+  const question = row({ id: "q", role: "user" })
+
   it("brings back what the model thought, with its answer", () => {
     const [message] = toChatMessages([row({ reasoning: "Je compare le CV." })])
 
@@ -26,10 +28,20 @@ describe("toChatMessages", () => {
   })
 
   it("leaves out a last answer cut short, so that its question can be asked again", () => {
-    const question = row({ id: "q", role: "user" })
-
     expect(toChatMessages([question, row({ is_partial: true })]).map(({ id }) => id)).toEqual(["q"])
     // Further up, the conversation went on: it stays.
     expect(toChatMessages([row({ is_partial: true }), question])).toHaveLength(2)
+  })
+
+  it("keeps a last answer the user stopped, and says it was", () => {
+    const [, answer] = toChatMessages([question, row({ is_partial: true, is_cancelled: true })])
+
+    expect(answer).toMatchObject({ role: "assistant", isCancelled: true })
+  })
+
+  it("says the answer to a question was stopped before anything of it", () => {
+    const [message] = toChatMessages([{ ...question, is_cancelled: true }])
+
+    expect(message).toMatchObject({ role: "user", isCancelled: true })
   })
 })

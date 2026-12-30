@@ -1,10 +1,11 @@
 ---
 id: TASK-59
 title: 'Analyse et chat : pouvoir interrompre le traitement en cours'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T00:36:14Z'
+updated_date: '2026-12-30T18:55:55Z'
 labels:
   - front
   - api
@@ -41,4 +42,32 @@ Fermer ou recharger la page continue d'interrompre l'analyse. TASK-57 notifiera 
 - [ ] #5 Après un arrêt, une nouvelle analyse ou un nouveau message peut partir aussitôt
 - [ ] #6 Les boutons d'arrêt s'utilisent au clavier et au toucher, sur ordinateur comme sur mobile
 - [ ] #7 Des tests couvrent l'arrêt d'une analyse et d'une réponse
+- [ ] #8 Un arrêt demandé par l'utilisateur apparaît dans Langfuse comme une annulation, pas comme un échec ni une coupure
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Validé le 30/12/2026, en deux étapes : l'analyse, puis le chat après validation de la première.
+
+Étape 1, l'analyse
+1. L'application génère un UUID, qui devient l'id de l'analyse ; un id déjà pris est refusé.
+2. Colonne statut : running, completed, canceled (arrêt, page fermée, serveur redémarré). Seules les completed comptent. Une panne ne garde rien.
+3. Route d'arrêt réservée à l'auteur : arrête à n'importe quelle étape ; trop tard une fois l'enregistrement commencé. Registre en mémoire, l'API tournant en un seul processus.
+4. Bouton « Arrêter l'analyse », retour à la préparation avec CV et offre, message « Traitement annulé par l'utilisateur ».
+5. Tests front et API, essai avec un service d'IA lent, navigateur, clavier et mobile.
+
+Étape 2, le chat
+6. « Envoyer » devient « Arrêter » pendant la réponse ; le texte reçu s'affiche avec la mention, gardée après rechargement (colonne sur les messages), avec « Réessayer ». L'affichage pendant l'écriture ne change pas.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+30/12/2026, étape 1 (analyse) codée, en attente de validation : UUID de l'application utilisé comme id, colonne status, route d'arrêt, bouton « Arrêter l'analyse ». Tests API et application ajoutés. Essai de bout en bout avec un service d'IA qui ne répond pas : l'arrêt au clavier coupe l'appel en une seconde, et l'analyse passe en canceled ; un rechargement de la page aussi. Étape 2 (chat) non commencée, critères non cochés.
+
+30/12/2026, demandé après l'étape 1 : la trace, l'étape en cours et l'appel au modèle finissent en canceled (interrupted reste pour une connexion perdue). Vérifié par les tests avec un exportateur en mémoire. Le chat suivra avec l'étape 2.
+
+Étape 2 (chat) faite : « Arrêter » remplace « Envoyer » pendant la réponse ; le texte déjà reçu reste, marqué « Traitement annulé par l'utilisateur » (colonne is_cancelled sur les messages), aussi après rechargement ; « Réessayer » repose la question. La page choisit l'id de la réponse (message_id), visé par POST /chat/messages/{id}/stop.
+Vérifié : tests API (897) et front (703). Dans le navigateur, sur une copie isolée avec un faux service d'IA : arrêt au clavier avec du texte reçu puis avant le premier mot sur écran étroit émulé, appel à l'IA raccroché dans les deux cas, messages enregistrés comme attendu, Réessayer sans doublon. Pas testé sur un vrai téléphone.
+<!-- SECTION:NOTES:END -->

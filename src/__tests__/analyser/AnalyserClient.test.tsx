@@ -31,20 +31,50 @@ const refused = (cause: string) => [
   { type: "error", error_code: "AI_PROVIDER_ERROR", message: "401", cause, provider: "openai", step: "scoring" },
 ]
 
+/** An answer the test writes as it goes. */
+const LIVE: object[] = []
+
 /** What the next analyses answer, one after the other. */
 let answers: Array<object[] | Error | Response>
 /** The CVs of the user: an import adds one. */
 let cvs: Array<typeof CV>
 /** The bodies received. */
 let sent: FormData[]
+/** The analyses asked to stop. */
+let stopped: string[]
+/** What asking to stop answers. */
+let stopAnswer: () => Response | Promise<Response>
+/** The stream of an analysis that goes on until told otherwise. */
+let live: ReturnType<typeof liveStream>
+
+function liveStream() {
+  const encoder = new TextEncoder()
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  const body = new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) })
+  return {
+    body,
+    push: (event: object) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`)),
+    end: () => controller.close(),
+    cut: () => controller.error(new DOMException("aborted", "AbortError")),
+  }
+}
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 
 async function serve(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = String(input)
+  const stop = url.match(/\/analyse-stream\/(.+)\/stop$/)?.[1]
+  if (stop) {
+    stopped.push(stop)
+    return stopAnswer()
+  }
   if (url.includes("/analyse-stream")) {
     sent.push(init?.body as FormData)
     const answer = answers.shift()
+    if (answer === LIVE) {
+      init?.signal?.addEventListener("abort", () => live.cut())
+      return new Response(live.body)
+    }
     if (answer instanceof Error) throw answer
     if (answer instanceof Response) return answer
     return new Response(answer?.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""))
@@ -101,6 +131,13 @@ describe("Analyser", () => {
   beforeEach(() => {
     answers = []
     sent = []
+    stopped = []
+    live = liveStream()
+    stopAnswer = () => {
+      live.push({ type: "cancelled", message: "Traitement annulé par l'utilisateur" })
+      live.end()
+      return json({ cancelled: true, message: "Traitement annulé par l'utilisateur" })
+    }
     cvs = [CV]
     useAnalyseStore.getState().reset()
     useAnswersStore.setState({ byAnalyse: {} })
@@ -298,5 +335,58 @@ describe("Analyser", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Retour aux résultats" }))
     await waitFor(() => expect(document.querySelector("[data-open-chat]")).toHaveFocus())
+  })
+
+  const stopButton = () => screen.findByRole("button", { name: "Arrêter l'analyse" })
+  const cancelledToast = () =>
+    expect(toast.info).toHaveBeenCalledWith(
+      "Traitement annulé par l'utilisateur",
+      expect.objectContaining({ id: "analyse-cancelled" }),
+    )
+
+  it("stops a running analysis from the keyboard, keeps the CV and the offer, and can start again", async () => {
+    answers = [LIVE, SUCCESS]
+    await fillAndLaunch()
+
+    // The new screen takes the focus on its title, one frame later.
+    const title = screen.getByRole("heading", { name: "On compare votre CV à l'offre" })
+    await waitFor(() => expect(title).toHaveFocus())
+    await userEvent.tab()
+    expect(await stopButton()).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+
+    expect(await screen.findByRole("textbox", { name: "L'offre" })).toHaveValue(OFFER)
+    expect(stopped).toEqual([sent[0]?.get("analyse_id")])
+    cancelledToast()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+
+    await launch()
+    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(sent[1]?.get("analyse_id")).not.toBe(sent[0]?.get("analyse_id"))
+  })
+
+  it("cuts the connection when the server cannot be asked to stop", async () => {
+    answers = [LIVE]
+    stopAnswer = () => json({ error: { code: "INTERNAL_ERROR", message: "x", context: {} } }, 500)
+    await fillAndLaunch()
+
+    await userEvent.click(await stopButton())
+
+    expect(await screen.findByRole("textbox", { name: "L'offre" })).toHaveValue(OFFER)
+    cancelledToast()
+  })
+
+  it("shows the result when it is too late to stop", async () => {
+    answers = [LIVE]
+    stopAnswer = () => json({ cancelled: false, message: null })
+    await fillAndLaunch()
+
+    await userEvent.click(await stopButton())
+    await waitFor(async () => expect(await stopButton()).toBeEnabled())
+    SUCCESS.forEach(live.push)
+    live.end()
+
+    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(toast.info).not.toHaveBeenCalled()
   })
 })

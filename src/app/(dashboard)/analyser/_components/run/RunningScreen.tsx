@@ -1,10 +1,12 @@
 "use client"
 
-import { Check } from "lucide-react"
+import { Check, Square } from "lucide-react"
 import { Badge } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { MeterBar } from "@/components/ui/meter-bar"
 import { useAnalyseStore, type AnalyseRun } from "@/store/analyse.store"
+import { useStopAnalysis } from "../../_hooks/useStopAnalysis"
 import { STEPS, stepAfter } from "../../_lib/analyse-steps"
 import { labelWords } from "../../_lib/offer-words"
 import { ScreenTitle } from "../ScreenTitle"
@@ -13,6 +15,7 @@ import { StepList } from "./StepList"
 export function RunningScreen({ run }: { run: AnalyseRun }) {
   const offer = useAnalyseStore((state) => state.draft.jobDescription)
   const step = stepAfter(run.step)
+  const stop = useStopAnalysis()
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
@@ -36,6 +39,10 @@ export function RunningScreen({ run }: { run: AnalyseRun }) {
           ))}
         </div>
       </Card>
+      <Button variant="outline" className="self-center" loading={run.isStopping} onClick={stop}>
+        {!run.isStopping && <Square aria-hidden="true" />}
+        Arrêter l&apos;analyse
+      </Button>
     </div>
   )
 }

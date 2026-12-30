@@ -5,6 +5,8 @@ export interface ChatMessageItem {
   timestamp: string
   /** What the model thought before answering, when it sends it. */
   reasoning?: string
+  /** The user stopped the answer: what was received of it, or the question when nothing was. */
+  isCancelled?: boolean
 }
 
 /**

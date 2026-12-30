@@ -34,8 +34,15 @@ export interface AnalysedCandidature {
 }
 
 export interface AnalyseRun {
-  /** Told apart from a later one: its stream goes on when the user opens something else. */
-  id: number
+  /**
+   * The id the analysis takes, chosen here to stop it. It also tells the run
+   * apart from a later one: its stream goes on when the user opens something else.
+   */
+  id: string
+  /** Cuts the stream when the server cannot be asked to stop. */
+  controller: AbortController
+  /** Asked to stop, and not stopped yet. */
+  isStopping: boolean
   /** The last step the server is done with. */
   step: AnalyseStep | null
   progress: number
@@ -94,10 +101,13 @@ interface AnalyseStore extends AnalyseState {
   setDraft: (draft: AnalyseDraft) => void
   setStep: (step: AnalyseFormStep) => void
   /** Returns the id of the run. */
-  start: () => number
+  start: () => string
   advance: (step: AnalyseStep, progress: number, found?: string[]) => void
   receive: (result: SSEResultEvent) => void
   finish: (analyseId: string) => void
+  setStopping: (isStopping: boolean) => void
+  /** The run was stopped: back to the form with the same CV and offer. */
+  cancel: () => void
   fail: (failure: AnalyseFailure) => void
   rejectCv: (message: string) => void
   markSaved: () => void
@@ -123,8 +133,6 @@ const INITIAL: AnalyseState = {
   analyse: null,
   isSaved: false,
 }
-
-let runs = 0
 
 const isBusy = ({ phase }: AnalyseState) => phase === "running" || phase === "failed"
 
@@ -178,10 +186,11 @@ export const useAnalyseStore = create<AnalyseStore>((set, get) => {
 
     start: () => {
       forgetConversation()
-      const id = ++runs
+      const id = crypto.randomUUID()
+      const controller = new AbortController()
       set({
         phase: "running",
-        run: { id, step: null, progress: 0, found: [], result: null },
+        run: { id, controller, isStopping: false, step: null, progress: 0, found: [], result: null },
         failure: null,
         rejectedCv: null,
         analyse: null,
@@ -212,6 +221,10 @@ export const useAnalyseStore = create<AnalyseStore>((set, get) => {
           },
         }
       }),
+
+    setStopping: (isStopping) => set(({ run }) => (run ? { run: { ...run, isStopping } } : {})),
+
+    cancel: () => set({ phase: "form", step: "offer", run: null }),
 
     fail: (failure) => set({ phase: "failed", failure, run: null }),
 

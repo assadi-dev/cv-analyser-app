@@ -15,11 +15,12 @@ export const POST = async (req: NextRequest) => {
             return NextResponse.json({ error: "Invalid request body", details: parsedBody.error.issues }, { status: 400 });
         }
 
-        const { job_description, cv_id, candidature_id } = parsedBody.data
+        const { job_description, cv_id, candidature_id, analyse_id } = parsedBody.data
         const formData = new FormData();
         formData.append("job_description", job_description);
         formData.append("cv_id", cv_id);
         if (candidature_id) formData.append("candidature_id", candidature_id);
+        if (analyse_id) formData.append("analyse_id", analyse_id);
 
         const res = await withApiSession(req.headers, (options) =>
             apiExternal.multipart(`/api/v1/analyses/stream`, formData, options),
