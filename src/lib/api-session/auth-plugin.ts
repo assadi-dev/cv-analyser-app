@@ -108,6 +108,7 @@ const signUpBody = z.object({
   password: z.string(),
   firstName: z.string(),
   lastName: z.string(),
+  professionalTitle: z.string().optional(),
 })
 
 const signInBody = z.object({ email: z.string(), password: z.string(), rememberMe: z.boolean() })
@@ -162,9 +163,9 @@ const endpoints = {
     "/sign-up/api",
     { method: "POST", body: signUpBody, use: [formCsrfMiddleware], requireHeaders: true },
     async (ctx) => {
-      const { email, password, firstName, lastName } = ctx.body
+      const { email, password, firstName, lastName, professionalTitle } = ctx.body
       const tokens = await registerAccount(
-        { email, password, first_name: firstName, last_name: lastName },
+        { email, password, first_name: firstName, last_name: lastName, professional_title: professionalTitle || undefined },
         visitorAddress(ctx),
       ).catch(toAuthError)
       return openWebSession(ctx, tokens, {

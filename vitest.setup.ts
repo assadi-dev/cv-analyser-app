@@ -26,3 +26,12 @@ if (typeof window !== "undefined" && !window.localStorage) {
   }
   Object.defineProperty(window, "localStorage", { value: storage, configurable: true })
 }
+
+// jsdom lays nothing out and has no ResizeObserver: there is never a new size to report.
+if (typeof window !== "undefined" && !window.ResizeObserver) {
+  window.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}

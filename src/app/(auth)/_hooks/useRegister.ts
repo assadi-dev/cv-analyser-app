@@ -22,7 +22,7 @@ export function useRegister() {
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { firstName: "", lastName: "", email: "", password: "", acceptTerms: false },
+    defaultValues: { firstName: "", lastName: "", professionalTitle: "", email: "", password: "", acceptTerms: false },
   })
 
   useEffect(() => {
@@ -32,8 +32,8 @@ export function useRegister() {
   const onSubmit = form.handleSubmit(async (values) => {
     setRefusal(null)
     try {
-      const { email, password, firstName, lastName } = values
-      const { error } = await signUp.api({ email, password, firstName, lastName })
+      const { email, password, firstName, lastName, professionalTitle } = values
+      const { error } = await signUp.api({ email, password, firstName, lastName, professionalTitle })
       if (error) throw error
       setIsLeaving(true)
       router.replace(WELCOME_PATH)
