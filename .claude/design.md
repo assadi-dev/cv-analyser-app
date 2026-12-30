@@ -10,6 +10,18 @@ Ce document décrit le design livré par la refonte de décembre 2026. Le code f
 - Icônes Lucide, coches rondes.
 - Pas de 3D, de pâte à modeler, d'expérience à gagner ni de décor illustré : ces pistes ont été écartées.
 
+## Logo
+
+Deux triangles arrondis qui se touchent et se lisent comme un M, avec la tranche violet foncé des boutons. La forme est écrite dans `src/lib/logo.ts`. Après un changement, redessiner les fichiers : `node scripts/logo.mjs`.
+
+| Besoin | Fichier |
+|---|---|
+| Dans l'interface, avec le nom | `layout/Logo` (le symbole seul : `layout/LogoMark`) |
+| Fond clair, transparent | `public/logo/logo.svg` et `.png` |
+| Fond sombre ou violet, transparent | `public/logo/logo-clair.svg` et `.png` |
+| Onglet, application installée | `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `public/icons/` |
+| Lien partagé | `src/app/opengraph-image.tsx`, avec les polices de `src/assets/fonts` |
+
 ## Couleurs
 
 Source : `:root` et `@theme` dans `src/app/globals.css`. Une teinte se change là, une seule fois. Dans les composants, utiliser les noms Tailwind, jamais un code hexadécimal.
