@@ -25,7 +25,7 @@ export function ChatCvLine({ children, text, demand, onAdded }: ChatCvLineProps)
   return (
     <div className="mt-3">
       <div className="group/line relative">
-        <blockquote className="rounded-lg border bg-card p-3 pr-13 font-bold text-card-foreground">{children}</blockquote>
+        <blockquote className="rounded-lg border bg-card p-3 pr-12 font-bold text-card-foreground">{children}</blockquote>
         {/* Nothing to hover with a finger: it stays in sight there. */}
         <Button
           ref={copyRef}
@@ -33,7 +33,7 @@ export function ChatCvLine({ children, text, demand, onAdded }: ChatCvLineProps)
           size="icon-xs"
           aria-label={isCopied ? "Copié" : "Copier la ligne"}
           className={cn(
-            "absolute top-2 right-2 opacity-0 transition-[translate,box-shadow,background-color,opacity] group-hover/line:opacity-100 focus-visible:opacity-100 doigt:opacity-100",
+            "absolute top-2 right-2 size-7 rounded-[9px] border-0 opacity-0 transition-[background-color,opacity] [--tranche:0px] [&_svg:not([class*='size-'])]:size-3.5 group-hover/line:opacity-100 focus-visible:opacity-100 doigt:opacity-100",
             isCopied && "opacity-100",
           )}
           onClick={() => void copy(text)}

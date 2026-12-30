@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T23:55:22Z'
-updated_date: '2026-12-29T23:57:01Z'
+updated_date: '2026-12-30T00:09:49Z'
 labels:
   - front
 dependencies: []
@@ -37,6 +37,14 @@ Sous chaque ligne de CV proposée par le chat, le bouton « Copier la ligne » p
 2. Ne rendre la rangée du dessous que si elle a un bouton ou une étiquette
 3. Lancer les tests du chat, le lint, le typage et vérifier le rendu dans le navigateur
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Retour après essai : bouton réduit (28 px, la zone tactile reste élargie) et à plat, sans relief.
+
+Contour retiré : il ne reste que l'icône, avec le fond au survol.
+<!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
