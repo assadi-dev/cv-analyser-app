@@ -3,10 +3,11 @@ id: TASK-58
 title: >-
   Analyse : signaler dans la barre de navigation le traitement en cours quand on
   change de page
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T00:16:20Z'
-updated_date: '2026-12-30T00:36:14Z'
+updated_date: '2026-12-30T20:22:30Z'
 labels:
   - front
 dependencies: []
@@ -55,4 +56,8 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 30/12/2026 : TASK-57 fera continuer l'analyse quand la page est fermée. Le critère #5 (analyse annoncée comme interrompue après rechargement) vaut tant que TASK-57 n'est pas faite ; il sera à revoir avec elle.
 
 30/12/2026 : choix revu sur TASK-57, fermer ou recharger la page interrompt toujours l'analyse. Le critère #5 reste valable ; la note précédente ne s'applique plus.
+
+30/12/2026 : maquette proposée dans le canevas « MatchCV, refonte », écrans S75 à S83. En attente de validation avant de coder.
+
+30/12/2026 : maquette validée. L'indicateur prend la place du logo et du nom pendant l'analyse, sur ordinateur comme sur mobile ; le logo revient une fois le résultat, l'échec ou l'interruption consulté.
 <!-- SECTION:NOTES:END -->
