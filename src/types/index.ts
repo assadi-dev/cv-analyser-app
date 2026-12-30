@@ -243,7 +243,13 @@ export interface ChatMessageSSEStepEvent {
   complete?: boolean
 }
 
-export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent
+/** The user stopped the analysis: it is the last event. */
+export interface SSECancelledEvent {
+  type: "cancelled"
+  message: string
+}
+
+export type SSEEvent = SSEProgressEvent | SSEResultEvent | SSEErrorEvent | SSEDoneEvent | SSECancelledEvent
 
 // ─── API responses ───────────────────────────────────────────────────────────
 

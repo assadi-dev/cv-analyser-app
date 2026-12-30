@@ -36,3 +36,9 @@ export interface ChatContextApiResponse {
   /** null when the size of the window is unknown. */
   usage_percent: number | null
 }
+
+/** `cancelled` is false when it is too late: the result is kept. */
+export interface AnalyseStopApiResponse {
+  cancelled: boolean
+  message: string | null
+}

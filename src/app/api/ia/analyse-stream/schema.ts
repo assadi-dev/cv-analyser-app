@@ -7,6 +7,8 @@ export const analyseStreamSchema = z.object({
     // Present when the analysis is launched from a candidature: the API then
     // records it on that candidature. Absent for a standalone analysis.
     candidature_id: z.string().uuid().optional(),
+    // The id the analysis takes, chosen by the page to stop it.
+    analyse_id: z.string().uuid().optional(),
 })
 
 
@@ -15,6 +17,7 @@ export const analyseStreamDecoder = {
         job_description: inputs.get("job_description"),
         cv_id: inputs.get("cv_id") ?? undefined,
         candidature_id: inputs.get("candidature_id") ?? undefined,
+        analyse_id: inputs.get("analyse_id") ?? undefined,
     }),
 
 }
