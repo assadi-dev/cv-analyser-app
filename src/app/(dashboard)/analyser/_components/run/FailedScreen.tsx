@@ -10,6 +10,7 @@ import { useRunAnalysis } from "../../_hooks/useRunAnalysis"
 import { describeFailure } from "../../_lib/analyse-failure"
 import { stepAfter } from "../../_lib/analyse-steps"
 import { ScreenTitle } from "../ScreenTitle"
+import { OTHER_RUN_NOTICE_ID, OtherRunNotice } from "./OtherRunNotice"
 import { StepList } from "./StepList"
 
 const SETTINGS = {
@@ -19,13 +20,21 @@ const SETTINGS = {
 
 export function FailedScreen({ failure }: { failure: AnalyseFailure }) {
   const edit = useAnalyseStore((state) => state.edit)
+  const isWaiting = useAnalyseStore(({ aside }) => Boolean(aside?.run))
   const run = useRunAnalysis()
   const { title, text, wayOut } = describeFailure(failure)
   const settings = wayOut === "key" || wayOut === "settings" ? SETTINGS[wayOut] : null
 
   // The one that gets out of it comes first, and is the only one in full colour.
   const relaunch = (
-    <Button key="relaunch" size="lg" variant={wayOut === "retry" ? "primary" : "outline"} onClick={() => void run()}>
+    <Button
+      key="relaunch"
+      size="lg"
+      variant={wayOut === "retry" ? "primary" : "outline"}
+      disabled={isWaiting}
+      aria-describedby={isWaiting ? OTHER_RUN_NOTICE_ID : undefined}
+      onClick={() => void run()}
+    >
       <RotateCcw aria-hidden="true" />
       Relancer l&apos;analyse
     </Button>
@@ -52,6 +61,7 @@ export function FailedScreen({ failure }: { failure: AnalyseFailure }) {
         </div>
         <StepList step={failure.step ?? stepAfter(null)} isStopped />
         <div className="-mx-4 -mb-4 flex flex-wrap gap-3 border-t bg-muted/50 p-4 pb-5 max-sm:*:w-full">
+          {isWaiting && <OtherRunNotice />}
           {settings ? (
             <>
               <Link href="/parametres?section=ai" className={buttonVariants({ size: "lg" })}>

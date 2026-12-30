@@ -3,6 +3,7 @@
 import { BriefcaseBusiness, Info } from "lucide-react"
 import { useAnalyseStore, type MissingTarget } from "@/store/analyse.store"
 import { AnalyseForm } from "./forms/AnalyseForm"
+import { LostRunNotice } from "./run/LostRunNotice"
 import { ScreenTitle } from "./ScreenTitle"
 
 const MISSING: Record<MissingTarget, string> = {
@@ -13,6 +14,7 @@ const MISSING: Record<MissingTarget, string> = {
 export function PrepareScreen() {
   const candidature = useAnalyseStore((state) => state.candidature)
   const missing = useAnalyseStore((state) => state.missing)
+  const lost = useAnalyseStore((state) => state.lost)
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
@@ -33,6 +35,7 @@ export function PrepareScreen() {
           {MISSING[missing]}
         </p>
       )}
+      {lost && <LostRunNotice lost={lost} />}
       <AnalyseForm />
     </div>
   )

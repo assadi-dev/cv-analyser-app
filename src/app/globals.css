@@ -63,6 +63,8 @@
   --relief-doux: #C4B5FD;
   --relief-danger: #FCA5A5;
   --contour-danger: #FECACA;
+  --relief-warning: #F5CB5C;
+  --contour-warning: #FBDD83;
 
   --fond-page: linear-gradient(180deg, #F8F7FF 0%, #EFEBFF 55%, #E3E9FF 100%);
   /* Monte derrière la page avec la progression : WarmBackground */
@@ -71,6 +73,7 @@
 
 @theme inline {
   --animate-dictation-wave: dictation-wave 1s ease-in-out infinite;
+  --animate-bolt: bolt 1.6s ease-in-out infinite;
 
   /* Variables posées sur <html> par next/font (src/app/fonts.ts). */
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
@@ -267,5 +270,15 @@
 
   50% {
     transform: scaleY(1);
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * The bolt of a running analysis, in the top bar: ProgressRing.
+ * ----------------------------------------------------------------------- */
+@keyframes bolt {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
   }
 }

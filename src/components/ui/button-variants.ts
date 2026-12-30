@@ -12,6 +12,8 @@ export const buttonVariants = cva(
         ghost: "border-2 border-contour bg-card text-accent-foreground [--relief:var(--relief-doux)] hover:bg-muted",
         danger:
           "border-2 border-(--contour-danger) bg-danger-light text-danger-text [--relief:var(--relief-danger)] hover:bg-(--contour-danger)",
+        warning:
+          "border-2 border-(--contour-warning) bg-warning-light text-warning-text [--relief:var(--relief-warning)] hover:bg-(--contour-warning)",
       },
       // `doigt:` = phone, tablet or touch screen: nothing under 44px there.
       size: {

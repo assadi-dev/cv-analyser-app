@@ -18,6 +18,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Connexion, inscription | **Validé** | S31 à S36 |
 | Chargement, erreurs, premier jour | **Validé** | S37 à S58 |
 | Fenêtre d'accueil, service d'IA à compléter | **Validé** | S67 à S74 |
+| Suivi de l'analyse dans la barre | **Validé** | S75 à S83 |
 | Service d'IA personnalisé | **Validé** | S63, S25 et S30 |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire. Les écrans S59 à S62, S65 et S66 montrent la page « Première connexion », remplacée le 28 décembre 2026 par la fenêtre d'accueil.
@@ -208,6 +209,21 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 - L'avatar de l'utilisateur connecté (photo Google, sinon initiales) est dans la barre : à gauche du bouton du menu sous 1 024 px, tout à droite au-delà. Il ouvre un menu avec le nom, l'adresse et « Se déconnecter ».
 - Dans le code : `AppShell` (barre et contenu), `PageHeader` (titre de page), `PageMessage` (page vide ou en erreur), dans `src/components/layout`. C'est la page qui défile, plus une zone à l'intérieur.
 - Une seule page d'erreur, `src/app/error.tsx`. En ajouter une dans `(dashboard)` casse l'hydratation d'environ un chargement sur dix sans cache (Next 16.1.6).
+
+**Suivi de l'analyse** (écrans S75 à S83, validés le 30 décembre 2026, TASK-58). Pendant une analyse, un indicateur prend la place du logo et du nom, sur toutes les pages. Le logo revient une fois la fin consultée.
+
+| État | Aspect | Le clic mène |
+|---|---|---|
+| En cours | Blanc, sans relief, anneau et pourcentage | à l'analyse en cours |
+| Résultat prêt | Violet en relief | au résultat |
+| Échec | Ambre en relief | à l'écran qui en donne la cause |
+| Interrompue, après un rechargement ou une fermeture de la page | Ambre en relief | au formulaire, avec une explication |
+
+- Sur ordinateur, l'indicateur a la même largeur dans tous ses états : les liens ne bougent pas de l'un à l'autre. Sous 380 px, son texte raccourcit.
+- Aucun message en bas de l'écran quand l'analyse se termine sur une autre page.
+- Une seule analyse à la fois. On peut préparer une autre offre pendant ce temps, mais pas la lancer.
+- Après une interruption, le CV reste choisi et l'offre est à recoller. Elle revient d'elle-même si l'analyse partait d'une candidature.
+- Le navigateur ne garde que des identifiants, l'état et un code d'erreur, effacés à la déconnexion.
 
 ## Pages
 
@@ -486,6 +502,7 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 | Analyser et chat | TASK-8, formulaire en deux étapes dans TASK-11 |
 | Paramètres | TASK-9 |
 | Fenêtre d'accueil, bandeau | TASK-32 |
+| Suivi de l'analyse dans la barre | TASK-58 |
 | Chargement, erreurs, premier jour | TASK-5 à TASK-9, selon la page. TASK-4 pour les pages introuvable et en erreur |
 
 ## Limites de la maquette

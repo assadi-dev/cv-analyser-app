@@ -4,9 +4,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useScrolled } from "@/hooks/useScrolled"
 import { cn } from "@/lib/utils"
-import { Logo } from "./Logo"
 import { MobileNav } from "./MobileNav"
 import { NAV_ITEMS, isCurrentPage } from "./nav-items"
+import { NavBrand } from "./NavBrand"
 import { UserMenu, type ShellUser } from "./UserMenu"
 
 /** The bar at the top of every page. It stays in view, and gets a background once the page scrolls under it. */
@@ -22,7 +22,7 @@ export function MainNav({ user }: { user?: ShellUser }) {
         !scrolled && "before:-translate-y-[calc(100%+2px)]"
       )}
     >
-      <Logo className={cn("origin-left transition-transform duration-320 ease-out", scrolled && "scale-94")} />
+      <NavBrand scrolled={scrolled} />
       <nav aria-label="Navigation principale" className="hidden lg:block">
         <ul className="flex gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => (

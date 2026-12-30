@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:16:20Z'
-updated_date: '2026-12-30T20:22:30Z'
+updated_date: '2026-12-30T20:38:54Z'
 labels:
   - front
 dependencies: []
@@ -40,15 +40,26 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pendant une analyse, toute page connectée le montre dans la barre de navigation, sur ordinateur comme sur mobile sans ouvrir le menu
-- [ ] #2 Activer cet indicateur ramène à l'analyse en cours
-- [ ] #3 Ouvrir une candidature ou une autre analyse ne fait pas perdre celle en cours, et aucune deuxième ne peut être lancée avant sa fin
-- [ ] #4 Quand elle se termine hors de vue, l'indicateur dit si le résultat est prêt ou si elle a échoué, jusqu'à ce que l'utilisateur le consulte
-- [ ] #5 Après un rechargement ou une fermeture d'onglet, l'indicateur ne la dit pas en cours : il annonce qu'elle a été interrompue
-- [ ] #6 Ce qui est gardé en localStorage ne contient aucun texte du CV ni de l'offre et s'efface à la déconnexion
-- [ ] #7 L'indicateur est annoncé aux lecteurs d'écran et son animation s'arrête quand les animations réduites sont demandées
-- [ ] #8 Des tests couvrent le changement de page, la réussite, l'échec et le rechargement
+- [x] #1 Pendant une analyse, toute page connectée le montre dans la barre de navigation, sur ordinateur comme sur mobile sans ouvrir le menu
+- [x] #2 Activer cet indicateur ramène à l'analyse en cours
+- [x] #3 Ouvrir une candidature ou une autre analyse ne fait pas perdre celle en cours, et aucune deuxième ne peut être lancée avant sa fin
+- [x] #4 Quand elle se termine hors de vue, l'indicateur dit si le résultat est prêt ou si elle a échoué, jusqu'à ce que l'utilisateur le consulte
+- [x] #5 Après un rechargement ou une fermeture d'onglet, l'indicateur ne la dit pas en cours : il annonce qu'elle a été interrompue
+- [x] #6 Ce qui est gardé en localStorage ne contient aucun texte du CV ni de l'offre et s'efface à la déconnexion
+- [x] #7 L'indicateur est annoncé aux lecteurs d'écran et son animation s'arrête quand les animations réduites sont demandées
+- [x] #8 Des tests couvrent le changement de page, la réussite, l'échec et le rechargement
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. analyse.store : garder de côté l'analyse en cours quand une autre candidature s'ouvre, la retrouver à son retour, et adresser chaque étape du flux à la bonne analyse par son id.
+2. Store dédié analysisTracker.store, en localStorage : id de l'analyse, état, id de la candidature et du CV, code d'échec. Aucun texte. Une analyse en cours au rechargement devient interrompue, sauf si un autre onglet la fait tourner (Web Locks).
+3. Barre de navigation : l'indicateur remplace le logo, quatre états, annonce aux lecteurs d'écran.
+4. Page Analyser : lancement bloqué tant qu'une autre analyse tourne, message après une interruption, état effacé une fois consulté.
+5. Effacement à la déconnexion, y compris quand la session expire.
+6. Tests : changement de page, réussite, échec, rechargement, deuxième analyse, déconnexion. Puis essai dans le navigateur, sur ordinateur et mobile.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -60,4 +71,8 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 30/12/2026 : maquette proposée dans le canevas « MatchCV, refonte », écrans S75 à S83. En attente de validation avant de coder.
 
 30/12/2026 : maquette validée. L'indicateur prend la place du logo et du nom pendant l'analyse, sur ordinateur comme sur mobile ; le logo revient une fois le résultat, l'échec ou l'interruption consulté.
+
+30/12/2026 : codé et vérifié. 726 tests passent, dont 23 nouveaux. Essai dans Chrome sur une copie de l'app avec une API simulée : changement de page, résultat, échec, rechargement, deuxième onglet, déconnexion, de 320 à 1440 px. Trouvé pendant l'essai et corrigé : au rechargement, le navigateur coupe le flux avant que la page parte, ce qui passait pour un échec déjà consulté. Corrigé aussi : après le résultat d'une candidature, le lien Analyser rouvrait cette candidature.
+
+Reste à vérifier : un vrai lecteur d'écran, un vrai téléphone, une analyse réelle, Firefox et Safari. Limite connue : une analyse interrompue peut être annoncée une seconde fois dans un autre onglet resté ouvert.
 <!-- SECTION:NOTES:END -->
