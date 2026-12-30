@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-30T00:24:46Z'
+updated_date: '2026-12-30T00:36:14Z'
 id: decision-28
 title: 'Notifications push : la fin d''une analyse, réussie ou en erreur'
 date: '2026-12-30T00:07:12Z'
@@ -14,14 +14,14 @@ TASK-57 ajoute des notifications push, désactivées par défaut. Trois événem
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
-Le 30/12/2026, le responsable du projet retient la fin d'une analyse, réussie ou en erreur. La relance d'une candidature et le rappel d'objectif ne sont pas retenus pour cette version.
+Le 30/12/2026, le responsable du projet retient la fin d'une analyse : réussie, en erreur ou interrompue. La relance d'une candidature et le rappel d'objectif ne sont pas retenus pour cette version.
 
-La notification part quand la page d'analyse n'est pas à l'écran ou n'a pas le focus. Fermer la page n'arrête pas l'analyse.
+La réussite et l'erreur sont notifiées quand la page d'analyse n'est pas à l'écran ou n'a pas le focus. Fermer l'onglet, recharger la page ou fermer le navigateur interrompt l'analyse, comme avant, et cette interruption est notifiée. Un arrêt demandé par l'utilisateur ne l'est pas.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-Aucune planification côté serveur n'est nécessaire. En revanche, fermer la page annule aujourd'hui l'analyse : pour prévenir page fermée, elle doit continuer sur le serveur jusqu'à son terme, et consomme alors la clé d'IA de l'utilisateur même après fermeture.
+Aucune planification côté serveur ni analyse poursuivie en arrière-plan n'est nécessaire, et une page fermée ne consomme plus la clé d'IA de l'utilisateur. La notification d'interruption part de l'API, qui voit la connexion coupée ; une coupure du réseau la déclenche aussi.
 <!-- SECTION:CONSEQUENCES:END -->
 

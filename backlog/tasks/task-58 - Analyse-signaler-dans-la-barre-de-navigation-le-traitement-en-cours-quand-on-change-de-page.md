@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T00:16:20Z'
-updated_date: '2026-12-30T00:24:46Z'
+updated_date: '2026-12-30T00:36:14Z'
 labels:
   - front
 dependencies: []
@@ -53,4 +53,6 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 
 <!-- SECTION:NOTES:BEGIN -->
 30/12/2026 : TASK-57 fera continuer l'analyse quand la page est fermée. Le critère #5 (analyse annoncée comme interrompue après rechargement) vaut tant que TASK-57 n'est pas faite ; il sera à revoir avec elle.
+
+30/12/2026 : choix revu sur TASK-57, fermer ou recharger la page interrompt toujours l'analyse. Le critère #5 reste valable ; la note précédente ne s'applique plus.
 <!-- SECTION:NOTES:END -->
