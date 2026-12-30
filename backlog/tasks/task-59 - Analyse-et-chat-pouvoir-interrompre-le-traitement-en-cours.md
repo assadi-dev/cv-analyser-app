@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:19:29Z'
-updated_date: '2026-12-30T18:35:47Z'
+updated_date: '2026-12-30T18:55:55Z'
 labels:
   - front
   - api
@@ -67,4 +67,7 @@ Validé le 30/12/2026, en deux étapes : l'analyse, puis le chat après validati
 30/12/2026, étape 1 (analyse) codée, en attente de validation : UUID de l'application utilisé comme id, colonne status, route d'arrêt, bouton « Arrêter l'analyse ». Tests API et application ajoutés. Essai de bout en bout avec un service d'IA qui ne répond pas : l'arrêt au clavier coupe l'appel en une seconde, et l'analyse passe en canceled ; un rechargement de la page aussi. Étape 2 (chat) non commencée, critères non cochés.
 
 30/12/2026, demandé après l'étape 1 : la trace, l'étape en cours et l'appel au modèle finissent en canceled (interrupted reste pour une connexion perdue). Vérifié par les tests avec un exportateur en mémoire. Le chat suivra avec l'étape 2.
+
+Étape 2 (chat) faite : « Arrêter » remplace « Envoyer » pendant la réponse ; le texte déjà reçu reste, marqué « Traitement annulé par l'utilisateur » (colonne is_cancelled sur les messages), aussi après rechargement ; « Réessayer » repose la question. La page choisit l'id de la réponse (message_id), visé par POST /chat/messages/{id}/stop.
+Vérifié : tests API (897) et front (703). Dans le navigateur, sur une copie isolée avec un faux service d'IA : arrêt au clavier avec du texte reçu puis avant le premier mot sur écran étroit émulé, appel à l'IA raccroché dans les deux cas, messages enregistrés comme attendu, Réessayer sans doublon. Pas testé sur un vrai téléphone.
 <!-- SECTION:NOTES:END -->
