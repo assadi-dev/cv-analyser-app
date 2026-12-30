@@ -4,6 +4,7 @@ title: 'Analyse et chat : pouvoir interrompre le traitement en cours'
 status: To Do
 assignee: []
 created_date: '2026-12-30T00:19:29Z'
+updated_date: '2026-12-30T00:24:46Z'
 labels:
   - front
   - api
@@ -19,16 +20,16 @@ ordinal: 51100
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Demande du 30/12/2026, prioritaire : pouvoir interrompre une analyse en cours et une réponse du chat. Indication donnée avec la demande : fermer la page annule l'analyse.
+Demande du 30/12/2026, prioritaire : pouvoir interrompre une analyse en cours et une réponse du chat.
 
 Constaté dans le code le 30/12/2026 :
 - L'écran d'analyse en cours n'a pas de bouton d'arrêt, et sa demande n'est pas annulable depuis l'application.
 - Le chat n'annule une réponse que lorsqu'on en envoie une autre ou qu'on quitte le chat : aucun bouton ne l'arrête.
-- Côté API, une connexion coupée annule déjà l'analyse, et garde le début d'une réponse du chat en la marquant incomplète.
+- Côté API, une connexion coupée annule aujourd'hui l'analyse, et garde le début d'une réponse du chat en la marquant incomplète.
 
 L'intérêt pour l'utilisateur : ne pas attendre un modèle lent ou bloqué, ni laisser sa clé d'IA se consommer pour un résultat dont il ne veut plus.
 
-À trancher : TASK-57 prévoit qu'une analyse continue page fermée quand les notifications sont activées, ce qui contredit l'indication ci-dessus.
+TASK-57 fera continuer l'analyse quand la page est fermée : l'arrêt doit donc être une demande explicite à l'API, et pas seulement la coupure de la connexion.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T00:03:55Z'
-updated_date: '2026-12-30T00:19:30Z'
+updated_date: '2026-12-30T00:24:46Z'
 labels:
   - front
   - api
@@ -27,9 +27,11 @@ ordinal: 49100
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Demande du 30/12/2026 : un système de notifications push, désactivé tant que l'utilisateur ne l'active pas, avec un réglage dans le menu de l'avatar (UserMenu) et dans les Paramètres. Il prévient de la fin d'une analyse, réussie ou en erreur (decision-28).
 
+Précisé le 30/12/2026 : fermer la page n'arrête pas l'analyse, et la notification part quand la page d'analyse n'est pas à l'écran ou n'a pas le focus. Une analyse s'arrête par le bouton prévu dans TASK-59.
+
 Constaté le 30/12/2026 :
 - Aucun service worker ni manifeste d'application n'existe.
-- Fermer la page pendant une analyse annule celle-ci dans l'API (analyses.py) : pour prévenir page fermée, elle doit continuer côté serveur.
+- Fermer la page pendant une analyse annule aujourd'hui celle-ci dans l'API (analyses.py) : elle doit continuer côté serveur.
 - Sur iPhone et iPad, les notifications du web ne marchent que pour un site ajouté à l'écran d'accueil (iOS 16.4 ou plus), ce qui demande un manifeste.
 - Les envois passent par le service de notification du navigateur (Google, Apple, Mozilla) : la page de confidentialité est à compléter.
 <!-- SECTION:DESCRIPTION:END -->
@@ -44,13 +46,15 @@ Constaté le 30/12/2026 :
 - [ ] #6 Désactiver, se déconnecter ou supprimer le compte arrête les envois vers l'appareil
 - [ ] #7 La page de confidentialité décrit ce qui est gardé et par où passent les envois avant la mise en production
 - [ ] #8 Des tests couvrent l'activation, le refus et l'envoi, sans service réel
-- [ ] #9 Notifications activées, une analyse se termine et s'enregistre même si la page est fermée, et son résultat se retrouve à la réouverture
-- [ ] #10 La fin d'une analyse, réussie ou en erreur, arrive en notification quand la page est fermée ou hors de vue, et pas quand l'utilisateur la regarde
-- [ ] #11 Un clic sur la notification ouvre le résultat, ou en cas d'erreur la page d'analyse avec la cause et la possibilité de relancer
+- [ ] #9 Un clic sur la notification ouvre le résultat, ou en cas d'erreur la page d'analyse avec la cause et la possibilité de relancer
+- [ ] #10 Fermer ou recharger la page n'arrête pas l'analyse : elle va à son terme, s'enregistre, et son résultat se retrouve à la réouverture
+- [ ] #11 La fin d'une analyse, réussie ou en erreur, est notifiée quand la page d'analyse n'est pas à l'écran ou n'a pas le focus (autre page, autre onglet ou application, page fermée), et pas quand l'utilisateur la regarde
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 30/12/2026 : le responsable du projet indique que fermer la page annule l'analyse (voir la tâche sur l'interruption). À confirmer avant de développer : cela contredit les critères #9 et #10, qui prévoient une notification page fermée.
+
+30/12/2026 : point tranché, fermer la page n'arrête pas l'analyse. La note précédente ne s'applique plus.
 <!-- SECTION:NOTES:END -->

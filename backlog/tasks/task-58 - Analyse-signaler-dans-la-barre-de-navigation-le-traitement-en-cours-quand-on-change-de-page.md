@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T00:16:20Z'
+updated_date: '2026-12-30T00:24:46Z'
 labels:
   - front
 dependencies: []
@@ -47,3 +48,9 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 - [ ] #7 L'indicateur est annoncé aux lecteurs d'écran et son animation s'arrête quand les animations réduites sont demandées
 - [ ] #8 Des tests couvrent le changement de page, la réussite, l'échec et le rechargement
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+30/12/2026 : TASK-57 fera continuer l'analyse quand la page est fermée. Le critère #5 (analyse annoncée comme interrompue après rechargement) vaut tant que TASK-57 n'est pas faite ; il sera à revoir avec elle.
+<!-- SECTION:NOTES:END -->
