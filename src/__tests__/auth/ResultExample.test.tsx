@@ -2,6 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ResultExample } from "@/app/(auth)/_components/ResultExample"
+import { SLOGAN_DURATION } from "@/app/(auth)/_components/RotatingSlogan"
+import { APP_SLOGANS } from "@/lib/app-name"
 
 /** Stands for the film: breaks when a test says so. */
 const film = vi.hoisted(() => ({ isBroken: false }))
@@ -26,6 +28,10 @@ function screenAllowsMotion(matches: boolean) {
 const still = () => screen.getByTestId("still-example")
 const pauseButton = () => screen.findByRole("button", { name: "Mettre l'animation en pause" })
 
+/** The slogan that can be seen. */
+const shownSlogan = () => screen.getByRole("heading", { level: 2 }).querySelector("[data-active=true]")?.textContent?.trim()
+const wait = (delay: number) => act(() => vi.advanceTimersByTimeAsync(delay))
+
 describe("ResultExample", () => {
   beforeEach(() => {
     film.isBroken = false
@@ -38,6 +44,7 @@ describe("ResultExample", () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -71,6 +78,25 @@ describe("ResultExample", () => {
     expect(await pauseButton()).toHaveFocus()
   })
 
+  it("shows the two slogans in turn, and stops them with the film", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    screenAllowsMotion(true)
+    render(<ResultExample />)
+    const pause = await pauseButton()
+    expect(screen.getByRole("complementary")).toHaveAccessibleName(APP_SLOGANS.join(" "))
+    expect(shownSlogan()).toBe(APP_SLOGANS[0])
+
+    await wait(SLOGAN_DURATION)
+    expect(shownSlogan()).toBe(APP_SLOGANS[1])
+    await wait(SLOGAN_DURATION)
+    expect(shownSlogan()).toBe(APP_SLOGANS[0])
+
+    act(() => pause.click())
+    await screen.findByRole("button", { name: "Relancer l'animation" })
+    await wait(SLOGAN_DURATION * 2)
+    expect(shownSlogan()).toBe(APP_SLOGANS[0])
+  })
+
   it("keeps the still card alone on a small screen, or when less motion is asked for", async () => {
     screenAllowsMotion(false)
     render(<ResultExample />)
@@ -79,6 +105,7 @@ describe("ResultExample", () => {
     expect(vi.mocked(window.matchMedia)).toHaveBeenCalledWith("(min-width: 64rem) and (prefers-reduced-motion: no-preference)")
     expect(still()).not.toHaveClass("opacity-0")
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(shownSlogan()).toBe(APP_SLOGANS[0])
   })
 
   it("goes back to the still card when less motion is asked for on the way", async () => {

@@ -140,6 +140,7 @@ Chercher ici avant d'en écrire un.
 ## Mouvement
 
 - Bouton : 100 ms. Menu et fiche : 240 ms. Barre du haut : 320 ms. Fond chaud : 1,2 s.
+- Page de connexion : les deux slogans se suivent, 6 s chacun, avec le bouton pause de l'exemple. Sans l'animation, le premier reste seul.
 - Le système peut demander moins de mouvement. `globals.css` coupe alors les animations CSS et `MotionProvider` celles de `motion/react`.
 - Confettis en passant une candidature à Entretien, trois salves et un son à Acceptée. Le son se coupe dans les paramètres.
 
