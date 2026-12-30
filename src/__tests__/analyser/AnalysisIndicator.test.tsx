@@ -164,7 +164,7 @@ describe("the analysis in the top bar", () => {
     expect(await indicator(/^Résultat prêt/)).toBeInTheDocument()
 
     await follow(/^Résultat prêt/)
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     await expectLogo()
     expect(toast.success).toHaveBeenCalledWith("Analyse rattachée à la candidature", expect.anything())
     expect(bar().getByRole("status")).toBeEmptyDOMElement()
@@ -185,7 +185,7 @@ describe("the analysis in the top bar", () => {
   it("gives the logo back at once when the user is there to see the end", async () => {
     await launchAlone()
     await finish()
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     await expectLogo()
   })
 
@@ -224,7 +224,7 @@ describe("the analysis in the top bar", () => {
     await userEvent.click(await launchButton())
     expect(runs[1]?.body.get("candidature_id")).toBe("cand-2")
     await finish(1)
-    await screen.findByText("2 demandes sur 4 couvertes")
+    await screen.findByText("Résultat de l'analyse")
     expect(await indicator(/^Résultat prêt/)).toHaveAttribute("href", "/analyser?candidature_id=cand-1")
   })
 

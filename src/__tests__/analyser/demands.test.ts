@@ -49,13 +49,13 @@ describe("summarizeDemands", () => {
   const summary = (answers: Parameters<typeof buildDemands>[1]) => summarizeDemands(buildDemands(analyse, answers))
 
   it.each([
-    [{}, "2 demandes sur 4 couvertes", "Encore 2 à ajouter à votre CV.", false],
-    [{ airflow: "added" }, "3 demandes sur 4 couvertes", "Plus qu'une à ajouter à votre CV.", false],
-    [{ airflow: "added", kubernetes: "added" }, "Tout est couvert", "Relancez l'analyse avec le CV corrigé pour mettre à jour le score.", true],
-    [{ airflow: "added", kubernetes: "skipped" }, "C'est tout prêt", "Relancez l'analyse avec le CV corrigé pour mettre à jour le score.", true],
-    [{ airflow: "skipped", kubernetes: "skipped" }, "C'est tout prêt", "Il ne reste rien à traiter pour cette offre.", false],
-  ] as const)("words %o", (answers, title, subtitle, isReady) => {
-    expect(summary(answers)).toMatchObject({ title, subtitle, isReady })
+    [{}, "2 demandes sur 4 couvertes", false],
+    [{ airflow: "added" }, "3 demandes sur 4 couvertes", false],
+    [{ airflow: "added", kubernetes: "added" }, "Tout est couvert", true],
+    [{ airflow: "added", kubernetes: "skipped" }, "C'est tout prêt", true],
+    [{ airflow: "skipped", kubernetes: "skipped" }, "C'est tout prêt", false],
+  ] as const)("words %o", (answers, title, isReady) => {
+    expect(summary(answers)).toMatchObject({ title, isReady })
   })
 
   it("says nothing false of an analysis without any demand", () => {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 interface ScreenTitleProps {
   title: string
-  children: ReactNode
+  children?: ReactNode
 }
 
 /** The focus comes here when the button that brought the screen is gone with the previous one. */
@@ -12,7 +12,7 @@ export function ScreenTitle({ title, children }: ScreenTitleProps) {
       <h1 data-screen-title tabIndex={-1} className="text-3xl leading-tight font-bold outline-none md:text-4xl">
         {title}
       </h1>
-      <p className="text-pretty text-muted-foreground">{children}</p>
+      {children && <p className="text-pretty text-muted-foreground">{children}</p>}
     </div>
   )
 }

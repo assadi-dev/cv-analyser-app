@@ -22,12 +22,12 @@ export function ResultsScreen({ analyse, demands, onOpenChat }: ResultsScreenPro
   const isFromCandidature = useAnalyseStore((state) => state.candidature !== null)
   const reset = useAnalyseStore((state) => state.reset)
   const edit = useAnalyseStore((state) => state.edit)
-  const { title, subtitle, isReady } = demands.summary
+  const { isReady } = demands.summary
 
   return (
     <div className="grid grid-cols-1 gap-4 *:min-w-0 lg:grid-cols-12">
       <div className="mb-1 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:col-span-12">
-        <ScreenTitle title={title}>{subtitle}</ScreenTitle>
+        <ScreenTitle title="Résultat de l'analyse" />
         <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:flex-col-reverse">
           <Button variant="outline" size="lg" onClick={reset}>Analyser une autre offre</Button>
           {!isFromCandidature && <AddToCandidatures analyse={analyse} />}

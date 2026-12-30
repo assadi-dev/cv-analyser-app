@@ -248,6 +248,7 @@ Précisions apportées en codant (TASK-8) :
 - **CV illisible** : signalé sous le champ CV, qui reçoit le focus. Le même fichier est refusé tant qu'un autre n'est pas choisi.
 - **Focus à l'ouverture du chat** : dans la question sur ordinateur, sur le titre au doigt, pour que le clavier ne couvre pas les messages.
 - **Réponse perdue** : « Réessayer » repose la même question, sans la ressaisir ni l'afficher deux fois.
+- **Titre des résultats** : « Résultat de l'analyse », sans sous-titre, à la place du décompte des demandes (demandé le 30 décembre 2026).
 - **Demandes nombreuses** : au-delà de huit demandes déjà couvertes, les autres attendent derrière « Voir les N autres ».
 
 **Formulaire en deux étapes (TASK-11, demandé après la maquette).** Il remplace la carte unique dessinée au départ.

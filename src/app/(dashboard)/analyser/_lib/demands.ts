@@ -48,7 +48,6 @@ export const isInCv = ({ state }: Demand) => state === "covered" || state === "a
 
 export interface DemandsSummary {
   title: string
-  subtitle: string
   covered: number
   left: number
   /** Nothing left to do, and the CV has changed: worth another analysis. */
@@ -66,12 +65,7 @@ export function summarizeDemands(demands: Demand[]): DemandsSummary {
   else if (covered === total) title = "Tout est couvert"
   else if (left > 0) title = `${counted(covered, "demande")} sur ${total} ${covered >= 2 ? "couvertes" : "couverte"}`
 
-  let subtitle = "Il ne reste rien à traiter pour cette offre."
-  if (left > 1) subtitle = `Encore ${left} à ajouter à votre CV.`
-  else if (left === 1) subtitle = "Plus qu'une à ajouter à votre CV."
-  else if (hasAdded) subtitle = "Relancez l'analyse avec le CV corrigé pour mettre à jour le score."
-
-  return { title, subtitle, covered, left, isReady: left === 0 && hasAdded }
+  return { title, covered, left, isReady: left === 0 && hasAdded }
 }
 
 /** The next one to deal with after this one, back to the first at the end. */
