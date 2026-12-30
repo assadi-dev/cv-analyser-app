@@ -1,9 +1,11 @@
 ---
 id: TASK-62
 title: 'Identité : logo de l''application, manifeste PWA et image OpenGraph'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T22:25:15Z'
+updated_date: '2026-12-30T23:18:50Z'
 labels:
   - front
 dependencies: []
@@ -33,12 +35,34 @@ Les couleurs actuelles sont conservées (bloc @theme de globals.css). Le nom vie
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 L'agent graphiste propose au moins trois pistes de logo et le responsable du projet en choisit une avant son intégration
-- [ ] #2 Le logo retenu existe en SVG, aux couleurs actuelles, et reste lisible à 16 px
-- [ ] #3 Le nouveau logo remplace l'ancien partout : en-têtes, navigation, favicon et icône d'onglet
-- [ ] #4 Le manifeste déclare le nom, les couleurs, l'affichage autonome, la page de démarrage et des icônes 192 et 512 px, dont une masquable
+- [x] #1 L'agent graphiste propose au moins trois pistes de logo et le responsable du projet en choisit une avant son intégration
+- [x] #2 Le logo retenu existe en SVG, aux couleurs actuelles, et reste lisible à 16 px
+- [x] #3 Le nouveau logo remplace l'ancien partout : en-têtes, navigation, favicon et icône d'onglet
+- [x] #4 Le manifeste déclare le nom, les couleurs, l'affichage autonome, la page de démarrage et des icônes 192 et 512 px, dont une masquable
 - [ ] #5 L'application s'installe depuis Chrome sur ordinateur et Android, et s'ajoute à l'écran d'accueil d'un iPhone avec sa propre icône
-- [ ] #6 Un lien partagé affiche un titre, une description et une image de 1200x630 px, au texte exact et lisible
-- [ ] #7 Le manifeste, les icônes et l'image OpenGraph sont accessibles sans être connecté
-- [ ] #8 L'adresse publique utilisée par les métadonnées vient de la configuration, pas du code
+- [x] #6 Un lien partagé affiche un titre, une description et une image de 1200x630 px, au texte exact et lisible
+- [x] #7 Le manifeste, les icônes et l'image OpenGraph sont accessibles sans être connecté
+- [x] #8 L'adresse publique utilisée par les métadonnées vient de la configuration, pas du code
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Logo : l'agent graphiste propose quatre pistes (symbole seul), rangées dans ../maquettes/logo ; le responsable du projet en choisit une.
+2. Redessiner la piste retenue en SVG aux couleurs actuelles et vérifier sa lisibilité à 16 px.
+3. Remplacer l'ancien logo : Logo.tsx, icon.svg, favicon.ico.
+4. Manifeste (src/app/manifest.ts), icônes 192 et 512 px dont une masquable, icône Apple.
+5. Métadonnées OpenGraph, image 1200x630 au texte composé par le code, adresse publique lue dans la configuration.
+6. Vérifier l'accès sans connexion, l'installation et les tests.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Quatre pistes de logo sans lettre dans ../maquettes/logo (planche.png), en attente du choix. Le nom MatchCV va changer : le redessin ne dépend pas du nom, les métadonnées et l'image OpenGraph si.
+
+Logo retenu : deux triangles qui forment un M, en relief. Forme dans src/lib/logo.ts, fichiers dessinés par scripts/logo.mjs, versions transparentes dans public/logo.
+Vérifié sur la version compilée : manifeste, icônes et image OpenGraph en 200 sans session, adresse des métadonnées prise de NEXT_PUBLIC_APP_URL, Chrome sans interface ne signale aucune erreur d'installation.
+Reste le critère 5 : installation réelle depuis Chrome (ordinateur, Android) et ajout à l'écran d'accueil d'un iPhone, à faire sur l'application en ligne en HTTPS.
+Tests : un échec dans ChatScreen.test.tsx, présent avant ce travail.
+<!-- SECTION:NOTES:END -->
