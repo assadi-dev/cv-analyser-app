@@ -4,9 +4,10 @@ title: Mettre en place un stockage S3 pour les fichiers envoyés
 status: To Do
 assignee: []
 created_date: '2026-12-28T23:19:25Z'
+updated_date: '2026-12-30T00:37:50Z'
 labels: []
 dependencies: []
-priority: medium
+priority: high
 ordinal: 40100
 ---
 
