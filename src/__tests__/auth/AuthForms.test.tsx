@@ -144,11 +144,23 @@ describe("login", () => {
 describe("registration", () => {
   const terms = () => screen.getByRole("checkbox", { name: /J'accepte les conditions d'utilisation.* et la politique de confidentialité/ })
   const submit = () => screen.getByRole("button", { name: "Créer mon compte" })
-  const rule = (label: string) => within(screen.getByRole("list")).getByText(label)
+  const next = () => screen.getByRole("button", { name: "Suivant" })
+  const rule = (label: string) => screen.getByText(label)
 
-  async function fill() {
+  async function identify() {
     await userEvent.type(screen.getByLabelText("Prénom"), "Marie Claire")
     await userEvent.type(screen.getByLabelText("Nom"), "Du Pont")
+  }
+
+  /** Past the first step, to the address and the password. */
+  async function reachAccount() {
+    await identify()
+    await userEvent.click(next())
+    await screen.findByLabelText("Adresse e-mail")
+  }
+
+  async function fill() {
+    await reachAccount()
     await userEvent.type(email(), "marie@example.com")
     await userEvent.type(password(), "Exemple2026")
     terms().focus()
@@ -161,11 +173,38 @@ describe("registration", () => {
     expect(terms()).toBeChecked()
     await userEvent.type(email(), "{Enter}")
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"))
-    expect(signUpApi).toHaveBeenCalledWith({ email: "marie@example.com", password: "Exemple2026", firstName: "Marie Claire", lastName: "Du Pont" })
+    expect(signUpApi).toHaveBeenCalledWith({
+      email: "marie@example.com", password: "Exemple2026", firstName: "Marie Claire", lastName: "Du Pont", professionalTitle: "",
+    })
+  })
+
+  it("asks who one is first, then for the account", async () => {
+    show(<RegisterPage />)
+    expect(screen.queryByLabelText("Adresse e-mail")).not.toBeInTheDocument()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Prénom")).not.toHaveFocus()
+
+    await identify()
+    await userEvent.type(screen.getByLabelText("Métier (facultatif)"), "Développeuse{Enter}")
+    await waitFor(() => expect(email()).toHaveFocus())
+    expect(screen.queryByLabelText("Prénom")).not.toBeInTheDocument()
+    expect(signUpApi).not.toHaveBeenCalled()
+
+    await userEvent.type(email(), "marie@example.com")
+    await userEvent.click(screen.getByRole("button", { name: "Retour" }))
+    expect(await screen.findByLabelText("Métier (facultatif)")).toHaveValue("Développeuse")
+    await userEvent.click(next())
+    expect(await screen.findByLabelText("Adresse e-mail")).toHaveValue("marie@example.com")
+
+    await userEvent.type(password(), "Exemple2026")
+    await userEvent.click(terms())
+    await userEvent.click(submit())
+    await waitFor(() => expect(signUpApi).toHaveBeenCalledWith(expect.objectContaining({ professionalTitle: "Développeuse" })))
   })
 
   it("ticks the rules as the password is typed", async () => {
     show(<RegisterPage />)
+    await reachAccount()
     await userEvent.type(password(), "Exemple")
     expect(rule("Une majuscule")).toHaveAttribute("data-met", "true")
     expect(rule("Un chiffre")).toHaveAttribute("data-met", "false")
@@ -176,13 +215,21 @@ describe("registration", () => {
     expect(password()).toHaveAccessibleDescription(/Le mot de passe doit contenir : 8 caractères ?, respecté/)
   })
 
-  it("puts every error under its field, and the focus on the first", async () => {
+  it("puts every error under its field, step by step, and the focus on the first", async () => {
     show(<RegisterPage />)
-    await userEvent.click(submit())
+    await userEvent.click(next())
     await waitFor(() => expect(screen.getByLabelText("Prénom")).toHaveFocus())
+    for (const message of ["Indiquez votre prénom.", "Indiquez votre nom."]) {
+      expect(screen.getByText(message)).toBeInTheDocument()
+    }
+
+    await reachAccount()
+    // Nothing is said of the second step before it was tried.
+    expect(screen.queryByText("Indiquez une adresse e-mail valide.")).not.toBeInTheDocument()
+    await userEvent.click(submit())
+    await waitFor(() => expect(email()).toHaveFocus())
     for (const message of [
-      "Indiquez votre prénom.", "Indiquez votre nom.", "Indiquez une adresse e-mail valide.",
-      "Complétez le mot de passe.", "Acceptez les conditions pour créer votre compte.",
+      "Indiquez une adresse e-mail valide.", "Complétez le mot de passe.", "Acceptez les conditions pour créer votre compte.",
     ]) expect(screen.getByText(message)).toBeInTheDocument()
     expect(signUpApi).not.toHaveBeenCalled()
   })
@@ -197,6 +244,7 @@ describe("registration", () => {
 
   it("ticks the box from its text, but not from its links", async () => {
     show(<RegisterPage />)
+    await reachAccount()
     await userEvent.click(screen.getByText("J'accepte les"))
     expect(terms()).toBeChecked()
     const link = screen.getByRole("link", { name: /conditions d'utilisation/ })

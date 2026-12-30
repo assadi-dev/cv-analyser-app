@@ -24,12 +24,16 @@ export type LoginFormValues = z.infer<typeof loginSchema>
 export const registerSchema = z.object({
   firstName: name("Indiquez votre prénom."),
   lastName: name("Indiquez votre nom."),
+  professionalTitle: z.string().trim().max(200, "200 caractères au maximum."),
   email,
   password: newPassword,
   acceptTerms: z.boolean().refine((accepted) => accepted, "Acceptez les conditions pour créer votre compte."),
 })
 
 export type RegisterFormValues = z.infer<typeof registerSchema>
+
+/** What the first of the two steps of the registration asks for. */
+export const IDENTITY_FIELDS = ["firstName", "lastName", "professionalTitle"] as const
 
 export const forgotPasswordSchema = z.object({ email })
 

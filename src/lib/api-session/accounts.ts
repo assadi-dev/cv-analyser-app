@@ -15,6 +15,7 @@ export interface NewAccount {
   password: string
   first_name: string
   last_name: string
+  professional_title?: string
 }
 
 const TIMEOUT_MS = 10_000

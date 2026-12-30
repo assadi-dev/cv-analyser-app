@@ -28,7 +28,7 @@ export function TermsField() {
             <FormControl>
               <Checkbox ref={ref} checked={value} onCheckedChange={onChange} aria-labelledby={textId} {...field} />
             </FormControl>
-            <p id={textId} className="leading-snug text-pretty">
+            <p id={textId} className="text-sm leading-snug text-pretty">
               <TermsLabel>J&apos;accepte les </TermsLabel>
               <AuthLink href="/conditions" target="_blank">
                 conditions d&apos;utilisation<span className="sr-only"> (nouvel onglet)</span>

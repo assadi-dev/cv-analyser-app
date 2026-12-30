@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { Player, type ErrorFallback, type PlayerRef } from "@remotion/player"
 import { DURATION, FPS, START, toFrame } from "../../_lib/example-timeline"
 import type { Size } from "../../_hooks/useElementSize"
@@ -18,11 +18,18 @@ interface ExamplePlayerProps {
   size: Size
   /** True once the film can be seen, false when it goes away. */
   onCover: (isCovered: boolean) => void
+  /** True while the film runs, false when it is paused or goes away. */
+  onPlayingChange: (isPlaying: boolean) => void
 }
 
-export function ExamplePlayer({ size, onCover }: ExamplePlayerProps) {
+export function ExamplePlayer({ size, onCover, onPlayingChange }: ExamplePlayerProps) {
   const playerRef = useRef<PlayerRef>(null)
   const playback = usePlayback(playerRef)
+
+  useEffect(() => {
+    onPlayingChange(playback.isPlaying)
+    return () => onPlayingChange(false)
+  }, [playback.isPlaying, onPlayingChange])
   // A new object would render the whole film again.
   const inputProps = useMemo(() => ({ onCover }), [onCover])
 

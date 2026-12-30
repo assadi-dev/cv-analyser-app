@@ -5,6 +5,7 @@ import { isValidPassword } from "@/app/(auth)/_lib/password-rules"
 const VALID = {
   firstName: "Jean",
   lastName: "Dupont",
+  professionalTitle: "",
   email: "jean@example.com",
   password: "Exemple2026",
   acceptTerms: true,

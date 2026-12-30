@@ -107,6 +107,11 @@ describe("sign-up", () => {
     expect((await page.session()).user).toMatchObject({ email: "camille@example.com", name: "Camille Du Pont" })
   })
 
+  it("gives the API the job title, when there is one", async () => {
+    await browser().signUp({ professionalTitle: "Développeur backend" })
+    expect(callsTo("/auth/register")[0]?.body).toMatchObject({ professional_title: "Développeur backend" })
+  })
+
   it("keeps no password, and shows no token of the API to the browser", async () => {
     const page = browser()
     const answer = await (await page.signUp()).text()

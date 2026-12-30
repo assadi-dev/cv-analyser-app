@@ -10,12 +10,18 @@ import { ExampleBoundary } from "./ExampleBoundary"
 /** Remotion comes with it, and only with it: never on a phone, nor when less motion is asked for. */
 const ExamplePlayer = lazy(() => import("./ExamplePlayer").then(({ ExamplePlayer }) => ({ default: ExamplePlayer })))
 
+interface ExampleStageProps {
+  children: ReactNode
+  /** True while the animation runs, false when it is paused or away. */
+  onPlayingChange: (isPlaying: boolean) => void
+}
+
 /**
  * The still example, and the animation over it once it is ready. The still one
  * stays underneath: it gives the card its height, so nothing moves around it,
  * and it is there if the animation fails.
  */
-export function ExampleStage({ children }: { children: ReactNode }) {
+export function ExampleStage({ children, onPlayingChange }: ExampleStageProps) {
   const isAllowed = useAnimationAllowed()
   const stillRef = useRef<HTMLDivElement>(null)
   const size = useElementSize(stillRef)
@@ -29,7 +35,7 @@ export function ExampleStage({ children }: { children: ReactNode }) {
       {isAllowed && size && (
         <ExampleBoundary>
           <Suspense fallback={null}>
-            <ExamplePlayer size={size} onCover={setIsCovered} />
+            <ExamplePlayer size={size} onCover={setIsCovered} onPlayingChange={onPlayingChange} />
           </Suspense>
         </ExampleBoundary>
       )}

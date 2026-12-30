@@ -6,7 +6,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input"
 
 interface AuthTextFieldProps<TValues extends FieldValues>
-  extends Pick<ComponentProps<"input">, "type" | "inputMode" | "autoComplete"> {
+  extends Pick<ComponentProps<"input">, "type" | "inputMode" | "autoComplete" | "autoFocus" | "placeholder"> {
   name: FieldPath<TValues>
   label: string
 }
