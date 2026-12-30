@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <ResultExample />
       </main>
       <footer className="mx-auto w-full max-w-[1240px] px-4 pb-4 md:px-8">
-        <LegalLinks className="justify-center lg:justify-start" />
+        <LegalLinks className="justify-center" />
       </footer>
     </div>
   )
