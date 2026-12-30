@@ -1,18 +1,15 @@
-import type { CreateTypes, Options } from "canvas-confetti"
+import type { Options } from "canvas-confetti"
+import { GREEN, VIOLET, clamp, clearConfetti, loadConfetti, shootConfetti } from "@/lib/confetti"
 import { useCandidatureSettingsStore } from "@/store/candidatureSettings.store"
 import type { CandidatureStatus } from "@/types"
-import { GREEN, VIOLET } from "./confetti-colors"
 
 const SOUND = "/sons/candidature-acceptee.mp3"
 const BURST_GAP = 260
 
-let confetti: CreateTypes | null = null
 let bursts: number[] = []
 let sound: HTMLAudioElement | null = null
 /** Raised by each start and stop: what was still loading then gives up. */
 let run = 0
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /** The top of the column, kept inside the screen: on a phone it can be out of sight. */
 function originOf(status: CandidatureStatus): { x: number; y: number } {
@@ -36,12 +33,6 @@ export function burstsFor(status: CandidatureStatus, origin: { x: number; y: num
     ]
   }
   return []
-}
-
-/** Only fetched by who gets that far. */
-async function loadConfetti(): Promise<CreateTypes> {
-  confetti ??= (await import("canvas-confetti")).default as CreateTypes
-  return confetti
 }
 
 function getSound(): HTMLAudioElement {
@@ -81,10 +72,7 @@ export async function celebrate(status: CandidatureStatus): Promise<void> {
   const shoot = await loadConfetti()
   if (current !== run) return
   bursts = options.map((burst, index) =>
-    window.setTimeout(
-      () => void shoot({ ...burst, ticks: 180, zIndex: 60, disableForReducedMotion: true }),
-      index * BURST_GAP,
-    ),
+    window.setTimeout(() => shootConfetti(shoot, burst), index * BURST_GAP),
   )
 }
 
@@ -93,5 +81,5 @@ export function stopCelebration(): void {
   bursts.forEach(window.clearTimeout)
   bursts = []
   sound?.pause()
-  confetti?.reset()
+  clearConfetti()
 }

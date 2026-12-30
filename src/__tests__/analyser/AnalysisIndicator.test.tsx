@@ -8,6 +8,8 @@ import { toast } from "sonner"
 vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn(), loading: vi.fn(), dismiss: vi.fn() },
 }))
+const shoot = vi.hoisted(() => vi.fn())
+vi.mock("canvas-confetti", () => ({ default: Object.assign(shoot, { reset: vi.fn() }) }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/dashboard" }))
 
 import { AnalyserClient } from "@/app/(dashboard)/analyser/_components/AnalyserClient"
@@ -65,6 +67,11 @@ function goTo(address: string | null) {
     </NuqsTestingAdapter>,
   )
 }
+
+/** Long enough for the confetti to find where they start from. */
+const settled = () => act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+/** The two shots are told apart by their number of confetti. */
+const shots = () => shoot.mock.calls.map(([{ particleCount }]) => (particleCount === 60 ? "button" : "score"))
 
 const bar = () => within(screen.getByRole("banner"))
 const indicator = (name: RegExp) => bar().findByRole("link", { name })
@@ -302,6 +309,50 @@ describe("the analysis in the top bar", () => {
     const kept = JSON.stringify({ ...localStorage, tracker: localStorage.getItem(KEY) })
     expect(kept).toContain(String(runs[0]!.body.get("analyse_id")))
     for (const word of ["Python", "python", "Airflow", "Datameid", "Dev IA", "cv-backend"]) expect(kept).not.toContain(word)
+  })
+
+  it("throws confetti around the button when it ends elsewhere, then from the score once opened", async () => {
+    await launchAlone()
+    goTo(null)
+    await indicator(/^Analyse en cours/)
+    await finish()
+    await settled()
+    expect(shots()).toEqual(["button"])
+
+    // On another page: it has been celebrated already.
+    goTo(null)
+    await settled()
+    expect(shots()).toEqual(["button"])
+
+    await follow(/^Résultat prêt/)
+    await screen.findByText("Résultat de l'analyse")
+    await settled()
+    expect(shots()).toEqual(["button", "score"])
+
+    goTo(null)
+    goTo(`/analyser?analyse_id=${String(runs[0]!.body.get("analyse_id"))}`)
+    await screen.findByText("Résultat de l'analyse")
+    await settled()
+    expect(shots()).toEqual(["button", "score"])
+  })
+
+  it("throws them from the score only when the user is there to see the end", async () => {
+    await launchAlone()
+    await finish()
+    await screen.findByText("Résultat de l'analyse")
+    await settled()
+    expect(shots()).toEqual(["score"])
+  })
+
+  it("throws none for a failure, neither in the bar nor in the page", async () => {
+    await launchAlone()
+    goTo(null)
+    await indicator(/^Analyse en cours/)
+    await fail()
+    await settled()
+    await follow(/^Échec de l'analyse/)
+    await settled()
+    expect(shots()).toEqual([])
   })
 
   it("moves the focus to the page when the indicator that had it goes away", async () => {

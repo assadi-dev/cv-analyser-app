@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T00:16:20Z'
-updated_date: '2026-12-30T20:38:54Z'
+updated_date: '2026-12-30T20:56:30Z'
 labels:
   - front
 dependencies: []
@@ -75,4 +75,6 @@ Hors périmètre : faire continuer une analyse sur le serveur une fois la page f
 30/12/2026 : codé et vérifié. 726 tests passent, dont 23 nouveaux. Essai dans Chrome sur une copie de l'app avec une API simulée : changement de page, résultat, échec, rechargement, deuxième onglet, déconnexion, de 320 à 1440 px. Trouvé pendant l'essai et corrigé : au rechargement, le navigateur coupe le flux avant que la page parte, ce qui passait pour un échec déjà consulté. Corrigé aussi : après le résultat d'une candidature, le lien Analyser rouvrait cette candidature.
 
 Reste à vérifier : un vrai lecteur d'écran, un vrai téléphone, une analyse réelle, Firefox et Safari. Limite connue : une analyse interrompue peut être annoncée une seconde fois dans un autre onglet resté ouvert.
+
+30/12/2026 : confettis ajoutés à la demande, autour du bouton quand le résultat est prêt, puis depuis la note à sa première consultation. Une seule fois par analyse réussie, aucun en cas d'échec ni quand les animations réduites sont demandées. Lanceur partagé avec le tableau des candidatures (src/lib/confetti.ts).
 <!-- SECTION:NOTES:END -->

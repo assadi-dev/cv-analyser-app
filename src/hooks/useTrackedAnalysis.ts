@@ -14,5 +14,5 @@ export function useTrackedAnalysis() {
   const analysis = useAnalysisTracker(({ analyses }) => analyses.at(-1))
   const progress = useAnalyseStore((state) => currentRun(state)?.progress ?? 0)
 
-  return analysis ? { status: analysis.status, progress, href: hrefOf(analysis) } : null
+  return analysis ? { id: analysis.id, status: analysis.status, progress, href: hrefOf(analysis) } : null
 }

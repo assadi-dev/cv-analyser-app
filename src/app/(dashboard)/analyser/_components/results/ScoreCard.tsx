@@ -18,7 +18,7 @@ export function ScoreCard({ analyse }: { analyse: Analyse }) {
       aside={<Badge variant="purple">{verdictOf(analyse.score_global)}</Badge>}
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 lg:gap-6">
-        <p className="font-heading text-7xl leading-[.8] font-bold tabular-nums">
+        <p data-score className="font-heading text-7xl leading-[.8] font-bold tabular-nums">
           <ScoreValue score={analyse.score_global} />
         </p>
         <dl className="flex flex-1 flex-col gap-3">

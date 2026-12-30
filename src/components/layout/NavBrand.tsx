@@ -1,5 +1,6 @@
 "use client"
 
+import { useReadyConfetti } from "@/hooks/useReadyConfetti"
 import { useTrackedAnalysis } from "@/hooks/useTrackedAnalysis"
 import { cn } from "@/lib/utils"
 import type { TrackedStatus } from "@/store/analysisTracker.store"
@@ -17,6 +18,7 @@ const ANNOUNCED: Record<TrackedStatus, string> = {
 /** The start of the top bar: the logo, or the analysis that has something to say, in its place. */
 export function NavBrand({ scrolled }: { scrolled: boolean }) {
   const analysis = useTrackedAnalysis()
+  useReadyConfetti(analysis)
 
   return (
     <>

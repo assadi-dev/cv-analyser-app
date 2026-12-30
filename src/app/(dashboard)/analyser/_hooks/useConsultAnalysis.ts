@@ -3,10 +3,13 @@
 import { useEffect } from "react"
 import { useToast } from "@/hooks/useToast"
 import { INDICATOR_ATTRIBUTE } from "@/lib/analysis-indicator"
+import { throwConfettiFrom } from "@/lib/confetti"
 import { focusVisible } from "@/lib/focus"
 import { useAnalyseStore, type AnalyserPhase } from "@/store/analyse.store"
 import { useAnalysisTracker } from "@/store/analysisTracker.store"
 import { UNUSABLE_ANSWER, describeFailure } from "../_lib/analyse-failure"
+
+const FROM_SCORE = { particleCount: 80, spread: 80, startVelocity: 30 }
 
 /**
  * How the analysis ended is now on screen: the top bar has nothing left to say
@@ -26,6 +29,10 @@ export function useConsultAnalysis(phase: AnalyserPhase) {
     const { analyses, dismiss } = useAnalysisTracker.getState()
     if (!analyses.includes(analysis)) return
 
+    // Seen for the first time: an analysis opened again later throws nothing.
+    if (phase === "results" && analysis.status === "ready") {
+      void throwConfettiFrom(() => document.querySelector("[data-score]"), FROM_SCORE)
+    }
     if (phase === "results" && analysis.candidatureId) toast.success("Analyse rattachée à la candidature")
     if (!isLost && analysis.failure?.cause === UNUSABLE_ANSWER) {
       const { title, text } = describeFailure(analysis.failure)

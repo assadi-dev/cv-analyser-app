@@ -221,6 +221,7 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 
 - Sur ordinateur, l'indicateur a la même largeur dans tous ses états : les liens ne bougent pas de l'un à l'autre. Sous 380 px, son texte raccourcit.
 - Aucun message en bas de l'écran quand l'analyse se termine sur une autre page.
+- **Confettis** (demandés le 30 décembre 2026), tons violets, une seule fois par analyse réussie : 60 autour du bouton quand « Résultat prêt » apparaît, puis 80 depuis la note quand le résultat s'affiche pour la première fois. Qui attend sur la page Analyser ne voit que ceux de la note. Aucun si le système demande moins d'animations.
 - Une seule analyse à la fois. On peut préparer une autre offre pendant ce temps, mais pas la lancer.
 - Après une interruption, le CV reste choisi et l'offre est à recoller. Elle revient d'elle-même si l'analyse partait d'une candidature.
 - Le navigateur ne garde que des identifiants, l'état et un code d'erreur, effacés à la déconnexion.
