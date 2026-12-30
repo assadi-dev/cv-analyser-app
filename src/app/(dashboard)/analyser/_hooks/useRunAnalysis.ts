@@ -6,18 +6,21 @@ import { useBoardCache } from "@/app/(dashboard)/candidatures/_hooks/useBoardCac
 import { useToast } from "@/hooks/useToast"
 import { StreamRefusedError, postForEvents } from "@/lib/event-stream"
 import { logError } from "@/lib/logger"
-import { useAnalyseStore, type AnalyseFailure } from "@/store/analyse.store"
+import { watchPageLeaving } from "@/lib/page-leaving"
+import { currentRun, useAnalyseStore, type AnalyseFailure } from "@/store/analyse.store"
+import { useAnalysisTracker } from "@/store/analysisTracker.store"
 import type { SSEEvent } from "@/types"
 import { ANALYSE_STREAM_ENDPOINT, toAnalyseForm } from "../_api/analyse.api"
 import { announceCancelled } from "../_lib/cancelled"
-import { CONNECTION_LOST, UNUSABLE_ANSWER, describeCvError, describeFailure } from "../_lib/analyse-failure"
+import { CONNECTION_LOST, describeCvError } from "../_lib/analyse-failure"
 import { stepAfter } from "../_lib/analyse-steps"
 
 /**
  * Runs the analysis on the CV and the offer of the store.
  *
- * Everything goes to the store, so leaving the page does not lose it. If the
- * user has opened another analysis meanwhile, this one ends without touching it.
+ * Everything goes to the store, so leaving the page does not lose it, nor does
+ * opening another candidature. The top bar follows it through the tracker, and
+ * `useConsultAnalysis` takes over once the user sees how it ended.
  * Stopping it is the job of `useStopAnalysis`.
  */
 export function useRunAnalysis() {
@@ -26,38 +29,38 @@ export function useRunAnalysis() {
   const toast = useToast()
 
   return async function run() {
-    const { draft, candidature, phase, start } = useAnalyseStore.getState()
-    if (phase === "running") return
+    const store = useAnalyseStore.getState()
+    const tracker = useAnalysisTracker.getState()
+    // One at a time, on screen or not.
+    if (currentRun(store)) return
 
-    const id = start()
-    const controller = useAnalyseStore.getState().run!.controller
-    /** The store, or null once it is about something else. */
+    const { draft, candidature } = store
+    const id = store.start()
+    tracker.track({ id, candidatureId: candidature?.id ?? null, cvId: draft.cv })
     const current = () => {
-      const state = useAnalyseStore.getState()
-      return state.run?.id === id ? state : null
+      const found = currentRun(useAnalyseStore.getState())
+      return found?.id === id ? found : null
     }
+    const { controller } = current()!
+
     const cancelled = () => {
-      const store = current()
-      if (!store) return
-      store.cancel()
+      store.cancel(id)
+      tracker.dismiss(id)
       announceCancelled(toast)
     }
     const stop = (failure: Omit<AnalyseFailure, "step"> & Partial<Pick<AnalyseFailure, "step">>) => {
-      const store = current()
-      if (!store) return
+      const run = current()
       // A stream that ends while being stopped is stopped, not failed.
-      if (store.run?.isStopping) return cancelled()
+      if (run?.isStopping) return cancelled()
+      const failed = { ...failure, step: failure.step ?? stepAfter(run?.step ?? null) }
       const cvError = describeCvError(failure.code)
-      if (cvError) return store.rejectCv(cvError)
-
-      const failed = { ...failure, step: failure.step ?? stepAfter(store.run?.step ?? null) }
-      store.fail(failed)
-      // Said on every page: the analysis may end while the user is elsewhere.
-      if (failed.cause === UNUSABLE_ANSWER) {
-        const { title, text } = describeFailure(failed)
-        toast.error(title, text, { id: "analyse-failed" })
-      }
+      if (cvError) store.rejectCv(id, cvError)
+      else store.fail(id, failed)
+      tracker.settle(id, "failed", failed)
     }
+
+    const page = watchPageLeaving()
+    const cut = () => page.ifStaying(() => stop({ code: CONNECTION_LOST }))
 
     try {
       const events = postForEvents<SSEEvent>(
@@ -66,8 +69,8 @@ export function useRunAnalysis() {
         controller.signal,
       )
       for await (const event of events) {
-        if (event.type === "progress") current()?.advance(event.step, event.progress, event.data.keywords_found)
-        else if (event.type === "result") current()?.receive(event)
+        if (event.type === "progress") store.advance(id, event.step, event.progress, event.data.keywords_found)
+        else if (event.type === "result") store.receive(id, event)
         else if (event.type === "cancelled") {
           cancelled()
           return
@@ -76,19 +79,22 @@ export function useRunAnalysis() {
           stop({ code: event.error_code, cause: event.cause, provider: event.provider, step: event.step ?? undefined })
           return
         } else {
-          current()?.finish(event.analyse_id)
-          if (candidature) toast.success("Analyse rattachée à la candidature")
+          store.finish(id, event.analyse_id)
+          tracker.settle(id, "ready")
           void board.refresh()
           void queryClient.invalidateQueries({ queryKey: [SCORE_STATS_QUERY_KEY] })
           return
         }
       }
       // The connection ended before the last event.
-      stop({ code: CONNECTION_LOST })
+      cut()
     } catch (error) {
       if (controller.signal.aborted) return cancelled()
       logError(error, "useRunAnalysis")
-      stop({ code: error instanceof StreamRefusedError ? error.code : CONNECTION_LOST })
+      if (error instanceof StreamRefusedError) stop({ code: error.code })
+      else cut()
+    } finally {
+      page.end()
     }
   }
 }

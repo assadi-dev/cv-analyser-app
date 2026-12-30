@@ -174,7 +174,7 @@ describe("Analyser", () => {
     await fillOffer()
     await launch()
 
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     expect(sent[0]?.get("cv_id")).toBe("cv-1")
     expect(sent[0]?.get("job_description")).toBe(OFFER)
   })
@@ -202,7 +202,7 @@ describe("Analyser", () => {
     show()
     await relaunch()
 
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     expect(sent[1]?.get("cv_id")).toBe("cv-2")
     expect(sent[1]?.get("job_description")).toBe(OFFER)
   })
@@ -247,7 +247,7 @@ describe("Analyser", () => {
     await next()
     expect(await screen.findByRole("textbox", { name: "L'offre" })).toHaveValue(OFFER)
     await launch()
-    await screen.findByText("2 demandes sur 4 couvertes")
+    await screen.findByText("Résultat de l'analyse")
     expect(sent[1]?.get("cv_id")).toBe("cv-3")
   })
 
@@ -328,7 +328,7 @@ describe("Analyser", () => {
   it("opens the chat from the results, and comes back to them", async () => {
     answers = [SUCCESS]
     await fillAndLaunch()
-    await screen.findByText("2 demandes sur 4 couvertes")
+    await screen.findByText("Résultat de l'analyse")
 
     await userEvent.click(document.querySelector("[data-open-chat]")!)
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Votre question" })).toHaveFocus())
@@ -361,7 +361,7 @@ describe("Analyser", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
 
     await launch()
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     expect(sent[1]?.get("analyse_id")).not.toBe(sent[0]?.get("analyse_id"))
   })
 
@@ -386,7 +386,7 @@ describe("Analyser", () => {
     SUCCESS.forEach(live.push)
     live.end()
 
-    expect(await screen.findByText("2 demandes sur 4 couvertes")).toBeInTheDocument()
+    expect(await screen.findByText("Résultat de l'analyse")).toBeInTheDocument()
     expect(toast.info).not.toHaveBeenCalled()
   })
 })

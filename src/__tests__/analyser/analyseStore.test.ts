@@ -15,9 +15,9 @@ const result = { type: "result", ...analyse, analyse_id: null } as unknown as SS
 
 function finishRun() {
   store().setDraft(draft)
-  store().start()
-  store().receive(result)
-  store().finish("analyse-1")
+  const id = store().start()
+  store().receive(id, result)
+  store().finish(id, "analyse-1")
 }
 
 describe("analyse store", () => {
@@ -28,18 +28,17 @@ describe("analyse store", () => {
 
   it("shows the results once saved only, with the id the chat needs", () => {
     store().setDraft(draft)
-    store().start()
-    store().receive(result)
+    const id = store().start()
+    store().receive(id, result)
     expect(store().phase).toBe("running")
 
-    store().finish("analyse-1")
+    store().finish(id, "analyse-1")
     expect(store()).toMatchObject({ phase: "results", analyse: { id: "analyse-1", cv_id: "cv-1", job_description: OFFER } })
   })
 
   it("keeps a stopped analysis for the way back from the settings", () => {
     store().setDraft(draft)
-    store().start()
-    store().fail({ code: "AI_PROVIDER_ERROR", cause: "key_rejected", step: "scoring" })
+    store().fail(store().start(), { code: "AI_PROVIDER_ERROR", cause: "key_rejected", step: "scoring" })
 
     store().open(ALONE, true)
 
@@ -106,8 +105,7 @@ describe("answers store", () => {
     expect(store().step).toBe("cv")
     store().resolve({ draft })
     expect(store().step).toBe("offer")
-    store().start()
-    store().rejectCv("Illisible")
+    store().rejectCv(store().start(), "Illisible")
     expect(store()).toMatchObject({ phase: "form", step: "cv", rejectedCv: { cv: "cv-1" } })
   })
 
@@ -116,7 +114,7 @@ describe("answers store", () => {
     const id = store().start()
     expect(store().run).toMatchObject({ id, isStopping: false })
 
-    store().cancel()
+    store().cancel(id)
 
     expect(store()).toMatchObject({ phase: "form", step: "offer", draft, run: null, failure: null })
   })

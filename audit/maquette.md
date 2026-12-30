@@ -18,6 +18,7 @@ Ce document sert à reproduire la maquette en code. Il consigne ce qui a été v
 | Connexion, inscription | **Validé** | S31 à S36 |
 | Chargement, erreurs, premier jour | **Validé** | S37 à S58 |
 | Fenêtre d'accueil, service d'IA à compléter | **Validé** | S67 à S74 |
+| Suivi de l'analyse dans la barre | **Validé** | S75 à S83 |
 | Service d'IA personnalisé | **Validé** | S63, S25 et S30 |
 
 Les écrans S5 et S8 montrent la vue A du dashboard, non retenue. Les écrans 1 à 11, sans « S », sont la première version : ne pas les reproduire. Les écrans S59 à S62, S65 et S66 montrent la page « Première connexion », remplacée le 28 décembre 2026 par la fenêtre d'accueil.
@@ -209,6 +210,22 @@ Dans la maquette, menus et modales reposent sur la balise `<dialog>`, à cause d
 - Dans le code : `AppShell` (barre et contenu), `PageHeader` (titre de page), `PageMessage` (page vide ou en erreur), dans `src/components/layout`. C'est la page qui défile, plus une zone à l'intérieur.
 - Une seule page d'erreur, `src/app/error.tsx`. En ajouter une dans `(dashboard)` casse l'hydratation d'environ un chargement sur dix sans cache (Next 16.1.6).
 
+**Suivi de l'analyse** (écrans S75 à S83, validés le 30 décembre 2026, TASK-58). Pendant une analyse, un indicateur prend la place du logo et du nom, sur toutes les pages. Le logo revient une fois la fin consultée.
+
+| État | Aspect | Le clic mène |
+|---|---|---|
+| En cours | Blanc, sans relief, anneau et pourcentage | à l'analyse en cours |
+| Résultat prêt | Violet en relief | au résultat |
+| Échec | Ambre en relief | à l'écran qui en donne la cause |
+| Interrompue, après un rechargement ou une fermeture de la page | Ambre en relief | au formulaire, avec une explication |
+
+- Sur ordinateur, l'indicateur a la même largeur dans tous ses états : les liens ne bougent pas de l'un à l'autre. Sous 380 px, son texte raccourcit.
+- Aucun message en bas de l'écran quand l'analyse se termine sur une autre page.
+- **Confettis** (demandés le 30 décembre 2026), tons violets, une seule fois par analyse réussie : 60 autour du bouton quand « Résultat prêt » apparaît, puis 80 depuis la note quand le résultat s'affiche pour la première fois. Qui attend sur la page Analyser ne voit que ceux de la note. Aucun si le système demande moins d'animations.
+- Une seule analyse à la fois. On peut préparer une autre offre pendant ce temps, mais pas la lancer.
+- Après une interruption, le CV reste choisi et l'offre est à recoller. Elle revient d'elle-même si l'analyse partait d'une candidature.
+- Le navigateur ne garde que des identifiants, l'état et un code d'erreur, effacés à la déconnexion.
+
 ## Pages
 
 ### Analyser
@@ -232,6 +249,8 @@ Précisions apportées en codant (TASK-8) :
 - **CV illisible** : signalé sous le champ CV, qui reçoit le focus. Le même fichier est refusé tant qu'un autre n'est pas choisi.
 - **Focus à l'ouverture du chat** : dans la question sur ordinateur, sur le titre au doigt, pour que le clavier ne couvre pas les messages.
 - **Réponse perdue** : « Réessayer » repose la même question, sans la ressaisir ni l'afficher deux fois.
+- **Mots trouvés pendant l'analyse** : ils arrivent ensemble et apparaissent un par un, toutes les 80 ms, plus vite si la liste est longue (demandé le 30 décembre 2026). Leur place est réservée dès le début, pour que rien ne bouge.
+- **Titre des résultats** : « Résultat de l'analyse », sans sous-titre, à la place du décompte des demandes (demandé le 30 décembre 2026).
 - **Demandes nombreuses** : au-delà de huit demandes déjà couvertes, les autres attendent derrière « Voir les N autres ».
 
 **Formulaire en deux étapes (TASK-11, demandé après la maquette).** Il remplace la carte unique dessinée au départ.
@@ -360,7 +379,7 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 - Dans le chat, le fil défile tout seul pour suivre le dernier message.
 - Dans les candidatures, une carte glisse d'« Envoyée » à « Entretien », puis à « Acceptée ». Chaque dépôt lance les confettis de l'application, sans son. Sur une carte étroite, le tableau défile pour montrer la dernière colonne.
 - Sous la carte : un bouton pause et le nom des scènes. Sur une carte étroite, seule la scène en cours est nommée.
-- Le score s'écrit « 78 % » dans cette carte. Le reste de l'application garde « sur 100 ».
+- Le score s'écrit « 78 % », comme dans le reste de l'application depuis le 30 décembre 2026 (« sur 100 » auparavant).
 - La carte fixe reste seule quand le système demande moins d'animations, ou si le film ne se charge pas.
 
 - **Google ou e-mail**. La connexion par LinkedIn est supprimée, sur demande du propriétaire du projet : retirer aussi le fournisseur dans `lib/auth.ts` et ses variables d'environnement. Prévoir le cas des comptes déjà créés avec LinkedIn.
@@ -486,6 +505,7 @@ La maquette remplace quatre choix de l'inspection : Radix, la police (Inter), le
 | Analyser et chat | TASK-8, formulaire en deux étapes dans TASK-11 |
 | Paramètres | TASK-9 |
 | Fenêtre d'accueil, bandeau | TASK-32 |
+| Suivi de l'analyse dans la barre | TASK-58 |
 | Chargement, erreurs, premier jour | TASK-5 à TASK-9, selon la page. TASK-4 pour les pages introuvable et en erreur |
 
 ## Limites de la maquette

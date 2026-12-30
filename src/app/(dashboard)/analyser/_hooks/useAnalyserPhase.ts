@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect"
 import { isShowing, useAnalyseStore, type AnalyserPhase } from "@/store/analyse.store"
+import { useAnalysisTracker } from "@/store/analysisTracker.store"
 import type { AnalyserParams } from "./useAnalyserParams"
 
 /**
@@ -16,11 +17,14 @@ export function useAnalyserPhase({ candidatureId, analyseId, isChatOpen, closeCh
   const shownAnalyseId = useAnalyseStore((state) => state.analyse?.id ?? null)
   const open = useAnalyseStore((state) => state.open)
 
+  // Known a moment after a reload: the page that is open may be the one it cut.
+  const interruptedId = useAnalysisTracker(({ analyses }) => analyses.find(({ status }) => status === "interrupted")?.id)
+
   const isArriving = useRef(true)
   useIsomorphicLayoutEffect(() => {
     open({ candidatureId, analyseId }, isArriving.current)
     isArriving.current = false
-  }, [candidatureId, analyseId, open])
+  }, [candidatureId, analyseId, open, interruptedId])
 
   const shown: AnalyserPhase = isShown ? phase : candidatureId || analyseId ? "opening" : "form"
   const isSettled = shown !== "opening"
@@ -28,7 +32,10 @@ export function useAnalyserPhase({ candidatureId, analyseId, isChatOpen, closeCh
   const isNamed = candidatureId === shownCandidatureId && analyseId === wantedAnalyseId
 
   useEffect(() => {
-    if (isSettled && !isNamed) name({ candidatureId: shownCandidatureId, analyseId: wantedAnalyseId })
+    if (!isSettled || isNamed) return
+    // The address has just changed: this render is still about what was there before.
+    if ((useAnalyseStore.getState().candidature?.id ?? null) !== shownCandidatureId) return
+    name({ candidatureId: shownCandidatureId, analyseId: wantedAnalyseId })
   }, [isSettled, isNamed, shownCandidatureId, wantedAnalyseId, name])
 
   const isChatStray = isSettled && isChatOpen && shown !== "results"

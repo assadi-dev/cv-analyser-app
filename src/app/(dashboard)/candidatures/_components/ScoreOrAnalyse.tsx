@@ -11,7 +11,7 @@ export function ScoreOrAnalyse({ card }: { card: BoardCard }) {
     return (
       <span className="font-heading text-xl leading-none font-bold tabular-nums">
         {card.score}
-        <span className="sr-only"> sur 100</span>
+        <span className="sr-only">&nbsp;%</span>
       </span>
     )
   }

@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { Form } from "@/components/ui/form"
 import { useCvs } from "@/hooks/useCvs"
+import { useAnalyseStore } from "@/store/analyse.store"
 import { useAnalyseForm } from "../../../_hooks/useAnalyseForm"
 import { ANALYSE_FORM_STEPS } from "../../../_lib/analyse-form-steps"
+import { OTHER_RUN_NOTICE_ID, OtherRunNotice } from "../../run/OtherRunNotice"
 import { CvStep } from "./CvStep"
 import { OfferStep } from "./OfferStep"
 
@@ -16,6 +18,8 @@ export function AnalyseForm() {
   const savedCvs = useCvs()
   const { form, step, direction, stepRef, cvImport, isImporting, save, chooseCv, goTo, goNext, fillExample, submit } =
     useAnalyseForm(savedCvs.cvs)
+  /** An analysis goes on for another offer: one at a time. */
+  const isWaiting = useAnalyseStore(({ aside }) => Boolean(aside?.run))
   const index = ANALYSE_FORM_STEPS.findIndex(({ id }) => id === step)
 
   return (
@@ -40,7 +44,8 @@ export function AnalyseForm() {
             </StepTransition>
           </div>
           {/* Their own keys: one button that changed its type would launch the analysis under the click that brings the offer. */}
-          <div className="flex gap-3 border-t bg-muted/50 px-5 pt-4 pb-5 sm:px-6">
+          <div className="flex flex-wrap gap-x-3 gap-y-4 border-t bg-muted/50 px-5 pt-4 pb-5 sm:px-6">
+            {step === "offer" && isWaiting && <OtherRunNotice />}
             {step === "cv" ? (
               <Button key="next" data-next-step size="lg" className="flex-1" onClick={() => void goNext()} loading={isImporting}>
                 Suivant
@@ -57,6 +62,8 @@ export function AnalyseForm() {
                   type="submit"
                   size="lg"
                   className="flex-1"
+                  disabled={isWaiting}
+                  aria-describedby={isWaiting ? OTHER_RUN_NOTICE_ID : undefined}
                   // The second half of a double click on "Suivant".
                   onClick={(event) => event.detail > 1 && event.preventDefault()}
                 >

@@ -4,6 +4,7 @@ import { useCallback } from "react"
 import { useToast } from "@/hooks/useToast"
 import { signOut } from "@/lib/auth-client"
 import { logError } from "@/lib/logger"
+import { useAnalysisTracker } from "@/store/analysisTracker.store"
 
 /** Ends the session, then goes to the login page. */
 export function useSignOut() {
@@ -13,6 +14,7 @@ export function useSignOut() {
     try {
       const { error } = await signOut()
       if (error) throw error
+      useAnalysisTracker.getState().clear()
       // A full load: nothing of this user stays in memory for the next one.
       window.location.assign("/login")
     } catch (error) {

@@ -1,5 +1,5 @@
 import { random } from "remotion"
-import { GREEN, VIOLET } from "@/app/(dashboard)/candidatures/_lib/confetti-colors"
+import { GREEN, VIOLET } from "@/lib/confetti"
 import { progress } from "./example-timeline"
 
 /** Where a burst starts: the column that gets the card, or a side of the film. */

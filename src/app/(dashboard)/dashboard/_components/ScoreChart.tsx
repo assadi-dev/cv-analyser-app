@@ -50,7 +50,7 @@ export function ScoreChart({ points, score, target, reading, onRead }: ScoreChar
         aria-valuemin={1}
         aria-valuemax={points.length}
         aria-valuenow={index + 1}
-        aria-valuetext={`${offerName(current)}, ${formatDay(new Date(current.analysed_at))} : ${place.value} sur 100`}
+        aria-valuetext={`${offerName(current)}, ${formatDay(new Date(current.analysed_at))} : ${place.value}\u00a0%`}
         onKeyDown={handleKey}
         onBlur={() => onRead(null)}
         className="h-56 rounded-md pt-2 pr-2 pl-8 text-xs text-muted-foreground md:h-64"

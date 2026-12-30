@@ -2,12 +2,12 @@
 
 import { useMutation } from "@tanstack/react-query"
 import { logError } from "@/lib/logger"
-import { useAnalyseStore } from "@/store/analyse.store"
+import { currentRun, useAnalyseStore } from "@/store/analyse.store"
 import { stopAnalysis } from "../_api/analyse.api"
 
-/** The run on screen, if it is still this one. */
+/** The analysis under way, if it is still this one. */
 function runOf(analyseId: string) {
-  const { run } = useAnalyseStore.getState()
+  const run = currentRun(useAnalyseStore.getState())
   return run?.id === analyseId ? run : null
 }
 
@@ -20,7 +20,7 @@ export function useStopAnalysis() {
     mutationFn: stopAnalysis,
     onSuccess: ({ cancelled }, analyseId) => {
       // Too late: the result is on its way.
-      if (!cancelled && runOf(analyseId)) useAnalyseStore.getState().setStopping(false)
+      if (!cancelled) useAnalyseStore.getState().setStopping(analyseId, false)
     },
     onError: (error, analyseId) => {
       logError(error, "useStopAnalysis")
@@ -32,7 +32,7 @@ export function useStopAnalysis() {
   return function stop() {
     const { run, setStopping } = useAnalyseStore.getState()
     if (!run || run.isStopping) return
-    setStopping(true)
+    setStopping(run.id, true)
     mutate(run.id)
   }
 }

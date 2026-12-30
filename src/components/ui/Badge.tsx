@@ -7,6 +7,7 @@ interface BadgeProps {
   children: React.ReactNode
   dot?: boolean
   className?: string
+  style?: React.CSSProperties
 }
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
@@ -27,9 +28,10 @@ const DOT_STYLES: Record<BadgeVariant, string> = {
   neutral: "bg-neutral",
 }
 
-export function Badge({ variant = "neutral", children, dot, className }: BadgeProps) {
+export function Badge({ variant = "neutral", children, dot, className, style }: BadgeProps) {
   return (
     <span
+      style={style}
       className={cn(
         "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
         VARIANT_STYLES[variant],

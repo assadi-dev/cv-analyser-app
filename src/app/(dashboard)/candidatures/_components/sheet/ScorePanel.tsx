@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { FileText, Zap } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button-variants"
+import { ScoreValue } from "@/components/ui/score-value"
 import { cn } from "@/lib/utils"
 import type { BoardCard } from "@/types"
 import { analysisHref } from "../../_lib/links"
@@ -23,8 +24,8 @@ export function ScorePanel({ card }: { card: BoardCard }) {
   }
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl bg-muted p-4">
-      <p className="text-muted-foreground">
-        <span className="font-heading text-4xl leading-none font-bold text-foreground tabular-nums">{card.score}</span> sur 100
+      <p className="font-heading text-4xl leading-none font-bold tabular-nums">
+        <ScoreValue score={card.score} />
       </p>
       <Link href={analysisHref(card.id)} className={buttonVariants({ variant: "outline", size: "sm" })}>
         <FileText aria-hidden="true" />

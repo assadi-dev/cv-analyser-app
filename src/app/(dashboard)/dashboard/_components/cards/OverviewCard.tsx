@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Gauge, MessagesSquare, Send, type LucideIcon } from "lucide-react"
 import type { ApplicationStats } from "@/api/stats.api"
 import { Card } from "@/components/ui/Card"
+import { ScoreValue } from "@/components/ui/score-value"
 import { sentThisPeriod } from "@/lib/goal/goal-progress"
 import { cn } from "@/lib/utils"
 import { lastScore } from "../../_lib/goal-context"
@@ -46,8 +47,8 @@ function AverageScore({ scores: { data } }: { scores: ScoresQuery }) {
   const average = data?.averages?.score_global
   if (average !== undefined) {
     return (
-      <Figure icon={Gauge} label="Score moyen" unit="sur 100" note={`${lastScore(data)} à la dernière analyse`}>
-        {average}
+      <Figure icon={Gauge} label="Score moyen" note={`${lastScore(data)} à la dernière analyse`}>
+        <ScoreValue score={average} />
       </Figure>
     )
   }
@@ -80,7 +81,7 @@ function Figure({ icon: Icon, label, unit, note, children }: FigureProps) {
         {label}
       </dt>
       <dd className="flex flex-wrap items-baseline gap-x-1.5">
-        <b className="font-heading text-4xl leading-none font-bold tabular-nums sm:text-5xl">{children}</b>
+        <b className="font-heading text-3xl leading-none font-bold tabular-nums max-[360px]:text-2xl sm:text-5xl">{children}</b>
         {unit && <span className="text-muted-foreground max-sm:sr-only">{unit}</span>}
       </dd>
       <dd className="text-muted-foreground max-sm:hidden">{note}</dd>
