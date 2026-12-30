@@ -16,7 +16,7 @@ export function ChatTopics({ demands, score }: { demands: Demands; score: number
   return (
     <SectionCard
       title="On parle de quoi ?"
-      description={`${summary.title}, score de ${score} sur 100.`}
+      description={`${summary.title}, score de ${score}\u00a0%.`}
       className="lg:min-h-0 lg:overflow-y-auto"
     >
       {selected && (

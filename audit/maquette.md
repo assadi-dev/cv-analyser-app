@@ -377,7 +377,7 @@ Deux colonnes sur ordinateur : le formulaire à gauche, un exemple de résultat 
 - Dans le chat, le fil défile tout seul pour suivre le dernier message.
 - Dans les candidatures, une carte glisse d'« Envoyée » à « Entretien », puis à « Acceptée ». Chaque dépôt lance les confettis de l'application, sans son. Sur une carte étroite, le tableau défile pour montrer la dernière colonne.
 - Sous la carte : un bouton pause et le nom des scènes. Sur une carte étroite, seule la scène en cours est nommée.
-- Le score s'écrit « 78 % » dans cette carte. Le reste de l'application garde « sur 100 ».
+- Le score s'écrit « 78 % », comme dans le reste de l'application depuis le 30 décembre 2026 (« sur 100 » auparavant).
 - La carte fixe reste seule quand le système demande moins d'animations, ou si le film ne se charge pas.
 
 - **Google ou e-mail**. La connexion par LinkedIn est supprimée, sur demande du propriétaire du projet : retirer aussi le fournisseur dans `lib/auth.ts` et ses variables d'environnement. Prévoir le cas des comptes déjà créés avec LinkedIn.
