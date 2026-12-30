@@ -1,3 +1,4 @@
+import { APP_SLOGAN } from "@/lib/app-name"
 import { ExampleResult } from "./example/ExampleResult"
 import { ExampleStage } from "./example/ExampleStage"
 
@@ -6,7 +7,7 @@ export function ResultExample() {
   return (
     <aside aria-labelledby="exemple" className="flex max-w-[36rem] flex-col gap-7 max-lg:hidden">
       <h2 id="exemple" className="text-4xl leading-[1.15] font-bold text-balance xl:text-5xl xl:leading-[1.12]">
-        Voyez ce qu&apos;il manque à votre CV avant de l&apos;envoyer
+        {APP_SLOGAN}
       </h2>
       <ExampleStage>
         <ExampleResult />
