@@ -14,6 +14,8 @@ export const chatStreamSchema = z
         // Optional: a first message has no conversation yet — the API creates
         // it and returns its id in the first SSE frame.
         conversation_id: z.string().uuid().optional(),
+        // The id the answer takes, chosen by the page to stop it.
+        message_id: z.string().uuid().optional(),
         analyse_id: z.string().uuid().optional(),
         cv_text: z.string().optional(),
         job_description: z.string().optional(),

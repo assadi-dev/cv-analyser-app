@@ -9,7 +9,7 @@ import { logError } from "@/lib/logger"
 import { useAnalyseStore, type AnalyseFailure } from "@/store/analyse.store"
 import type { SSEEvent } from "@/types"
 import { ANALYSE_STREAM_ENDPOINT, toAnalyseForm } from "../_api/analyse.api"
-import { announceCancelled } from "../_lib/analyse-cancel"
+import { announceCancelled } from "../_lib/cancelled"
 import { CONNECTION_LOST, UNUSABLE_ANSWER, describeCvError, describeFailure } from "../_lib/analyse-failure"
 import { stepAfter } from "../_lib/analyse-steps"
 

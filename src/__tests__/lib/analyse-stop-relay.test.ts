@@ -10,6 +10,8 @@ vi.mock("@/lib/api", async (original) => ({ ...(await original<object>()), apiEx
 
 import { POST as analyse } from "@/app/api/ia/analyse-stream/route"
 import { POST as stop } from "@/app/api/ia/analyse-stream/[analyseId]/stop/route"
+import { POST as stopAnswer } from "@/app/api/ia/chat/stream/[messageId]/stop/route"
+import { chatStreamSchema } from "@/app/api/chat/schema"
 
 const ID = "3f77c760-e4bf-4982-a826-b15cbb26f95c"
 const asked = (analyseId: string) =>
@@ -44,5 +46,28 @@ describe("stopping an analysis through the relay", () => {
     await analyse(new NextRequest("http://localhost/api/ia/analyse-stream", { method: "POST", body }))
 
     expect((multipart.mock.calls[0]?.[1] as FormData).get("analyse_id")).toBe(ID)
+  })
+})
+
+describe("stopping a chat answer through the relay", () => {
+  const askedFor = (messageId: string) =>
+    stopAnswer(new NextRequest(`http://localhost/api/ia/chat/stream/${messageId}/stop`, { method: "POST" }), {
+      params: Promise.resolve({ messageId }),
+    })
+
+  it("asks the API to stop that answer", async () => {
+    post.mockResolvedValue({ cancelled: true, message: "x" })
+
+    expect((await askedFor(ID)).status).toBe(200)
+    expect(post).toHaveBeenCalledWith(`/api/v1/chat/messages/${ID}/stop`, {}, { headers: {} })
+  })
+
+  it("refuses an id that would change the address of the API", async () => {
+    expect((await askedFor("../../account")).status).toBe(400)
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it("lets the id of the answer through with the question", () => {
+    expect(chatStreamSchema.parse({ question: "?", analyse_id: ID, message_id: ID })).toHaveProperty("message_id", ID)
   })
 })

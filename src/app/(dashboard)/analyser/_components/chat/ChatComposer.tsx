@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type FormEvent, type KeyboardEvent } from "react"
-import { SendHorizontal } from "lucide-react"
+import { SendHorizontal, Square } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
 import { useChatDictation } from "../../_hooks/useChatDictation"
 import { ChatDictationButton } from "./ChatDictationButton"
@@ -16,9 +16,22 @@ interface ChatComposerProps {
   suggestions: string[]
   /** An answer is on its way, or the conversation is not there yet: typing is fine, sending is not. */
   isBusy: boolean
+  /** An answer is on its way: it can be stopped. */
+  isAnswering: boolean
+  isStopping: boolean
+  onStop: () => void
 }
 
-export function ChatComposer({ question, onQuestionChange, onSend, suggestions, isBusy }: ChatComposerProps) {
+export function ChatComposer({
+  question,
+  onQuestionChange,
+  onSend,
+  suggestions,
+  isBusy,
+  isAnswering,
+  isStopping,
+  onStop,
+}: ChatComposerProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const dictation = useChatDictation({ draft: question, onDraftChange: onQuestionChange, enabled: true })
   const canSend = !isBusy && question.trim().length > 0
@@ -69,11 +82,26 @@ export function ChatComposer({ question, onQuestionChange, onSend, suggestions, 
               {dictation.supported && (
                 <ChatDictationButton listening={dictation.listening} onToggle={dictation.toggleDictation} />
               )}
-              {/* Not disabled when the field is empty: greyed out, it looks broken. */}
-              <InputGroupButton type="submit" variant="primary" size="sm" disabled={isBusy}>
-                <SendHorizontal aria-hidden="true" />
-                Envoyer
-              </InputGroupButton>
+              {isAnswering ? (
+                // Keyed: a button turned into another would submit on the click that stops.
+                <InputGroupButton
+                  key="stop"
+                  variant="primary"
+                  size="sm"
+                  disabled={isStopping}
+                  // Not on the second half of a double click on Envoyer.
+                  onClick={(event) => event.detail < 2 && onStop()}
+                >
+                  <Square aria-hidden="true" />
+                  Arrêter
+                </InputGroupButton>
+              ) : (
+                // Not disabled when the field is empty: greyed out, it looks broken.
+                <InputGroupButton key="send" type="submit" variant="primary" size="sm" disabled={isBusy}>
+                  <SendHorizontal aria-hidden="true" />
+                  Envoyer
+                </InputGroupButton>
+              )}
             </div>
           </InputGroupAddon>
         </InputGroup>

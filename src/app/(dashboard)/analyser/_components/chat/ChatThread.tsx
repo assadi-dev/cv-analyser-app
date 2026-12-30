@@ -15,6 +15,7 @@ import {
 import { demandNamedIn } from "../../_lib/demands"
 import type { ChatMessageItem, Demand } from "../../_types"
 import { ChatBubble } from "./ChatBubble"
+import ChatCancelled from "./ChatCancelled"
 import { ChatMarkdown } from "./ChatMarkdown"
 import { ChatReasoning } from "./ChatReasoning"
 import { ChatScrollOnSend } from "./ChatScrollOnSend"
@@ -35,6 +36,8 @@ interface ChatThreadProps {
   reasoning?: string
   /** The model is still thinking; false once its answer has started. */
   isReasoning?: boolean
+  /** Asks the last question again, when its answer was stopped. */
+  onRetry?: () => void
 }
 
 /**
@@ -54,7 +57,11 @@ export function ChatThread({
   isThinking = false,
   reasoning = "",
   isReasoning = true,
+  onRetry,
 }: ChatThreadProps) {
+  /** Only the last exchange can be asked again, once nothing is on its way. */
+  const retryFor = (index: number) => (index === messages.length - 1 && !isThinking ? onRetry : undefined)
+
   return (
     <MessageScrollerProvider autoScroll>
       <ChatScrollOnSend messages={messages} />
@@ -69,11 +76,19 @@ export function ChatThread({
                 initial={{ opacity: 0, transform: "translateY(20px)" }}
                 animate={{ opacity: 1, transform: "translateY(0)" }}
                 transition={{ duration: 0.3 }}
+                className="flex flex-col gap-4"
               >
                 {message.role === "user" ? (
-                  <ChatBubble author="user">
-                    <span className="whitespace-pre-wrap">{message.content}</span>
-                  </ChatBubble>
+                  <>
+                    <ChatBubble author="user">
+                      <span className="whitespace-pre-wrap">{message.content}</span>
+                    </ChatBubble>
+                    {message.isCancelled && (
+                      <ChatBubble author="assistant">
+                        <ChatCancelled onRetry={retryFor(index)} />
+                      </ChatBubble>
+                    )}
+                  </>
                 ) : (
                   <ChatBubble author="assistant">
                     {message.reasoning && (
@@ -86,6 +101,11 @@ export function ChatThread({
                       demand={demandNamedIn(messages[index - 1]?.content ?? "", demands)}
                       onAdded={onAdded}
                     />
+                    {message.isCancelled && (
+                      <div className="mt-3">
+                        <ChatCancelled onRetry={retryFor(index)} />
+                      </div>
+                    )}
                   </ChatBubble>
                 )}
               </MotionMessageScrollerItem>

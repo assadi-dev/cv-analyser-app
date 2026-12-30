@@ -16,6 +16,8 @@ export interface MessageApiResponse {
   reasoning?: string | null
   /** The answer was cut short. */
   is_partial?: boolean
+  /** The user stopped the answer: set on what was received of it, or on the question. */
+  is_cancelled?: boolean
   created_at: string
 }
 
@@ -37,8 +39,8 @@ export interface ChatContextApiResponse {
   usage_percent: number | null
 }
 
-/** `cancelled` is false when it is too late: the result is kept. */
-export interface AnalyseStopApiResponse {
+/** Asking to stop an analysis or an answer. `cancelled` is false when it is too late. */
+export interface StopApiResponse {
   cancelled: boolean
   message: string | null
 }
