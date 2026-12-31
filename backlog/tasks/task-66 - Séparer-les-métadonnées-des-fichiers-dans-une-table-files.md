@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T02:44:20Z'
-updated_date: '2026-12-31T19:51:27Z'
+updated_date: '2026-12-31T19:56:14Z'
 labels: []
 dependencies:
   - TASK-47
@@ -37,5 +37,5 @@ Les colonnes propres au fichier quittent cvs pour une table files (id, user_id, 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Code commité sur la branche feat/files-table de l'API (22b8a1f), pas encore poussé. La clé complète est dans files.key, son format dans app/core/storage_keys.py. Les réponses sur les CV gardent leurs champs ; la valeur de key porte désormais l'identifiant du propriétaire (le front ne la lit pas). Migration a9d4c2e7f518 jouée dans les deux sens sur une base jetable avec des lignes, et alembic check sans écart. Pour les CV existants, la migration lit la taille exacte du fichier (disque, puis bucket) et ne la déduit des Ko que si le fichier est illisible ; le nom d'origine est le nom affiché. Tests et essai S3 réussis.
+Code fusionné dans main de l'API par la PR #10 (5ccc510). La clé complète est dans files.key, son format dans app/core/storage_keys.py. Les réponses sur les CV gardent leurs champs ; la valeur de key porte désormais l'identifiant du propriétaire (le front ne la lit pas). Migration a9d4c2e7f518 jouée dans les deux sens sur une base jetable avec des lignes, et alembic check sans écart. Pour les CV existants, la migration lit la taille exacte du fichier (disque, puis bucket) et ne la déduit des Ko que si le fichier est illisible ; le nom d'origine est le nom affiché. Tests et essai S3 réussis. Reste à vérifier la migration après le déploiement.
 <!-- SECTION:NOTES:END -->
