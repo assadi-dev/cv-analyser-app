@@ -2,6 +2,8 @@
 
 MatchCV compares your CV with a job offer: a score, what is missing, and what to change before you apply. It also tracks your applications and your weekly goal.
 
+**Live:** <https://micandido.acerom-app-service.com>
+
 This is the Next.js front end. It needs the FastAPI back end, [`cv-analyser-api`](https://github.com/assadi-dev/cv-analyser-api), for the analyses, the CVs, the applications and the settings. The two are deployed together.
 
 ## Pages
