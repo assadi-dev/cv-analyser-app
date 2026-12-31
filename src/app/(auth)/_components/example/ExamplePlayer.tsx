@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { Player, type ErrorFallback, type PlayerRef } from "@remotion/player"
 import { DURATION, FPS, START, toFrame } from "../../_lib/example-timeline"
-import type { Size } from "../../_hooks/useElementSize"
+import type { Size } from "@/hooks/useElementSize"
 import { usePlayback } from "../../_hooks/usePlayback"
 import { ExampleControls } from "./ExampleControls"
 import { ExampleFilm } from "./ExampleFilm"

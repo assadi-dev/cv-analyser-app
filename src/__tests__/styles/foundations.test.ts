@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import postcss from "postcss"
 import tailwind from "@tailwindcss/postcss"
+import { DURATION, EASE } from "@/lib/motion"
 import { contrastRatio } from "./contrast"
 
 /**
@@ -99,5 +100,32 @@ describe("contrast", () => {
 
   it("the focus ring shows at 3:1", () => {
     expect(contrastRatio(token("ring"), token("background"))).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe("motion", () => {
+  it.each([
+    ["appui", DURATION.press],
+    ["bref", DURATION.short],
+    ["moyen", DURATION.medium],
+    ["ample", DURATION.long],
+    ["compte", DURATION.count],
+  ])("gives motion/react the duration « %s »", (name, seconds) => {
+    expect(token(`transition-duration-${name}`)).toBe(`${Math.round(seconds * 1000)}ms`)
+  })
+
+  it.each([
+    ["douce", EASE.smooth],
+    ["rebond", EASE.bounce],
+  ])("gives motion/react the curve « %s »", (name, curve) => {
+    expect(token(`ease-${name}`)).toBe(`cubic-bezier(${curve.join(", ")})`)
+  })
+
+  it.each([
+    "arrive", "bondit", "monte", "glisse", "fondu", "rang-0", "rang-1", "rang-5", "rang-7", "animate-parait", "animate-efface", "animate-ajoute",
+    "animate-pousse-x", "animate-pousse-y", "duration-appui", "duration-bref", "duration-moyen", "duration-ample",
+    "ease-douce", "ease-rebond",
+  ])("compiles .%s", (name) => {
+    expect(css).toMatch(new RegExp(`\\.${name}\\s*\\{`))
   })
 })

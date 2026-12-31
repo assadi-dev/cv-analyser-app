@@ -4,7 +4,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react"
 import { Card } from "@/components/ui/Card"
 import { cn } from "@/lib/utils"
 import { useAnimationAllowed } from "../../_hooks/useAnimationAllowed"
-import { useElementSize } from "../../_hooks/useElementSize"
+import { useElementSize } from "@/hooks/useElementSize"
 import { ExampleBoundary } from "./ExampleBoundary"
 
 /** Remotion comes with it, and only with it: never on a phone, nor when less motion is asked for. */
