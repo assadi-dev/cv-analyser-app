@@ -17,7 +17,7 @@ function SheetBackdrop() {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-backdrop"
-      className="fixed inset-0 z-50 bg-foreground/20 backdrop-blur-xs transition-opacity duration-240 data-ending-style:opacity-0 data-starting-style:opacity-0"
+      className="fixed inset-0 z-50 bg-foreground/20 backdrop-blur-xs transition-opacity duration-moyen data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-bref data-starting-style:opacity-0"
     />
   )
 }
@@ -30,7 +30,7 @@ function SheetContent({ className, ...props }: SheetPrimitive.Popup.Props) {
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-dvh flex-col overflow-y-auto border-l bg-popover text-popover-foreground shadow-lg outline-none transition-transform duration-240 ease-out data-ending-style:translate-x-full data-starting-style:translate-x-full",
+          "fixed inset-y-0 right-0 z-50 flex h-dvh flex-col overflow-y-auto border-l bg-popover text-popover-foreground shadow-lg outline-none transition-transform duration-moyen ease-douce data-closed:pointer-events-none data-ending-style:translate-x-full data-ending-style:duration-bref data-ending-style:ease-in data-starting-style:translate-x-full",
           className
         )}
         {...props}

@@ -13,7 +13,7 @@ export function Pill({ className, ...props }: Omit<Toggle.Props<string>, "classN
   return (
     <Toggle
       className={cn(
-        "h-11 flex-1 cursor-pointer rounded-[15px] border-2 border-contour bg-card px-2 text-[15px] font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-100",
+        "h-11 flex-1 cursor-pointer rounded-[15px] border-2 border-contour bg-card px-2 text-[15px] font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-appui",
         "hover:bg-muted active:translate-y-[3px] active:shadow-none",
         "data-pressed:translate-y-[3px] data-pressed:border-primary data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:shadow-none",
         className,

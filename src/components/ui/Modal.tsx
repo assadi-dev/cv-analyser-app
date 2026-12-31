@@ -1,10 +1,11 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
+import { use, useRef, type ReactNode } from "react"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Dialog } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 
+import { ModalExitContext } from "@/components/motion/ModalPresence"
 import { Button } from "@/components/ui/Button"
 import { cn } from "@/lib/utils"
 
@@ -64,6 +65,7 @@ export function Modal({
 }: ModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const footerRef = useRef<HTMLDivElement>(null)
+  const exit = use(ModalExitContext)
   // Both share the same parts: only the root, hence the role, differs.
   const Root = alert ? AlertDialog.Root : Dialog.Root
 
@@ -81,11 +83,17 @@ export function Modal({
   }
 
   return (
-    <Root open={open} onOpenChange={handleOpenChange}>
+    <Root
+      open={open && !exit?.isLeaving}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) exit?.onLeft()
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop
           data-slot="modal-backdrop"
-          className="fixed inset-0 isolate z-50 bg-foreground/20 backdrop-blur-xs duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className="fixed inset-0 isolate z-50 bg-foreground/20 backdrop-blur-xs duration-moyen data-closed:pointer-events-none data-closed:duration-bref data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         />
         <Dialog.Popup
           data-slot="modal"
@@ -101,8 +109,8 @@ export function Modal({
           }
           finalFocus={finalFocus}
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[var(--shadow-modal)] ring-1 ring-foreground/10 outline-none duration-100",
-            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[var(--shadow-modal)] ring-1 ring-foreground/10 outline-none duration-moyen ease-douce data-closed:pointer-events-none data-closed:duration-bref data-closed:ease-in",
+            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2.5 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             SIZES[size],
             className,
           )}

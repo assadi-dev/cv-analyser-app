@@ -25,7 +25,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn(
             popupSurface,
-            "max-h-(--available-height) max-w-(--available-width) min-w-40 overflow-x-hidden overflow-y-auto duration-240",
+            "max-h-(--available-height) max-w-(--available-width) min-w-40 overflow-x-hidden overflow-y-auto",
             className
           )}
           {...props}

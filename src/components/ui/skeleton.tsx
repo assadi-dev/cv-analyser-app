@@ -9,7 +9,7 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("rounded-md bg-secondary duration-300 fill-mode-backwards delay-200 animate-in fade-in-0", className)}
+      className={cn("rounded-md bg-secondary duration-moyen fill-mode-backwards delay-200 animate-in fade-in-0", className)}
       {...props}
     />
   )

@@ -40,7 +40,7 @@ export function AnalysisIndicator({ status, progress, href }: TrackedView) {
       aria-label={`${label}${isRunning ? `, ${progress} %` : ""}. ${hint}`}
       className={cn(
         buttonVariants({ variant }),
-        "animate-in fade-in zoom-in-85 duration-420 ease-[cubic-bezier(.3,1.5,.5,1)] max-[360px]:gap-1.5 max-[360px]:pr-2.5 max-[360px]:text-sm lg:min-w-59",
+        "animate-in fade-in zoom-in-85 duration-ample ease-rebond max-[360px]:gap-1.5 max-[360px]:pr-2.5 max-[360px]:text-sm lg:min-w-59",
         isRunning ? "pr-3 pl-1.5 [--tranche:0px]" : "pr-3.5 pl-2.5",
       )}
     >

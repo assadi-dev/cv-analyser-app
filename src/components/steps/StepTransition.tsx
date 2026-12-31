@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { AnimatePresence, motion, type Variants } from "motion/react"
+import { DURATION, EASE } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const DISTANCE = 32
@@ -9,8 +10,8 @@ const DISTANCE = 32
 // The new step comes from the side the user is heading to, the old one leaves by the other.
 const variants: Variants = {
   enter: (direction: number) => ({ x: direction * DISTANCE, opacity: 0 }),
-  center: { x: 0, opacity: 1, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
-  exit: (direction: number) => ({ x: -direction * DISTANCE, opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }),
+  center: { x: 0, opacity: 1, transition: { duration: DURATION.medium, ease: EASE.smooth } },
+  exit: (direction: number) => ({ x: -direction * DISTANCE, opacity: 0, transition: { duration: DURATION.short, ease: "easeIn" } }),
 }
 
 interface StepTransitionProps {

@@ -27,7 +27,7 @@ export function NavBrand({ scrolled }: { scrolled: boolean }) {
       {analysis ? (
         <AnalysisIndicator {...analysis} />
       ) : (
-        <Logo className={cn("origin-left transition-transform duration-320 ease-out", scrolled && "scale-94")} />
+        <Logo className={cn("origin-left transition-transform duration-ample ease-douce", scrolled && "scale-94")} />
       )}
     </>
   )

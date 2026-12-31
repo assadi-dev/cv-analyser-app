@@ -12,7 +12,7 @@ export function MeterBar({ ratio, className }: MeterBarProps) {
   return (
     <span aria-hidden="true" className={cn("block h-2 w-full overflow-hidden rounded-full bg-muted", className)}>
       <span
-        className="block h-full rounded-full bg-primary transition-[width] duration-500"
+        className="block h-full origin-left animate-pousse-x rounded-full bg-primary transition-[width] duration-ample ease-douce"
         // A small share stays visible, none stays empty.
         style={{ width: `${width}%`, minWidth: width > 0 ? 6 : 0 }}
       />

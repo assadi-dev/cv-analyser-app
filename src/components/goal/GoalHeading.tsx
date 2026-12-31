@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { Pencil, Target } from "lucide-react"
 import type { Goal } from "@/api/goal.api"
+import ModalPresence from "@/components/motion/ModalPresence"
 import { Button } from "@/components/ui/Button"
 import { useModal } from "@/hooks/useModal"
 import { cn } from "@/lib/utils"
@@ -36,7 +37,9 @@ export function GoalHeading({ goal, context, title, children }: GoalHeadingProps
         {goal ? <Pencil aria-hidden="true" /> : <Target aria-hidden="true" />}
         {goal ? "Modifier" : "Définir un objectif"}
       </Button>
-      {modal.isOpen && <GoalModal onClose={modal.close} goal={goal} context={context} />}
+      <ModalPresence>
+        {modal.isOpen && <GoalModal onClose={modal.close} goal={goal} context={context} />}
+      </ModalPresence>
     </div>
   )
 }
