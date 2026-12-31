@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import { Award, CircleAlert, Lightbulb, Sparkles, type LucideIcon } from "lucide-react"
 import { SectionCard } from "@/components/layout/SectionCard"
 import { Badge } from "@/components/ui/Badge"
@@ -28,11 +27,11 @@ export function RecommendationsCard({ recommendations, className }: Recommendati
       className={className}
     >
       <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-        {recommendations.map(({ type, title, description }, index) => {
+        {recommendations.map(({ type, title, description }) => {
           // The type comes from a model: it can be anything.
           const { icon: Icon, tile } = LOOKS[type] ?? LOOKS.info
           return (
-            <li key={title} className="monte flex items-start gap-3 [--pas:60ms]" style={{ "--rang": index } as CSSProperties}>
+            <li key={title} className="flex items-start gap-3">
               <span aria-hidden="true" className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", tile)}>
                 <Icon className="size-4.5" />
               </span>

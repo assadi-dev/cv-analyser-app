@@ -158,7 +158,7 @@ Les durées et les courbes sont définies une seule fois, dans `src/app/globals.
 - **Listes et kanban** : ajouter, retirer, déplacer et trier se voient. Chercher et filtrer changent la liste sans mouvement. Une carte déposée à la souris reste où la main l'a posée.
 - **Résultats, « Les demandes de l'offre »** : les pastilles montent l'une après l'autre, à 30 ms d'écart.
 - **Résultats, carte du conseil** : l'étiquette, le titre et le texte entrent par la gauche, à 60 ms d'écart, puis les boutons apparaissent en fondu, l'un après l'autre, sans bouger. Le tout se rejoue à chaque clic sur une demande, même déjà choisie, et à chaque réponse.
-- **Résultats, « Recommandations IA »** : les conseils montent l'un après l'autre, à 60 ms d'écart.
+- **Résultats, « Recommandations IA »** : la carte monte avec la page, ses conseils n'ont pas de mouvement propre.
 - **Scores** : ceux des résultats, et les trois chiffres de l'aperçu du dashboard seulement, comptent depuis 0.
 - **Aucune attente** : un élément est tout de suite à sa place finale, on peut cliquer pendant qu'il arrive.
 - `prefers-reduced-motion` coupe toutes les animations et transitions.

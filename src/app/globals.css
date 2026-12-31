@@ -242,10 +242,10 @@
   animation-delay: calc(80ms + min(var(--rang, 0), 9) * 60ms);
 }
 
-/* Les éléments d'une carte, une fois la carte en place. `--rang` : leur place, `--pas` : l'écart. */
+/* Les pastilles d'un groupe, une fois leur carte en place. `--rang` : leur place. */
 @utility monte {
   animation: arrive var(--transition-duration-moyen) var(--ease-douce) backwards;
-  animation-delay: calc(80ms + min(var(--rang, 0), 14) * var(--pas, 30ms));
+  animation-delay: calc(80ms + min(var(--rang, 0), 14) * 30ms);
 }
 
 /* Le conseil choisi : ses textes entrent par la gauche, l'un après l'autre. */

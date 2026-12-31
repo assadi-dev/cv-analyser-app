@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T21:11:50Z'
-updated_date: '2026-12-31T00:45:56Z'
+updated_date: '2026-12-31T00:54:06Z'
 labels:
   - front
 dependencies: []
@@ -64,6 +64,8 @@ Constaté dans le code le 30/12/2026 : rien n'anime le passage d'une page à l'a
 31/12/2026 : maquette validée. Passage de page « Montée ». Le squelette ne se joue qu'une fois : au premier chargement, pas en revenant sur une page déjà vue.
 
 31/12/2026 : ajouts demandés pendant la réalisation. Résultats : pastilles et recommandations qui montent l'une après l'autre, carte du conseil rejouée à chaque clic (textes par la gauche, boutons en fondu), scores qui comptent. Dashboard : les trois chiffres de l'aperçu comptent aussi. Contrepartie du squelette joué une seule fois : un réglage modifié dans un autre onglet apparaît après un rechargement.
+
+31/12/2026 : après essai avec une vraie analyse, l'arrivée l'une après l'autre des recommandations est retirée. Leur carte monte toujours avec la page.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
