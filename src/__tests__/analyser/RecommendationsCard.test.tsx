@@ -17,6 +17,13 @@ describe("RecommendationsCard", () => {
     expect(screen.getByRole("listitem")).not.toHaveTextContent("*")
   })
 
+  it("brings them up one after the other", () => {
+    render(<RecommendationsCard recommendations={[advice("Un.", "Un"), advice("Deux.", "Deux")]} />)
+    const items = screen.getAllByRole("listitem")
+    expect(items.map((item) => item.style.getPropertyValue("--rang"))).toEqual(["0", "1"])
+    for (const item of items) expect(item).toHaveClass("monte")
+  })
+
   it("fetches no picture the model names", () => {
     const { container } = render(<RecommendationsCard recommendations={[advice("Voici ![x](https://example.com/x.png) le conseil.")]} />)
 

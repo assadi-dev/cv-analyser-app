@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Gauge, MessagesSquare, Send, type LucideIcon } from "lucide-react"
 import type { ApplicationStats } from "@/api/stats.api"
+import CountUp from "@/components/motion/CountUp"
 import { Card } from "@/components/ui/Card"
 import { ScoreValue } from "@/components/ui/score-value"
 import { sentThisPeriod } from "@/lib/goal/goal-progress"
@@ -30,10 +31,10 @@ export function OverviewCard({ applications, scores, goal, className }: Overview
         </div>
         <dl className="grid grid-cols-3 gap-2 text-sm sm:gap-3">
           <Figure icon={Send} label="Envoyées" note={describeSentThisWeek(sentThisPeriod(applications, "week"))}>
-            {applications.sent}
+            <CountUp value={applications.sent} />
           </Figure>
           <Figure icon={MessagesSquare} label="Entretiens" note={describeInterviewRate(applications.sent, applications.interviews)}>
-            {applications.interviews}
+            <CountUp value={applications.interviews} />
           </Figure>
           <AverageScore scores={scores} />
         </dl>
@@ -48,7 +49,7 @@ function AverageScore({ scores: { data } }: { scores: ScoresQuery }) {
   if (average !== undefined) {
     return (
       <Figure icon={Gauge} label="Score moyen" note={`${lastScore(data)} à la dernière analyse`}>
-        <ScoreValue score={average} />
+        <ScoreValue score={<CountUp value={average} />} />
       </Figure>
     )
   }
