@@ -16,7 +16,7 @@ const ANSWERED: Record<DemandAnswer, string> = {
   skipped: "On la laisse de côté. Un manque assumé vaut mieux qu'une ligne inventée.",
 }
 
-export function AdviceCard({ selected, next, select, answer }: Demands) {
+export function AdviceCard({ selected, next, visit, select, answer }: Demands) {
   const actionsRef = useRef<HTMLDivElement>(null)
   if (!selected) return null
 
@@ -30,39 +30,39 @@ export function AdviceCard({ selected, next, select, answer }: Demands) {
   }
 
   return (
-    <Card padding="sm" className="flex min-h-54 flex-col gap-4 overflow-hidden">
+    <Card padding="sm" className="fondu flex min-h-54 flex-col gap-4 overflow-hidden">
       <div role="region" aria-label="Conseil" aria-live="polite" className="flex flex-1 flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <p className="flex flex-wrap items-center gap-2 text-sm">
+        <div key={`title-${visit}`} className="flex flex-col gap-1">
+          <p className="glisse rang-0 flex flex-wrap items-center gap-2 text-sm">
             <b>{label}</b>
             {state === "todo" && mentions > 1 && <Badge variant="warning">Cité {mentions} fois dans l&apos;offre</Badge>}
           </p>
-          <h2 className="text-2xl leading-snug font-bold text-balance">{withoutMarks(advice.title)}</h2>
+          <h2 className="glisse rang-1 text-2xl leading-snug font-bold text-balance">{withoutMarks(advice.title)}</h2>
         </div>
-        <AdviceText content={isAnswered ? ANSWERED[state] : advice.text} className="text-base" />
+        <AdviceText key={`text-${visit}`} content={isAnswered ? ANSWERED[state] : advice.text} className="glisse rang-2 text-base" />
       </div>
       {state !== "covered" && (
-        <div ref={actionsRef} className="-mx-4 -mb-4 flex flex-wrap gap-3 border-t bg-muted/50 p-4 pb-5 max-sm:*:w-full">
+        <div key={visit} ref={actionsRef} className="-mx-4 -mb-4 flex flex-wrap gap-3 border-t bg-muted/50 p-4 pb-5 max-sm:*:w-full">
           {isAnswered ? (
             <>
               {next && (
-                <Button size="lg" onClick={() => act(() => select(next.id))}>
+                <Button size="lg" className="fondu rang-3" onClick={() => act(() => select(next.id))}>
                   Demande suivante
                   <ArrowRight aria-hidden="true" />
                 </Button>
               )}
-              <Button size="lg" variant="outline" onClick={() => act(() => answer(id, null))}>
+              <Button size="lg" variant="outline" className="fondu rang-4" onClick={() => act(() => answer(id, null))}>
                 <Undo2 aria-hidden="true" />
                 Annuler
               </Button>
             </>
           ) : (
             <>
-              <Button size="lg" onClick={() => act(() => answer(id, "added"))}>
+              <Button size="lg" className="fondu rang-3" onClick={() => act(() => answer(id, "added"))}>
                 <Check aria-hidden="true" />
                 C&apos;est ajouté à mon CV
               </Button>
-              <Button size="lg" variant="outline" onClick={() => act(() => answer(id, "skipped"))}>
+              <Button size="lg" variant="outline" className="fondu rang-4" onClick={() => act(() => answer(id, "skipped"))}>
                 Je ne l&apos;ai pas pratiqué
               </Button>
             </>

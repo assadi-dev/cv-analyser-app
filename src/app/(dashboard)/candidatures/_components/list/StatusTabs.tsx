@@ -2,6 +2,7 @@
 
 import { Toggle } from "@base-ui/react/toggle"
 import { ChoiceGroup } from "@/components/ui/choice-group"
+import SlidingThumb from "@/components/ui/sliding-thumb"
 import type { BoardCard, CandidatureStatus } from "@/types"
 import { STATUSES } from "../../_lib/statuses"
 
@@ -27,14 +28,15 @@ export function StatusTabs({ cards, status, onChange }: StatusTabsProps) {
       value={status ?? ALL}
       onValueChange={(value) => onChange(value === ALL ? null : value)}
       // `p-3` keeps the focus ring inside the part that scrolls.
-      className="flex gap-1 overflow-x-auto border-b p-3"
+      className="group/thumb relative isolate flex gap-1 overflow-x-auto border-b p-3"
     >
+      <SlidingThumb value={status ?? ALL} className="rounded-[10px] bg-secondary" />
       {tabs.map((tab) => (
         <Toggle
           key={tab.value}
           value={tab.value}
           data-status-tab
-          className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-3.5 font-bold whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground doigt:h-11"
+          className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-3.5 font-bold whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted data-pressed:text-secondary-foreground not-group-data-thumb/thumb:data-pressed:bg-secondary group-data-thumb/thumb:data-pressed:hover:bg-transparent doigt:h-11"
         >
           {tab.label}
           <span className="font-semibold tabular-nums">{tab.count}</span>

@@ -86,7 +86,7 @@ function Details({ context }: { context: ChatContextApiResponse }) {
               className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-muted"
             >
               <div
-                className={cn("h-full rounded-full transition-[width] duration-500", LEVEL_BAR[contextLevel(percent)])}
+                className={cn("h-full rounded-full transition-[width] duration-ample ease-douce", LEVEL_BAR[contextLevel(percent)])}
                 // The one dynamic value of the bar: a class cannot carry it.
                 style={{ width: `${gaugeFill(percent)}%` }}
               />

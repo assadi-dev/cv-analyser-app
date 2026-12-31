@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { useCvs } from "@/hooks/useCvs"
+import ModalPresence from "@/components/motion/ModalPresence"
+import ViewSwitch from "@/components/motion/ViewSwitch"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { findVisible } from "@/lib/focus"
 import type { BoardCard, CandidatureStatus } from "@/types"
@@ -84,37 +86,41 @@ export function CandidaturePanel({ card, isOpen, onClose, onClosed, onStatusChan
           initialFocus={hasEdited ? () => findVisible("[data-edit]") ?? true : undefined}
           finalFocus={finalFocus}
         >
-          {reading === "offer" && detail?.job_description ? (
-            <OfferView subtitle={subtitle} text={detail.job_description} url={card.source_url} onBack={back} onEdit={() => edit("offer")} />
-          ) : reading === "cv" && card.cv_id ? (
-            <CvView
-              cvId={card.cv_id}
-              name={cvs.find((cv) => cv.id === card.cv_id)?.name ?? "CV joint"}
-              onBack={back}
-              onChange={() => edit("cv")}
-            />
-          ) : reading === "notes" ? (
-            <NotesView card={card} subtitle={subtitle} onBack={back} />
-          ) : (
-            <SheetOverview
-              card={card}
-              detail={detail}
-              isDetailError={isError && !data}
-              onRetryDetail={() => void refetch()}
-              returnTo={returnTo}
-              isDeleting={isDeleting}
-              onStatusChange={onStatusChange}
-              onRead={read}
-              onEdit={edit}
-              onDelete={() => remove(card, { onSuccess: onClose })}
-            />
-          )}
+          <ViewSwitch view={reading ?? "overview"} className="flex grow flex-col *:grow">
+            {reading === "offer" && detail?.job_description ? (
+              <OfferView subtitle={subtitle} text={detail.job_description} url={card.source_url} onBack={back} onEdit={() => edit("offer")} />
+            ) : reading === "cv" && card.cv_id ? (
+              <CvView
+                cvId={card.cv_id}
+                name={cvs.find((cv) => cv.id === card.cv_id)?.name ?? "CV joint"}
+                onBack={back}
+                onChange={() => edit("cv")}
+              />
+            ) : reading === "notes" ? (
+              <NotesView card={card} subtitle={subtitle} onBack={back} />
+            ) : (
+              <SheetOverview
+                card={card}
+                detail={detail}
+                isDetailError={isError && !data}
+                onRetryDetail={() => void refetch()}
+                returnTo={returnTo}
+                isDeleting={isDeleting}
+                onStatusChange={onStatusChange}
+                onRead={read}
+                onEdit={edit}
+                onDelete={() => remove(card, { onSuccess: onClose })}
+              />
+            )}
+          </ViewSwitch>
         </SheetContent>
       </Sheet>
 
-      {editedStep && detail && (
-        <EditCandidatureModal candidature={detail} initialStep={editedStep} onClose={() => setEditedStep(null)} />
-      )}
+      <ModalPresence>
+        {editedStep && detail && (
+          <EditCandidatureModal candidature={detail} initialStep={editedStep} onClose={() => setEditedStep(null)} />
+        )}
+      </ModalPresence>
     </>
   )
 }

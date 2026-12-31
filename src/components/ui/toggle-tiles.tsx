@@ -22,7 +22,7 @@ export function ToggleTile({ value, label, detail, className }: ToggleTileProps)
     <Toggle
       value={value}
       className={cn(
-        "group/choice flex min-h-16 cursor-pointer items-center gap-2.5 rounded-[18px] border-2 border-contour bg-card px-3 py-2.5 text-left font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-100 max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-sm",
+        "group/choice flex min-h-16 cursor-pointer items-center gap-2.5 rounded-[18px] border-2 border-contour bg-card px-3 py-2.5 text-left font-extrabold shadow-[0_3px_0_var(--relief-doux)] transition-[translate,box-shadow,background-color] duration-appui max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-sm",
         "hover:bg-muted active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50",
         "data-pressed:translate-y-[3px] data-pressed:border-primary data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:shadow-none",
         className,

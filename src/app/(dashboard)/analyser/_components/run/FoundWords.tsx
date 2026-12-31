@@ -14,7 +14,7 @@ export function FoundWords({ words }: { words: string[] }) {
       key={word}
       variant="purple"
       style={{ animationDelay: `${Math.round(index * gap)}ms` }}
-      className="animate-in fade-in zoom-in-75 slide-in-from-bottom-2 fill-mode-backwards duration-420 ease-[cubic-bezier(.3,1.5,.5,1)]"
+      className="animate-in fade-in zoom-in-75 slide-in-from-bottom-2 fill-mode-backwards duration-ample ease-rebond"
     >
       <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
       {word}

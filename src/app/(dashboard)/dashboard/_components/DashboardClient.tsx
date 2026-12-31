@@ -4,6 +4,8 @@ import { RotateCcw, ServerOff } from "lucide-react"
 import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
 import { PageMessage } from "@/components/layout/PageMessage"
 import { WarmBackground } from "@/components/layout/WarmBackground"
+import LoadingSwap from "@/components/motion/LoadingSwap"
+import ModalPresence from "@/components/motion/ModalPresence"
 import { Button } from "@/components/ui/Button"
 import { toSavedService } from "@/lib/ai-provider/saved"
 import { describeAiSetup } from "@/lib/ai-provider/setup"
@@ -66,33 +68,32 @@ export function DashboardClient({ firstName, allowLocal }: DashboardClientProps)
       {isReady && !setup.ai_configured && (
         <AiSetupNotice text={describeAiSetup(savedService)} onOpen={setupWindow.open} />
       )}
-      {!isReady ? (
-        <DashboardSkeleton />
-      ) : isFirstDay(setup) ? (
-        <FirstDay
-          firstName={firstName}
-          setup={setup}
-          applications={applications}
-          goal={goal}
-          savedService={savedService}
-          onSetUpService={setupWindow.open}
-        />
-      ) : (
-        <DashboardView
-          applications={applications}
-          scores={scores}
-          goal={goal}
-        />
-      )}
-      {isReady && setupWindow.steps && profil && (
-        <SetupModal
-          firstName={firstName}
-          steps={setupWindow.steps}
-          profil={profil}
-          allowLocal={allowLocal}
-          onClose={setupWindow.close}
-        />
-      )}
+      <LoadingSwap isLoading={!isReady} skeleton={<DashboardSkeleton />}>
+        {isReady &&
+          (isFirstDay(setup) ? (
+            <FirstDay
+              firstName={firstName}
+              setup={setup}
+              applications={applications}
+              goal={goal}
+              savedService={savedService}
+              onSetUpService={setupWindow.open}
+            />
+          ) : (
+            <DashboardView applications={applications} scores={scores} goal={goal} />
+          ))}
+      </LoadingSwap>
+      <ModalPresence>
+        {isReady && setupWindow.steps && profil && (
+          <SetupModal
+            firstName={firstName}
+            steps={setupWindow.steps}
+            profil={profil}
+            allowLocal={allowLocal}
+            onClose={setupWindow.close}
+          />
+        )}
+      </ModalPresence>
     </>
   )
 }

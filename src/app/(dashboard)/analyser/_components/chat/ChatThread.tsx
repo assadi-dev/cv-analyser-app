@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { ArrowDownIcon } from "lucide-react"
 import { motion } from "motion/react"
+import { DURATION, EASE } from "@/lib/motion"
 import { PulsatingDots } from "@/components/loading-ui/pulsating-dots"
 import {
   MessageScroller,
@@ -75,7 +76,7 @@ export function ChatThread({
                 messageId={message.id}
                 initial={{ opacity: 0, transform: "translateY(20px)" }}
                 animate={{ opacity: 1, transform: "translateY(0)" }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: DURATION.medium, ease: EASE.smooth }}
                 className="flex flex-col gap-4"
               >
                 {message.role === "user" ? (

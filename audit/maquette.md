@@ -3,7 +3,7 @@
 Ce document sert à reproduire la maquette en code. Il consigne ce qui a été validé, ce qui a été écarté et ce qui reste à décider.
 
 - **Maquette** : [MatchCV, refonte](https://claude.ai/artifact/8qZdNzH4trwRVghnuF8gmq) (privée, visible par son propriétaire)
-- **Dernière mise à jour** : 28 décembre 2026
+- **Dernière mise à jour** : 31 décembre 2026
 - **Voir aussi** : [inspection UI/UX](inspection.md), qui liste les défauts à corriger pendant la refonte
 - **Suivi** : les décisions et l'état des vues sont aussi dans Backlog (`backlog decision list`, `backlog doc view doc-1`)
 
@@ -139,7 +139,29 @@ Sous 1 024 px, ou sur un écran tactile, tout contrôle offre une zone d'au moin
 
 ### Mouvement
 
-- Bouton : 100 ms. Menu et fiche latérale : 240 ms. Barre de navigation : 320 ms.
+Validé le 31 décembre 2026 sur la [maquette du mouvement](https://claude.ai/artifact/GhxHnM5xQM2wBoHb7bmG7H) (privée), puis complété à l'écran pour les résultats et le dashboard.
+
+Les durées et les courbes sont définies une seule fois, dans `src/app/globals.css`, et reprises par `src/lib/motion.ts` pour motion/react. Un test vérifie que les deux restent égaux.
+
+| Durée | Classe | Usage |
+|---|---|---|
+| 100 ms | `duration-appui` | Un bouton qui s'enfonce |
+| 160 ms | `duration-bref` | Tout ce qui se ferme, les menus |
+| 240 ms | `duration-moyen` | Page, contenu, modale, fiche, onglet, ligne de liste |
+| 320 ms | `duration-ample` | Barre du haut, graphiques, carte du kanban |
+| 800 ms | `duration-compte` | Un score qui compte, avec sa barre |
+
+- Courbe « douce » pour tout ce qui bouge. Courbe « rebond » pour les petites récompenses seulement (objectif coché, mot trouvé).
+- **Page** : « Montée ». La nouvelle page remplace l'ancienne d'un coup, puis ses blocs montent à 40 ms d'écart, six au plus. La barre de navigation ne bouge pas.
+- **Chargement** : le squelette s'efface sur place, sans que rien ne bouge une seconde fois. Il ne se joue qu'une fois : au premier chargement, pas en revenant sur une page déjà vue.
+- **Données rafraîchies** : aucune animation ne se rejoue.
+- **Listes et kanban** : ajouter, retirer, déplacer et trier se voient. Chercher et filtrer changent la liste sans mouvement. Une carte déposée à la souris reste où la main l'a posée.
+- **Résultats, « Les demandes de l'offre »** : les pastilles montent l'une après l'autre, à 30 ms d'écart.
+- **Résultats, carte du conseil** : l'étiquette, le titre et le texte entrent par la gauche, à 60 ms d'écart, puis les boutons apparaissent en fondu, l'un après l'autre, sans bouger. Le tout se rejoue à chaque clic sur une demande, même déjà choisie, et à chaque réponse.
+- **Résultats, « Recommandations IA »** : la carte monte avec la page, ses conseils n'ont pas de mouvement propre.
+- **Pages d'erreur, page introuvable, contenu qui ne se charge pas** : la carte monte, puis l'icône, le titre, le texte et les boutons montent l'un après l'autre, à 60 ms d'écart.
+- **Scores** : ceux des résultats, et les trois chiffres de l'aperçu du dashboard seulement, comptent depuis 0.
+- **Aucune attente** : un élément est tout de suite à sa place finale, on peut cliquer pendant qu'il arrive.
 - `prefers-reduced-motion` coupe toutes les animations et transitions.
 
 ## Composants
@@ -150,7 +172,7 @@ Style unique pour **tous** les boutons. L'effet vient d'une ombre pleine sous le
 
 ```tsx
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center font-extrabold whitespace-nowrap shadow-[0_var(--tranche)_0_var(--relief)] transition-[translate,box-shadow,background-color] duration-100 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-(--tranche) active:shadow-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button inline-flex shrink-0 items-center justify-center font-extrabold whitespace-nowrap shadow-[0_var(--tranche)_0_var(--relief)] transition-[translate,box-shadow,background-color] duration-appui outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-(--tranche) active:shadow-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -305,6 +327,7 @@ Trois lignes : L'offre, CV, Notes. Le texte est à gauche (titre et aperçu sur 
 | Absent | « Ajouter », icône `Plus` | Offre et CV : la modale s'ouvre sur la bonne étape. Notes : le champ s'ouvre dans la fiche |
 
 - **Offre** : texte complet, « Modifier », et « Ouvrir l'annonce » si un lien est enregistré.
+- **Lien de l'offre** (demandé le 31 décembre 2026) : une ligne dans les informations de la fiche. « Ouvrir », qui ouvre l'annonce dans un nouvel onglet, ou « Ajouter le lien », qui ouvre la modale sur l'étape « L'offre ».
 - **CV** : aperçu du PDF et « Changer de CV ». L'application affiche le vrai fichier. Si le navigateur n'affiche pas les PDF, comme sur la plupart des téléphones, elle montre son nom et « Ouvrir le fichier ».
 - **Notes** : modifiables sur place, enregistrées pendant la saisie.
 - Échap revient d'abord à la fiche, puis la ferme.

@@ -20,7 +20,7 @@ const ROW_WIDTHS = ["w-11/12", "w-8/12", "w-7/12", "w-5/12", "w-5/12"]
 export function DashboardSkeleton() {
   return (
     <div aria-busy="true" className="grid grid-cols-1 gap-4 *:min-w-0 md:grid-cols-2 lg:grid-cols-6">
-      <Card padding="sm" className="col-span-full grid gap-6 md:p-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
+      <Card padding="sm" className="arrive col-span-full grid gap-6 md:p-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
         <div className="flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-3">
             <h1 className="sr-only">Dashboard</h1>
@@ -52,19 +52,19 @@ export function DashboardSkeleton() {
         </div>
       </Card>
 
-      <SectionCard icon={TrendingUp} title="Évolution du score" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
+      <SectionCard icon={TrendingUp} title="Évolution du score" description={<Skeleton className="h-5 w-48" />} className="arrive rang-1 md:col-span-full lg:col-span-3">
         <div className="flex flex-col gap-5">
           <Skeleton className="h-11 rounded-[14px]" />
           <Skeleton className="h-64 rounded-xl" />
         </div>
       </SectionCard>
-      <SectionCard icon={CalendarCheck} title="Rythme" description={<Skeleton className="h-5 w-48" />} className="md:col-span-full lg:col-span-3">
+      <SectionCard icon={CalendarCheck} title="Rythme" description={<Skeleton className="h-5 w-48" />} className="arrive rang-2 md:col-span-full lg:col-span-3">
         {/* All the same height: uneven bars would look like a result. */}
         <div className="grid min-h-44 flex-1 grid-cols-8 items-end gap-3 border-b px-1">
           {Array.from({ length: 8 }, (_, bar) => <Skeleton key={bar} className="mx-auto h-1/2 w-full max-w-9 rounded-b-none" />)}
         </div>
       </SectionCard>
-      <SectionCard icon={Route} title="Parcours" description={<Skeleton className="h-5 w-64" />} footer={<Skeleton className="h-5 w-56" />} className="col-span-full">
+      <SectionCard icon={Route} title="Parcours" description={<Skeleton className="h-5 w-64" />} footer={<Skeleton className="h-5 w-56" />} className="arrive rang-3 col-span-full">
         <div className="grid gap-5 md:grid-cols-3">
           {[1, 2, 3].map((step) => (
             <div key={step} className="flex flex-col gap-3">
@@ -75,7 +75,7 @@ export function DashboardSkeleton() {
         </div>
       </SectionCard>
       {DISTRIBUTIONS.map(({ icon, title }) => (
-        <SectionCard key={title} icon={icon} title={title} description={<Skeleton className="h-5 w-48" />} footer={<Skeleton className="h-5 w-32" />} className="last:md:col-span-full lg:col-span-2 last:lg:col-span-2">
+        <SectionCard key={title} icon={icon} title={title} description={<Skeleton className="h-5 w-48" />} footer={<Skeleton className="h-5 w-32" />} className="arrive rang-4 last:md:col-span-full lg:col-span-2 last:lg:col-span-2">
           <div className="flex flex-col gap-3">
             {ROW_WIDTHS.map((width, row) => <Skeleton key={row} className={`h-5 ${width}`} />)}
           </div>

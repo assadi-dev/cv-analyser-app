@@ -32,7 +32,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "w-fit max-w-xs origin-(--transform-origin) rounded-[10px] bg-foreground px-3 py-1.5 text-[13px] text-balance text-background duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "w-fit max-w-xs origin-(--transform-origin) rounded-[10px] bg-foreground px-3 py-1.5 text-[13px] text-balance text-background duration-appui data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}

@@ -57,7 +57,7 @@ export function Stepper({ steps, currentIndex, isFree = false, onStepClick }: St
               </button>
               {hasLine && (
                 <span aria-hidden="true" className="pointer-events-none h-0.5 min-w-1 flex-1 overflow-hidden rounded-full bg-border">
-                  <span className={cn("block h-full origin-left bg-primary transition-transform duration-300", isDone ? "scale-x-100" : "scale-x-0")} />
+                  <span className={cn("block h-full origin-left bg-primary transition-transform duration-ample ease-douce", isDone ? "scale-x-100" : "scale-x-0")} />
                 </span>
               )}
             </li>

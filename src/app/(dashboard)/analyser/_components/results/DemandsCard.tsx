@@ -38,7 +38,7 @@ export function DemandsCard({ demands, selected, select }: Demands) {
         </>
       }
     >
-      <DemandPills demands={demands} selectedId={selected?.id} onSelect={select} aria-label="Les demandes de l'offre" />
+      <DemandPills demands={demands} selectedId={selected?.id} onSelect={select} isStaggered aria-label="Les demandes de l'offre" />
     </SectionCard>
   )
 }

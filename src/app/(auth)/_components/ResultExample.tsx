@@ -11,7 +11,7 @@ export function ResultExample() {
   const [isPlaying, setIsPlaying] = useState(false)
 
   return (
-    <aside aria-labelledby="exemple" className="flex max-w-[36rem] flex-col gap-7 max-lg:hidden">
+    <aside aria-labelledby="exemple" className="arrive rang-1 flex max-w-[36rem] flex-col gap-7 max-lg:hidden">
       <h2 id="exemple" className="text-4xl leading-[1.15] font-bold text-balance xl:text-5xl xl:leading-[1.12]">
         <RotatingSlogan isRunning={isPlaying} />
       </h2>

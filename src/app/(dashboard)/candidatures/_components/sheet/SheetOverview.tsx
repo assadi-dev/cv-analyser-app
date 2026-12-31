@@ -13,6 +13,7 @@ import { CompanyInitial } from "../CompanyInitial"
 import { StatusSelect } from "../StatusSelect"
 import { DeleteCandidature } from "./DeleteCandidature"
 import { DocumentRow } from "./DocumentRow"
+import OfferLink from "./OfferLink"
 import { ScorePanel } from "./ScorePanel"
 import type { SheetDocument } from "./types"
 
@@ -140,6 +141,9 @@ export function SheetOverview({
         <Fact label="Mode de travail">{workModeLabel(card.work_mode) ?? UNKNOWN}</Fact>
         <Fact label="Job board">{card.job_board?.name ?? NO_JOB_BOARD}</Fact>
         {card.source_name && <Fact label="Nom de l'offre">{card.source_name}</Fact>}
+        <Fact label="Lien de l'offre">
+          <OfferLink url={card.source_url} onAdd={() => onEdit("offer")} disabled={!detail} />
+        </Fact>
         <Fact label="Envoyée le">{describeSentAt(card)}</Fact>
         {detail?.contacts.map((contact) => (
           <Fact key={contact.id} label={contact.name}>

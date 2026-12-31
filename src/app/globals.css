@@ -76,6 +76,13 @@
   --animate-bolt: bolt 1.6s ease-in-out infinite;
 
   /* Variables posées sur <html> par next/font (src/app/fonts.ts). */
+  /* Ce que ces animations font est écrit plus bas, « Mouvement ». */
+  --animate-parait: parait var(--transition-duration-moyen) var(--ease-douce) backwards;
+  --animate-efface: efface var(--transition-duration-moyen) linear forwards;
+  --animate-ajoute: ajoute 800ms var(--ease-douce) backwards;
+  --animate-pousse-x: pousse-x var(--transition-duration-ample) var(--ease-douce) backwards;
+  --animate-pousse-y: pousse-y var(--transition-duration-ample) var(--ease-douce) backwards;
+
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-shantell), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 }
@@ -83,6 +90,18 @@
 /* `static` : ces variables sont aussi lues depuis des styles en ligne et du
  * SVG. Sans lui, Tailwind n'écrit que celles qu'il voit utilisées. */
 @theme static {
+  /* -----------------------------------------------------------------------
+   * Durées et courbes : les seules de l'application (audit/maquette.md,
+   * « Mouvement »). Recopiées dans src/lib/motion.ts pour motion/react.
+   * --------------------------------------------------------------------- */
+  --transition-duration-appui: 100ms; /* un bouton qui s'enfonce */
+  --transition-duration-bref: 160ms;  /* ce qui se ferme, les menus */
+  --transition-duration-moyen: 240ms; /* page, modale, fiche, onglet, ligne de liste */
+  --transition-duration-ample: 320ms; /* barre du haut, graphiques */
+  --transition-duration-compte: 800ms; /* un score qui monte, avec sa barre */
+  --ease-douce: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-rebond: cubic-bezier(0.3, 1.5, 0.5, 1); /* petites récompenses seulement */
+
   /* -----------------------------------------------------------------------
    * Couleurs shadcn
    * --------------------------------------------------------------------- */
@@ -200,6 +219,87 @@
   h3 {
     font-family: var(--font-heading);
   }
+}
+
+/* -------------------------------------------------------------------------
+ * Mouvement
+ *
+ * En CSS, une animation se joue quand l'élément entre dans la page, et jamais
+ * quand ses données se rafraîchissent. L'élément est tout de suite à sa place
+ * finale : on peut cliquer pendant qu'elle joue.
+ * ----------------------------------------------------------------------- */
+
+/* Un bloc à l'ouverture d'une page. `rang-1`, `rang-2`… : l'un après l'autre.
+ * `--avance` : posée par LoadingSwap, pour ne pas arriver une seconde fois. */
+@utility arrive {
+  animation: arrive var(--transition-duration-moyen) var(--ease-douce) backwards;
+  animation-delay: calc(min(var(--rang, 0), 5) * 40ms + var(--avance, 0ms));
+}
+
+/* Une pastille gagnée. */
+@utility bondit {
+  animation: bondit var(--transition-duration-ample) var(--ease-rebond) backwards;
+  animation-delay: calc(80ms + min(var(--rang, 0), 9) * 60ms);
+}
+
+/* Les éléments d'une carte, une fois la carte en place. `--rang` : leur place. */
+@utility monte {
+  animation: arrive var(--transition-duration-moyen) var(--ease-douce) backwards;
+  animation-delay: calc(80ms + min(var(--rang, 0), 14) * 30ms);
+}
+
+/* Le conseil choisi : ses textes entrent par la gauche, l'un après l'autre. */
+@utility glisse {
+  animation: glisse var(--transition-duration-moyen) var(--ease-douce) backwards;
+  animation-delay: calc(min(var(--rang, 0), 5) * 60ms);
+}
+
+/* Ses boutons, à leur suite, sans bouger. */
+@utility fondu {
+  animation: fondu var(--transition-duration-moyen) linear backwards;
+  animation-delay: calc(min(var(--rang, 0), 5) * 60ms);
+}
+
+@utility rang-* {
+  --rang: --value(integer);
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes parait {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes glisse {
+  from { opacity: 0; transform: translateX(-18px); }
+}
+
+@keyframes fondu {
+  from { opacity: 0; }
+}
+
+@keyframes efface {
+  to { opacity: 0; }
+}
+
+/* Une candidature ajoutée : elle se pose, puis sa teinte s'éteint. */
+@keyframes ajoute {
+  from { opacity: 0; transform: translateY(-14px); background-color: #DDD6FE; }
+  30% { opacity: 1; transform: none; background-color: #DDD6FE; }
+}
+
+@keyframes bondit {
+  from { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes pousse-x {
+  from { transform: scaleX(0); }
+}
+
+@keyframes pousse-y {
+  from { transform: scaleY(0); }
 }
 
 /* -------------------------------------------------------------------------

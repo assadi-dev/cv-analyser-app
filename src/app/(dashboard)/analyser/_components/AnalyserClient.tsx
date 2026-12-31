@@ -1,6 +1,7 @@
 "use client"
 
 import { WarmBackground } from "@/components/layout/WarmBackground"
+import LoadingSwap from "@/components/motion/LoadingSwap"
 import { useAnalyseStore } from "@/store/analyse.store"
 import { useAnalyserParams } from "../_hooks/useAnalyserParams"
 import { useAnalyserPhase } from "../_hooks/useAnalyserPhase"
@@ -26,11 +27,12 @@ export function AnalyserClient() {
   return (
     <>
       <WarmBackground level={useWarmth(phase)} />
-      {phase === "form" && <PrepareScreen key={formKey} />}
-      {phase === "opening" && <OpeningScreen target={params} />}
-      {phase === "running" && run && <RunningScreen run={run} />}
-      {phase === "failed" && failure && <FailedScreen failure={failure} />}
-      {phase === "results" && analyse && <AnalysisView key={analyse.id} analyse={analyse} params={params} />}
+      <LoadingSwap isLoading={phase === "opening"} skeleton={<OpeningScreen target={params} isOpening={phase === "opening"} />}>
+        {phase === "form" && <PrepareScreen key={formKey} />}
+        {phase === "running" && run && <RunningScreen run={run} />}
+        {phase === "failed" && failure && <FailedScreen failure={failure} />}
+        {phase === "results" && analyse && <AnalysisView key={analyse.id} analyse={analyse} params={params} />}
+      </LoadingSwap>
     </>
   )
 }

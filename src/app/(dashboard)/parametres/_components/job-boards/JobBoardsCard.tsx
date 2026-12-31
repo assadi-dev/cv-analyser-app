@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
 import type { JobBoard, JobBoardSort } from "@/api/job-boards.api"
 import { LoadError } from "@/components/layout/LoadError"
+import ModalPresence from "@/components/motion/ModalPresence"
 import { Button } from "@/components/ui/Button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -175,8 +176,12 @@ export function JobBoardsCard() {
         )}
       </SettingsCard>
 
-      {edited !== undefined && <JobBoardFormModal board={edited} onClose={() => setEdited(undefined)} />}
-      {deleted && <DeleteJobBoardsModal boards={deleted} onClose={() => setDeleted(undefined)} />}
+      <ModalPresence>
+        {edited !== undefined && <JobBoardFormModal board={edited} onClose={() => setEdited(undefined)} />}
+      </ModalPresence>
+      <ModalPresence>
+        {deleted && <DeleteJobBoardsModal boards={deleted} onClose={() => setDeleted(undefined)} />}
+      </ModalPresence>
     </div>
   )
 }

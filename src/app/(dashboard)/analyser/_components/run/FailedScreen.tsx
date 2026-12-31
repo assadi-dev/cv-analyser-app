@@ -48,10 +48,10 @@ export function FailedScreen({ failure }: { failure: AnalyseFailure }) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <ScreenTitle title="L'analyse s'est arrêtée">
+      <ScreenTitle title="L'analyse s'est arrêtée" className="arrive">
         Votre CV et l&apos;offre sont gardés. Vous pouvez relancer sans rien ressaisir.
       </ScreenTitle>
-      <Card padding="sm" className="flex flex-col gap-4 overflow-hidden">
+      <Card padding="sm" className="arrive rang-1 flex flex-col gap-4 overflow-hidden">
         <div role="alert" className="flex items-start gap-3 rounded-[15px] bg-warning-light px-4 py-3 text-warning-text">
           <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div>

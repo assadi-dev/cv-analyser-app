@@ -13,13 +13,18 @@ const LOOKS: Record<RecommendationType, { icon: LucideIcon; tile: string }> = {
   info: { icon: Lightbulb, tile: "bg-secondary text-secondary-foreground" },
 }
 
-export function RecommendationsCard({ recommendations }: { recommendations: Recommendation[] }) {
+interface RecommendationsCardProps {
+  recommendations: Recommendation[]
+  className?: string
+}
+
+export function RecommendationsCard({ recommendations, className }: RecommendationsCardProps) {
   return (
     <SectionCard
       icon={Sparkles}
       title="Recommandations IA"
       aside={<Badge className="border bg-card text-foreground">{counted(recommendations.length, "conseil")}</Badge>}
-      className="flex-1"
+      className={className}
     >
       <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         {recommendations.map(({ type, title, description }) => {

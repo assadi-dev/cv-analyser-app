@@ -18,7 +18,7 @@ export function MainNav({ user }: { user?: ShellUser }) {
     <header
       className={cn(
         "sticky top-0 z-30 flex h-17 items-center gap-2 px-4 md:px-[max(2rem,calc((100%-1240px)/2+2rem))] lg:gap-8",
-        "before:absolute before:inset-0 before:-z-10 before:border-b before:bg-card before:transition-transform before:duration-320 before:ease-out",
+        "before:absolute before:inset-0 before:-z-10 before:border-b before:bg-card before:transition-transform before:duration-ample before:ease-douce",
         !scrolled && "before:-translate-y-[calc(100%+2px)]"
       )}
     >

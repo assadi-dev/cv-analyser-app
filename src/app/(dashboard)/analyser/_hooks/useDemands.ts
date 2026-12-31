@@ -11,7 +11,9 @@ const NO_ANSWERS: DemandAnswers = {}
 export function useDemands(analyse: Analyse) {
   const answers = useAnswersStore((state) => state.byAnalyse[analyse.id] ?? NO_ANSWERS)
   const answer = useAnswersStore((state) => state.answer)
-  const [chosenId, setChosenId] = useState<string | null>(null)
+  // `visit` counts the clicks: the advice comes in again on each, even for the same demand.
+  const [{ id: chosenId, visit }, setChosen] = useState({ id: null as string | null, visit: 0 })
+  const select = (id: string) => setChosen((last) => ({ id, visit: last.visit + 1 }))
 
   const demands = buildDemands(analyse, answers)
   const selected = demands.find(({ id }) => id === chosenId) ?? demands.find(({ state }) => state === "todo") ?? demands[0]
@@ -22,11 +24,12 @@ export function useDemands(analyse: Analyse) {
     summary: summarizeDemands(demands),
     selected,
     next,
-    select: setChosenId,
+    visit,
+    select,
     answer: (id: string, given: DemandAnswer | null) => {
       answer(analyse.id, id, given)
       // It stays on screen, though no longer the first to do.
-      setChosenId(id)
+      select(id)
     },
   }
 }

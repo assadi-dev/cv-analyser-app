@@ -60,7 +60,7 @@ export function ChatDictationWaveform({ speaking }: ChatDictationWaveformProps) 
           measured
             ? "gap-1"
             : cn(
-                "origin-center gap-0.5 transition-transform duration-300 motion-reduce:transition-none",
+                "origin-center gap-0.5 transition-transform duration-moyen motion-reduce:transition-none",
                 speaking ? "scale-y-100" : "scale-y-25",
               ),
         )}

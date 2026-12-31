@@ -62,3 +62,7 @@ export function rankOf(columns: BoardColumns, cardId: string): { rank: number; t
   const found = locate(columns, cardId)
   return found && { rank: found.index + 1, total: columns[found.status].length }
 }
+
+/** Which cards are where, as one text: columns apart with "/", cards with "|". */
+export const orderOf = (columns: BoardColumns) =>
+  STATUS_VALUES.map((status) => (columns[status] ?? []).map(({ id }) => id).join("|")).join("/")
