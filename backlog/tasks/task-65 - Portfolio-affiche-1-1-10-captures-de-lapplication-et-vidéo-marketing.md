@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T01:46:42Z'
-updated_date: '2026-12-31T21:51:52Z'
+updated_date: '2026-12-31T22:10:28Z'
 labels:
   - front
 dependencies: []
@@ -95,4 +95,6 @@ Livraison le 31/12/2026, emplacement choisi avec le responsable du projet : ../m
 Après livraison, le responsable du projet a préféré l'ouverture avec les cartes au tableur. Rendu matchcv-presentation-rock-v3.mp4 : cartes rétablies, projetées vers les bords pour ne plus masquer le titre. C'est la version copiée dans livraison/matchcv-presentation.mp4.
 
 Version finale validée par le responsable du projet : cartes sans bordure gauche (rendu matchcv-presentation-rock-v3.mp4, copié dans livraison/matchcv-presentation.mp4).
+
+Onzième capture ajoutée à la demande du responsable du projet : 11-connexion.png (page de connexion, 2880x1800, champs vides), rangée dans livraison/captures.
 <!-- SECTION:NOTES:END -->
