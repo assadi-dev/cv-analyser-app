@@ -25,7 +25,7 @@ const SORT_OPTIONS: SelectOption<CardSort>[] = [
 /** What is shown, and how. The search and the contract apply to both views, the sort to the list only. */
 export function CandidaturesToolbar({ params }: { params: CandidaturesParams }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="arrive rang-1 flex flex-wrap items-center gap-3">
       <InputGroup className="sm:w-auto sm:min-w-44 sm:flex-1 lg:w-80 lg:flex-none">
         <InputGroupAddon>
           <Search aria-hidden="true" />

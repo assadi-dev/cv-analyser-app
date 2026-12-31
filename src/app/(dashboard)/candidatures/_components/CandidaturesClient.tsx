@@ -5,6 +5,7 @@ import Link from "next/link"
 import { AiSetupNotice } from "@/components/ai-provider/AiSetupNotice"
 import { PageMessage } from "@/components/layout/PageMessage"
 import { WarmBackground } from "@/components/layout/WarmBackground"
+import LoadingSwap from "@/components/motion/LoadingSwap"
 import { Button } from "@/components/ui/Button"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { useAiSetup } from "@/hooks/useAiSetup"
@@ -67,45 +68,45 @@ export function CandidaturesClient() {
 
       {(isPending || (data && !isEmpty)) && <CandidaturesToolbar params={params} />}
 
-      {isPending ? (
-        <CandidaturesSkeleton view={params.view} />
-      ) : !data ? (
-        <PageMessage
-          alert
-          heading="h2"
-          className="max-w-none md:mt-4"
-          icon={ServerOff}
-          title="Vos candidatures ne se chargent pas"
-          actions={
-            <Button size="lg" onClick={retry}>
-              <RotateCcw aria-hidden="true" />
-              Réessayer
-            </Button>
-          }
-        >
-          Le serveur n&apos;a pas répondu. Elles restent enregistrées.
-        </PageMessage>
-      ) : isEmpty ? (
-        <PageMessage
-          heading="h2"
-          className="max-w-none md:mt-4"
-          icon={BriefcaseBusiness}
-          title="Votre première candidature"
-          actions={
-            <>
-              {addButton}
-              <Link href="/analyser" className={buttonVariants({ variant: "outline", size: "lg" })}>
-                <Zap aria-hidden="true" />
-                Analyser une offre
-              </Link>
-            </>
-          }
-        >
-          Notez où vous postulez, puis suivez chaque réponse ici, de l&apos;envoi à l&apos;entretien.
-        </PageMessage>
-      ) : (
-        <CandidaturesView columns={data.columns} params={params} />
-      )}
+      <LoadingSwap isLoading={isPending} skeleton={<CandidaturesSkeleton view={params.view} />} className="arrive rang-2">
+        {!data ? (
+          <PageMessage
+            alert
+            heading="h2"
+            className="max-w-none md:mt-4"
+            icon={ServerOff}
+            title="Vos candidatures ne se chargent pas"
+            actions={
+              <Button size="lg" onClick={retry}>
+                <RotateCcw aria-hidden="true" />
+                Réessayer
+              </Button>
+            }
+          >
+            Le serveur n&apos;a pas répondu. Elles restent enregistrées.
+          </PageMessage>
+        ) : isEmpty ? (
+          <PageMessage
+            heading="h2"
+            className="max-w-none md:mt-4"
+            icon={BriefcaseBusiness}
+            title="Votre première candidature"
+            actions={
+              <>
+                {addButton}
+                <Link href="/analyser" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  <Zap aria-hidden="true" />
+                  Analyser une offre
+                </Link>
+              </>
+            }
+          >
+            Notez où vous postulez, puis suivez chaque réponse ici, de l&apos;envoi à l&apos;entretien.
+          </PageMessage>
+        ) : (
+          <CandidaturesView columns={data.columns} params={params} />
+        )}
+      </LoadingSwap>
 
       <AddCandidatureModal isOpen={addModal.isOpen} onClose={addModal.close} onSubmit={submit} isPending={isAdding} />
     </>

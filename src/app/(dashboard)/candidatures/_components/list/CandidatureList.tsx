@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import AnimatedHeight from "@/components/motion/AnimatedHeight"
 import { Button } from "@/components/ui/Button"
+import { useNewIds } from "@/hooks/useNewIds"
 import { focusVisible } from "@/lib/focus"
 import { plural } from "@/lib/plural"
 import { useCardSelection } from "../../_hooks/useCardSelection"
@@ -18,7 +20,9 @@ export function CandidatureList({ cards, onDelete, ...actions }: CardListProps) 
   const shown = cards.slice(0, limit)
   const left = cards.length - shown.length
   const selection = useCardSelection(shown)
-  const rows = { ...actions, cards: shown, selection, onDelete: (card: CardListProps["cards"][number]) => onDelete([card]) }
+  const ids = cards.map(({ id }) => id)
+  const newIds = useNewIds(ids)
+  const rows = { ...actions, cards: shown, order: ids.join("|"), newIds, selection, onDelete: (card: CardListProps["cards"][number]) => onDelete([card]) }
 
   function showMore() {
     setLimit(limit + PAGE)
@@ -29,8 +33,10 @@ export function CandidatureList({ cards, onDelete, ...actions }: CardListProps) 
   return (
     <>
       <SelectionBar selection={selection} onDelete={() => onDelete(selection.selected)} />
-      <CandidatureTable {...rows} />
-      <CandidatureBlocks {...rows} />
+      <AnimatedHeight>
+        <CandidatureTable {...rows} />
+        <CandidatureBlocks {...rows} />
+      </AnimatedHeight>
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/50 px-4 py-3 text-muted-foreground md:px-5">
         <p aria-live="polite">
           {shown.length} sur {cards.length} {plural(cards.length, "candidature")}

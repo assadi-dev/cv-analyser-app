@@ -13,4 +13,8 @@ export interface CardListProps {
 export interface CardRowsProps extends Omit<CardListProps, "onDelete"> {
   onDelete: (card: BoardCard) => void
   selection: CardSelection
+  /** The candidatures in their order, as one text: a row only moves when it changes. */
+  order: string
+  /** Those just added. */
+  newIds: string[]
 }

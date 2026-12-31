@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
@@ -29,10 +29,12 @@ const oree = card("oree", "to_send", { company_name: "Orée" })
 const belvo = card("belvo", "to_send", { company_name: "Belvo", contract_type: "Freelance", score: 74, job_title: "Développeur Python" })
 const sillon = card("sillon", "sent", { company_name: "Sillon", sent_at: "2026-12-10T09:00:00Z" })
 
-function show(search = "") {
-  render(
+const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+
+function show(search = "", client = newClient()) {
+  return render(
     <NuqsTestingAdapter searchParams={search} hasMemory>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+      <QueryClientProvider client={client}>
         <main id="contenu" tabIndex={-1}><CandidaturesClient /></main>
         <Toaster />
       </QueryClientProvider>
@@ -69,6 +71,37 @@ describe("the Candidatures page", () => {
     expect(names("À envoyer")).toEqual(["Belvo"])
     expect(names("Envoyée")).toEqual([])
     expect(screen.getByRole("searchbox")).toHaveValue("dev")
+  })
+
+  it("shows its skeleton once: not when one comes back to the page", async () => {
+    const client = newClient()
+    const { unmount } = show("", client)
+    expect(screen.queryByRole("table")).toBeNull()
+    expect(screen.getAllByRole("status").length).toBeGreaterThan(0)
+    await screen.findByRole("table")
+    unmount()
+
+    show("", client)
+    expect(screen.getByRole("table")).toBeInTheDocument()
+    expect(document.querySelector(".animate-efface, [data-slot=skeleton]")).toBeNull()
+  })
+
+  it("marks the candidature that was just added, not those a search brings back", async () => {
+    const client = newClient()
+    show("", client)
+    const rowOf = async (name: string) => (await within(await screen.findByRole("table")).findByRole("button", { name })).closest("tr")
+    expect(await rowOf("Orée")).not.toHaveClass("animate-ajoute")
+
+    const search = screen.getByRole("searchbox")
+    fireEvent.change(search, { target: { value: "Belvo" } })
+    await waitFor(() => expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2))
+    fireEvent.change(search, { target: { value: "" } })
+    expect(await rowOf("Orée")).not.toHaveClass("animate-ajoute")
+
+    api.fetchBoard.mockResolvedValue(board(card("neuve", "to_send", { company_name: "Neuve" }), oree, belvo, sillon))
+    await client.invalidateQueries()
+    expect(await rowOf("Neuve")).toHaveClass("animate-ajoute")
+    expect(await rowOf("Orée")).not.toHaveClass("animate-ajoute")
   })
 
   it("offers to clear the filters when nothing matches", async () => {

@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import ModalPresence from "@/components/motion/ModalPresence"
+import ViewSwitch from "@/components/motion/ViewSwitch"
 import { Card } from "@/components/ui/Card"
 import type { CandidaturesParams } from "../_hooks/useCandidaturesParams"
 import { useFocusNextRow } from "../_hooks/useFocusNextRow"
 import { useMoveCandidature } from "../_hooks/useMoveCandidature"
-import { allCards, type BoardColumns } from "../_lib/board"
+import { allCards, orderOf, type BoardColumns } from "../_lib/board"
 import { filterCards, sortCards } from "../_lib/filter-cards"
 import { STATUS_VALUES } from "../_lib/statuses"
 import type { BoardCard, CandidatureStatus } from "@/types"
@@ -57,34 +59,40 @@ export function CandidaturesView({ columns, params }: CandidaturesViewProps) {
 
   return (
     <>
-      {view === "list" ? (
-        <Card className="overflow-hidden p-0">
-          <StatusTabs cards={matching} status={status} onChange={params.setStatus} />
-          {listed.length > 0 ? (
-            // Another filter: back to the first ten.
-            <CandidatureList
-              key={`${search}|${contract}|${status}`}
-              cards={listed}
-              onOpen={params.openCard}
-              onEdit={(card) => setEditedId(card.id)}
-              onDelete={setToDelete}
-              onStatusChange={(id, to) => {
-                if (status) watchRow(id)
-                changeStatus(id, to)
-              }}
-            />
-          ) : (
-            <NoMatch onClear={clearFilters} />
-          )}
-        </Card>
-      ) : matching.length > 0 ? (
-        <Board columns={visible} onOpen={params.openCard} move={move} />
-      ) : (
-        <Card className="p-0"><NoMatch onClear={clearFilters} /></Card>
-      )}
+      <ViewSwitch view={view}>
+        {view === "list" ? (
+          <Card className="overflow-hidden p-0">
+            <StatusTabs cards={matching} status={status} onChange={params.setStatus} />
+            {listed.length > 0 ? (
+              // Another filter: back to the first ten.
+              <CandidatureList
+                key={`${search}|${contract}|${status}`}
+                cards={listed}
+                onOpen={params.openCard}
+                onEdit={(card) => setEditedId(card.id)}
+                onDelete={setToDelete}
+                onStatusChange={(id, to) => {
+                  if (status) watchRow(id)
+                  changeStatus(id, to)
+                }}
+              />
+            ) : (
+              <NoMatch onClear={clearFilters} />
+            )}
+          </Card>
+        ) : matching.length > 0 ? (
+          <Board columns={visible} order={orderOf(columns)} onOpen={params.openCard} move={move} />
+        ) : (
+          <Card className="p-0"><NoMatch onClear={clearFilters} /></Card>
+        )}
+      </ViewSwitch>
 
-      {edited && <EditFromListModal key={edited.id} card={edited} onClose={() => setEditedId(null)} />}
-      {toDelete && <DeleteCandidaturesModal cards={toDelete} onClose={() => setToDelete(null)} />}
+      <ModalPresence>
+        {edited && <EditFromListModal key={edited.id} card={edited} onClose={() => setEditedId(null)} />}
+      </ModalPresence>
+      <ModalPresence>
+        {toDelete && <DeleteCandidaturesModal cards={toDelete} onClose={() => setToDelete(null)} />}
+      </ModalPresence>
 
       {panelCard && (
         <CandidaturePanel
