@@ -159,6 +159,7 @@ Les durées et les courbes sont définies une seule fois, dans `src/app/globals.
 - **Résultats, « Les demandes de l'offre »** : les pastilles montent l'une après l'autre, à 30 ms d'écart.
 - **Résultats, carte du conseil** : l'étiquette, le titre et le texte entrent par la gauche, à 60 ms d'écart, puis les boutons apparaissent en fondu, l'un après l'autre, sans bouger. Le tout se rejoue à chaque clic sur une demande, même déjà choisie, et à chaque réponse.
 - **Résultats, « Recommandations IA »** : la carte monte avec la page, ses conseils n'ont pas de mouvement propre.
+- **Pages d'erreur, page introuvable, contenu qui ne se charge pas** : la carte monte, puis l'icône, le titre, le texte et les boutons montent l'un après l'autre, à 60 ms d'écart.
 - **Scores** : ceux des résultats, et les trois chiffres de l'aperçu du dashboard seulement, comptent depuis 0.
 - **Aucune attente** : un élément est tout de suite à sa place finale, on peut cliquer pendant qu'il arrive.
 - `prefers-reduced-motion` coupe toutes les animations et transitions.

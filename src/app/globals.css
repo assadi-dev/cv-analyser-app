@@ -242,7 +242,7 @@
   animation-delay: calc(80ms + min(var(--rang, 0), 9) * 60ms);
 }
 
-/* Les pastilles d'un groupe, une fois leur carte en place. `--rang` : leur place. */
+/* Les éléments d'une carte, une fois la carte en place. `--rang` : leur place. */
 @utility monte {
   animation: arrive var(--transition-duration-moyen) var(--ease-douce) backwards;
   animation-delay: calc(80ms + min(var(--rang, 0), 14) * 30ms);

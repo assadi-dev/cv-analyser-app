@@ -17,7 +17,10 @@ interface PageMessageProps {
   className?: string
 }
 
-/** Takes the place of a whole page: says what is missing, and how to get out. */
+/**
+ * Takes the place of a whole page: says what is missing, and how to get out.
+ * The card rises, then what it holds, one after the other.
+ */
 export function PageMessage({ icon: Icon, title, children, actions, alert = false, heading: Heading = "h1", className }: PageMessageProps) {
   return (
     <Card className={cn("arrive mx-auto mt-4 w-full max-w-2xl md:mt-12", className)}>
@@ -25,16 +28,16 @@ export function PageMessage({ icon: Icon, title, children, actions, alert = fals
         <EmptyHeader className="max-w-md">
           <EmptyMedia
             variant="icon"
-            className={cn("size-14 rounded-full", alert ? "bg-warning-light text-warning-text" : "bg-secondary text-secondary-foreground")}
+            className={cn("monte rang-0 size-14 rounded-full", alert ? "bg-warning-light text-warning-text" : "bg-secondary text-secondary-foreground")}
           >
             <Icon className="size-7" aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>
-            <Heading className="text-2xl leading-snug font-bold">{title}</Heading>
+            <Heading className="monte rang-2 text-2xl leading-snug font-bold">{title}</Heading>
           </EmptyTitle>
-          <EmptyDescription className="text-base text-pretty">{children}</EmptyDescription>
+          <EmptyDescription className="monte rang-4 text-base text-pretty">{children}</EmptyDescription>
         </EmptyHeader>
-        <EmptyContent className="max-w-none flex-row flex-wrap justify-center gap-3 max-sm:flex-col max-sm:*:w-full">
+        <EmptyContent className="max-w-none flex-row flex-wrap justify-center gap-3 *:monte *:first:rang-6 *:last:rang-8 max-sm:flex-col max-sm:*:w-full">
           {actions}
         </EmptyContent>
       </Empty>
