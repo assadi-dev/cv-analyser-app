@@ -1,6 +1,6 @@
 import { ExternalLink, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { offerLink } from "../../_lib/links"
+import { offerHref } from "../../_lib/links"
 
 interface OfferLinkProps {
   url: string | null
@@ -15,8 +15,8 @@ const LOOK = "zone-tactile relative rounded-sm text-accent-foreground underline 
 
 /** Where the offer was published, or the way to say it. */
 export default function OfferLink({ url, onAdd, disabled }: OfferLinkProps) {
-  const link = offerLink(url)
-  if (!link) {
+  const href = offerHref(url)
+  if (!href) {
     return (
       <button type="button" onClick={onAdd} disabled={disabled} className={cn(LOOK, "cursor-pointer disabled:pointer-events-none disabled:opacity-50")}>
         <Plus className={cn(ICON, "mr-1.5")} aria-hidden="true" />
@@ -25,8 +25,8 @@ export default function OfferLink({ url, onAdd, disabled }: OfferLinkProps) {
     )
   }
   return (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir l'annonce sur ${link.site}, nouvel onglet`} className={LOOK}>
-      {link.site}
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l'annonce, nouvel onglet" className={LOOK}>
+      Ouvrir
       <ExternalLink className={cn(ICON, "ml-1.5")} aria-hidden="true" />
     </a>
   )

@@ -327,7 +327,7 @@ Trois lignes : L'offre, CV, Notes. Le texte est à gauche (titre et aperçu sur 
 | Absent | « Ajouter », icône `Plus` | Offre et CV : la modale s'ouvre sur la bonne étape. Notes : le champ s'ouvre dans la fiche |
 
 - **Offre** : texte complet, « Modifier », et « Ouvrir l'annonce » si un lien est enregistré.
-- **Lien de l'offre** (demandé le 31 décembre 2026) : une ligne dans les informations de la fiche. Le nom du site, qui ouvre l'annonce dans un nouvel onglet, ou « Ajouter le lien », qui ouvre la modale sur l'étape « L'offre ».
+- **Lien de l'offre** (demandé le 31 décembre 2026) : une ligne dans les informations de la fiche. « Ouvrir », qui ouvre l'annonce dans un nouvel onglet, ou « Ajouter le lien », qui ouvre la modale sur l'étape « L'offre ».
 - **CV** : aperçu du PDF et « Changer de CV ». L'application affiche le vrai fichier. Si le navigateur n'affiche pas les PDF, comme sur la plupart des téléphones, elle montre son nom et « Ouvrir le fichier ».
 - **Notes** : modifiables sur place, enregistrées pendant la saisie.
 - Échap revient d'abord à la fiche, puis la ferme.

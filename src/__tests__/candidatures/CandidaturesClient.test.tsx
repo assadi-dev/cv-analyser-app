@@ -204,13 +204,13 @@ describe("the sheet", () => {
     expect(screen.getByRole("button", { name: "Voir l'offre" })).toHaveFocus()
   })
 
-  it("leads to the page of the offer, by the name of its site", async () => {
+  it("leads to the page of the offer", async () => {
     const linked = card("oree", "to_send", { company_name: "Orée", source_url: "https://www.free-work.com/fr/offre-12" })
     api.fetchBoard.mockResolvedValue(board(linked))
     api.fetchCandidature.mockResolvedValue(detail(linked))
     show("?id=oree")
-    const link = await screen.findByRole("link", { name: "Ouvrir l'annonce sur free-work.com, nouvel onglet" })
-    expect(link).toHaveTextContent("free-work.com")
+    const link = await screen.findByRole("link", { name: "Ouvrir l'annonce, nouvel onglet" })
+    expect(link).toHaveTextContent("Ouvrir")
     expect(link).toHaveAttribute("href", "https://www.free-work.com/fr/offre-12")
     expect(link).toHaveAttribute("target", "_blank")
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
