@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T23:19:25Z'
-updated_date: '2026-12-31T10:55:52Z'
+updated_date: '2026-12-31T10:58:55Z'
 labels: []
 dependencies: []
 priority: high
@@ -49,6 +49,8 @@ Reste : revue, commit, et à la mise en ligne créer le bucket, renseigner les v
 Au 31/12/2026 : le code est commité et poussé sur feat/task-47-s3-storage, avec la PR assadi-dev/cv-analyser-api#9 ouverte, pas encore fusionnée. Cela remplace les mentions « non commité » et « reste : revue, commit » ci-dessus.
 Corrections après revue : les suppressions effacent aussi les copies restées sur le disque ; un CV supprimé pendant la reprise n'est pas recopié dans le bucket ; le fichier d'un envoi n'est effacé que si la base confirme que le CV n'est pas enregistré ; les fichiers sont lus un par un (PyMuPDF ne gère pas plusieurs threads) ; un fichier envoyé sans type le tient de son nom ; un réglage S3 refusé par boto3 est signalé comme une erreur de stockage. 942 tests réussis ; l'essai contre RustFS n'a pas été rejoué après ces corrections.
 Reste : fusionner la PR ; à la mise en ligne, créer le bucket, renseigner les variables S3_*, lancer scripts/move_cvs_to_storage, puis, une fois le bucket vérifié et sauvegardé, supprimer le volume des fichiers, qui garde une copie de tous les CV.
+
+Au 31/12/2026 : assadi-dev/cv-analyser-api#9 est fusionnée dans main (f61c2c0), ce qui remplace « pas encore fusionnée » et « reste : fusionner la PR » ci-dessus. La tâche reste ouverte jusqu'à la mise en ligne du bucket : le créer, renseigner les variables S3_*, lancer scripts/move_cvs_to_storage, puis, une fois le bucket vérifié et sauvegardé, supprimer le volume des fichiers.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
