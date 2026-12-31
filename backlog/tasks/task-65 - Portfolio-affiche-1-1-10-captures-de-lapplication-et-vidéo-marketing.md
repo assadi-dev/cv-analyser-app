@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T01:46:42Z'
-updated_date: '2026-12-31T21:42:06Z'
+updated_date: '2026-12-31T21:51:52Z'
 labels:
   - front
 dependencies: []
@@ -91,4 +91,8 @@ Ouverture de la vidéo refaite : les étiquettes flottantes sont remplacées par
 Vidéo matchcv-presentation-rock-v2.mp4 validée par le responsable du projet. Sous-titre de l'affiche : « Organisez votre recherche, candidatez avec précision, préparez vos entretiens. » Reste à choisir l'emplacement final des fichiers.
 
 Livraison le 31/12/2026, emplacement choisi avec le responsable du projet : ../maquettes/portfolio/livraison, hors des deux dépôts (affiche, dix captures, vidéo matchcv-presentation.mp4, copie du rendu rock-v2). Réserve sur le critère 9 : l'origine Pixabay du morceau n'est pas prouvée par le fichier ; confirmer la source et garder une preuve de téléchargement avant de publier la vidéo.
+
+Après livraison, le responsable du projet a préféré l'ouverture avec les cartes au tableur. Rendu matchcv-presentation-rock-v3.mp4 : cartes rétablies, projetées vers les bords pour ne plus masquer le titre. C'est la version copiée dans livraison/matchcv-presentation.mp4.
+
+Version finale validée par le responsable du projet : cartes sans bordure gauche (rendu matchcv-presentation-rock-v3.mp4, copié dans livraison/matchcv-presentation.mp4).
 <!-- SECTION:NOTES:END -->
