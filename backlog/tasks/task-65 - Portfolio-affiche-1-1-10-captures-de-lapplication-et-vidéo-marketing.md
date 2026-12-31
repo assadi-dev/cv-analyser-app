@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T01:46:42Z'
-updated_date: '2026-12-31T22:10:28Z'
+updated_date: '2026-12-31T22:29:06Z'
 labels:
   - front
 dependencies: []
@@ -97,4 +97,6 @@ Après livraison, le responsable du projet a préféré l'ouverture avec les car
 Version finale validée par le responsable du projet : cartes sans bordure gauche (rendu matchcv-presentation-rock-v3.mp4, copié dans livraison/matchcv-presentation.mp4).
 
 Onzième capture ajoutée à la demande du responsable du projet : 11-connexion.png (page de connexion, 2880x1800, champs vides), rangée dans livraison/captures.
+
+Origine de la musique confirmée par le responsable du projet : Pixabay. D'après le résumé de la licence, usage gratuit et modification permis, attribution non obligatoire, pas de redistribution du morceau seul. La réserve sur le critère 9 est levée.
 <!-- SECTION:NOTES:END -->
