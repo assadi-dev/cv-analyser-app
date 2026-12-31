@@ -1,11 +1,11 @@
 ---
 id: TASK-24
 title: Préparer la mise en ligne des deux dépôts
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T00:12:02Z'
-updated_date: '2026-12-29T20:27:14Z'
+updated_date: '2026-12-31T22:30:50Z'
 labels:
   - config
   - api
