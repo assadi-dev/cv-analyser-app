@@ -204,6 +204,26 @@ describe("the sheet", () => {
     expect(screen.getByRole("button", { name: "Voir l'offre" })).toHaveFocus()
   })
 
+  it("leads to the page of the offer, by the name of its site", async () => {
+    const linked = card("oree", "to_send", { company_name: "Orée", source_url: "https://www.free-work.com/fr/offre-12" })
+    api.fetchBoard.mockResolvedValue(board(linked))
+    api.fetchCandidature.mockResolvedValue(detail(linked))
+    show("?id=oree")
+    const link = await screen.findByRole("link", { name: "Ouvrir l'annonce sur free-work.com, nouvel onglet" })
+    expect(link).toHaveTextContent("free-work.com")
+    expect(link).toHaveAttribute("href", "https://www.free-work.com/fr/offre-12")
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+  })
+
+  it("offers to add the link of the offer when it is missing", async () => {
+    show("?id=oree")
+    const add = await screen.findByRole("button", { name: "Ajouter le lien" })
+    await waitFor(() => expect(add).toBeEnabled())
+    await userEvent.click(add)
+    expect(await screen.findByRole("textbox", { name: /Lien de l'offre/ })).toBeInTheDocument()
+  })
+
   it("saves the notes typed just before it closes", async () => {
     show("?id=oree")
     await userEvent.click(await screen.findByRole("button", { name: "Ajouter des notes" }))
