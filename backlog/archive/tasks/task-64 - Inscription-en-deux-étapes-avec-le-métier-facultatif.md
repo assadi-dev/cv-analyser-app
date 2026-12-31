@@ -1,11 +1,11 @@
 ---
 id: TASK-64
 title: Inscription en deux étapes, avec le métier facultatif
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T23:44:19Z'
-updated_date: '2026-12-30T23:46:38Z'
+updated_date: '2026-12-31T01:37:15Z'
 labels:
   - front
 dependencies: []

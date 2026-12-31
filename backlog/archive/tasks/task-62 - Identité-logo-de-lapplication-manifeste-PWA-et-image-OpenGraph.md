@@ -1,11 +1,11 @@
 ---
 id: TASK-62
 title: 'Identité : logo de l''application, manifeste PWA et image OpenGraph'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T22:25:15Z'
-updated_date: '2026-12-30T23:18:50Z'
+updated_date: '2026-12-31T01:36:19Z'
 labels:
   - front
 dependencies: []
@@ -65,4 +65,18 @@ Logo retenu : deux triangles qui forment un M, en relief. Forme dans src/lib/log
 Vérifié sur la version compilée : manifeste, icônes et image OpenGraph en 200 sans session, adresse des métadonnées prise de NEXT_PUBLIC_APP_URL, Chrome sans interface ne signale aucune erreur d'installation.
 Reste le critère 5 : installation réelle depuis Chrome (ordinateur, Android) et ajout à l'écran d'accueil d'un iPhone, à faire sur l'application en ligne en HTTPS.
 Tests : un échec dans ChatScreen.test.tsx, présent avant ce travail.
+
+31/12/2026 : ajout à l'écran d'accueil d'un iPhone vérifié par le responsable du projet. Reste, pour le critère 5, l'installation depuis Chrome sur ordinateur et sur Android.
+
+31/12/2026 : tâche close à la demande du responsable du projet. Le critère 5 reste décoché : l'iPhone est vérifié, l'installation depuis Chrome sur ordinateur et sur Android n'a pas été essayée.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+L'application a un nouveau logo (deux triangles qui forment un M), repris dans les en-têtes, la navigation, le favicon et les icônes. Elle peut s'installer grâce à un manifeste, et un lien partagé affiche un titre, une description et une image de 1200x630 px.
+
+Vérifié : manifeste, icônes et image accessibles sans connexion ; ajout à l'écran d'accueil d'un iPhone. Non essayé : installation depuis Chrome sur ordinateur et sur Android (critère 5).
+
+À suivre : le nom affiché changera avec TASK-63.
+<!-- SECTION:FINAL_SUMMARY:END -->
