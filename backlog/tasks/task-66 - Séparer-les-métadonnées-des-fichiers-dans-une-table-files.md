@@ -1,11 +1,11 @@
 ---
 id: TASK-66
 title: Séparer les métadonnées des fichiers dans une table files
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T02:44:20Z'
-updated_date: '2026-12-31T19:56:14Z'
+updated_date: '2026-12-31T20:19:17Z'
 labels: []
 dependencies:
   - TASK-47
@@ -39,3 +39,10 @@ Les colonnes propres au fichier quittent cvs pour une table files (id, user_id, 
 <!-- SECTION:NOTES:BEGIN -->
 Code fusionné dans main de l'API par la PR #10 (5ccc510). La clé complète est dans files.key, son format dans app/core/storage_keys.py. Les réponses sur les CV gardent leurs champs ; la valeur de key porte désormais l'identifiant du propriétaire (le front ne la lit pas). Migration a9d4c2e7f518 jouée dans les deux sens sur une base jetable avec des lignes, et alembic check sans écart. Pour les CV existants, la migration lit la taille exacte du fichier (disque, puis bucket) et ne la déduit des Ko que si le fichier est illisible ; le nom d'origine est le nom affiché. Tests et essai S3 réussis. Reste à vérifier la migration après le déploiement.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Les métadonnées des fichiers sont dans une table files (nom d'origine, taille en octets, type, extension, clé) ; cvs la référence par file_id. Le format des clés est dans app/core/storage_keys.py. Fusionné dans main de l'API (PR #10).
+Vérifié : tests unitaires et d'intégration ; migration jouée dans les deux sens sur une base jetable avec des lignes ; base de développement migrée, clés et tailles conformes aux fichiers. En production, les anciens CV s'ouvrent (vérifié par le responsable le 31/12/2026).
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,11 +1,11 @@
 ---
 id: TASK-47
 title: Mettre en place un stockage S3 pour les fichiers envoyés
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T23:19:25Z'
-updated_date: '2026-12-31T10:58:55Z'
+updated_date: '2026-12-31T20:19:16Z'
 labels: []
 dependencies: []
 priority: high
@@ -56,7 +56,7 @@ Au 31/12/2026 : assadi-dev/cv-analyser-api#9 est fusionnée dans main (f61c2c0),
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Les fichiers vont dans un bucket compatible S3 quand S3_BUCKET est renseigné, sinon sur le disque comme avant, avec les mêmes clés : la base ne change pas. Le service d'envoi ne dépend pas des CV. Code sur la branche feat/task-47-s3-storage de l'API.
-Vérifié : tests unitaires et d'intégration sans serveur S3 ; envoi, lecture, suppression d'un CV et d'un compte contre RustFS, accès anonyme refusé ; CV de développement repris et identiques à ceux du disque. Remplacer un CV = le supprimer puis le renvoyer.
-Reste à la mise en ligne : créer le bucket, renseigner les variables S3_*, lancer scripts/move_cvs_to_storage avant de retirer le montage des fichiers.
+Les fichiers vont dans un bucket compatible S3 quand S3_BUCKET est renseigné, sinon sur le disque comme avant, avec les mêmes clés. Le service d'envoi ne dépend pas des CV. Fusionné dans main de l'API (PR #9).
+Vérifié : tests unitaires et d'intégration sans serveur S3 ; envoi, lecture, suppression d'un CV et d'un compte contre RustFS, accès anonyme refusé ; CV de développement repris et identiques à ceux du disque. En production, le S3 est activé et les anciens CV s'ouvrent (vérifié par le responsable le 31/12/2026). Remplacer un CV = le supprimer puis le renvoyer.
+Entretien restant : une fois le bucket sauvegardé, retirer l'ancien montage des fichiers.
 <!-- SECTION:FINAL_SUMMARY:END -->
