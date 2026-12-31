@@ -7,8 +7,14 @@ import { useAnalyseStore, type AnalyserTarget } from "@/store/analyse.store"
 import { useOpenTarget } from "../_hooks/useOpenTarget"
 import { AnalyserSkeleton } from "./AnalyserSkeleton"
 
-export function OpeningScreen({ target }: { target: AnalyserTarget }) {
-  const { isError, isRetrying, retry } = useOpenTarget(target)
+interface OpeningScreenProps {
+  target: AnalyserTarget
+  /** False while it fades over the analysis it has just opened. */
+  isOpening: boolean
+}
+
+export function OpeningScreen({ target, isOpening }: OpeningScreenProps) {
+  const { isError, isRetrying, retry } = useOpenTarget(target, isOpening)
   const reset = useAnalyseStore((state) => state.reset)
 
   if (!isError) return <AnalyserSkeleton onLeave={reset} />

@@ -42,7 +42,7 @@ export function FirstDay({ firstName, setup, applications, goal, savedService, o
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
+      <div className="arrive flex flex-col gap-1">
         <h1 className="text-3xl leading-tight font-bold wrap-anywhere md:text-4xl">
           {firstName ? `Bienvenue, ${firstName}` : "Bienvenue"}
         </h1>
@@ -59,7 +59,7 @@ export function FirstDay({ firstName, setup, applications, goal, savedService, o
               {done > 0 ? `${counted(done, "étape")} ${plural(done, "terminée")} sur ${steps.length}` : "Trois étapes, dans l'ordre que vous voulez."}
             </p>
           }
-          className="lg:col-span-2"
+          className="arrive rang-1 lg:col-span-2"
         >
           <ol className="flex flex-col divide-y">
             {steps.map(({ id, icon: Icon, title, description, action, href, isDone }, index) => (
@@ -107,7 +107,7 @@ export function FirstDay({ firstName, setup, applications, goal, savedService, o
           </ol>
         </SectionCard>
 
-        <div ref={zoneRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
+        <div ref={zoneRef} tabIndex={-1} className="arrive rang-2 flex flex-col gap-4 outline-none">
           <Card padding="sm">
             {goal.data === undefined ? (
               <LoadError title="Votre objectif ne se charge pas" onRetry={retry} isRetrying={goal.isFetching}>

@@ -10,7 +10,7 @@ const PILLS = ["w-26", "w-28", "w-32", "w-26", "w-23", "w-27", "w-33", "w-24"]
 export function AnalyserSkeleton({ onLeave }: { onLeave: () => void }) {
   return (
     <div aria-busy="true" className="grid grid-cols-1 gap-4 *:min-w-0 lg:grid-cols-12">
-      <div className="mb-1 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:col-span-12">
+      <div className="arrive mb-1 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:col-span-12">
         <div className="flex flex-1 flex-col gap-3">
           <h1 className="sr-only">Votre analyse</h1>
           <p role="status" className="sr-only">Chargement de l&apos;analyse</p>
@@ -19,7 +19,7 @@ export function AnalyserSkeleton({ onLeave }: { onLeave: () => void }) {
         </div>
         <Button variant="outline" size="lg" className="max-sm:w-full" onClick={onLeave}>Analyser une autre offre</Button>
       </div>
-      <div className="flex flex-col gap-4 lg:col-span-5">
+      <div className="arrive rang-1 flex flex-col gap-4 lg:col-span-5">
         <SectionCard title="Score du CV" description={<Skeleton className="h-5 w-48" />}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 lg:gap-6">
             <Skeleton className="h-20 w-24 rounded-xl" />
@@ -39,7 +39,7 @@ export function AnalyserSkeleton({ onLeave }: { onLeave: () => void }) {
           </div>
         </SectionCard>
       </div>
-      <div className="flex flex-col gap-4 lg:col-span-7">
+      <div className="arrive rang-2 flex flex-col gap-4 lg:col-span-7">
         <Card padding="sm" className="flex min-h-54 flex-col gap-3">
           <Skeleton className="h-5 w-28" />
           <Skeleton className="h-7 w-3/5 rounded-lg" />

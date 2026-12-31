@@ -36,7 +36,7 @@ export function ChatScreen({ chat, history, demands, score, question, onQuestion
 
   return (
     <div className="grid gap-4 *:min-w-0 lg:h-[calc(100dvh-7.5rem)] lg:grid-cols-12 lg:grid-rows-1">
-      <div className="flex min-h-0 flex-col gap-5 lg:col-span-4">
+      <div className="arrive flex min-h-0 flex-col gap-5 lg:col-span-4">
         <Button variant="outline" className="self-start" onClick={onClose}>
           <ArrowLeft aria-hidden="true" />
           Retour aux résultats
@@ -45,7 +45,7 @@ export function ChatScreen({ chat, history, demands, score, question, onQuestion
       </div>
       <Card
         padding="sm"
-        className="flex flex-col overflow-hidden p-0 max-lg:h-[calc(100dvh-20.9rem)] max-lg:min-h-96 lg:col-span-8 lg:min-h-0"
+        className="arrive rang-1 flex flex-col overflow-hidden p-0 max-lg:h-[calc(100dvh-20.9rem)] max-lg:min-h-96 lg:col-span-8 lg:min-h-0"
       >
         <h1 data-chat-title tabIndex={-1} className="border-b p-4 text-2xl leading-snug font-bold outline-none">
           Parlons de votre CV

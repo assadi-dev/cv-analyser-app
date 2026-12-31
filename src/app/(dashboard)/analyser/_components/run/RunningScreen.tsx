@@ -19,10 +19,10 @@ export function RunningScreen({ run }: { run: AnalyseRun }) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <ScreenTitle title="On compare votre CV à l'offre">
+      <ScreenTitle title="On compare votre CV à l'offre" className="arrive">
         Chaque demande de l&apos;offre trouvée dans votre CV s&apos;affiche en bas.
       </ScreenTitle>
-      <Card padding="sm" className="flex flex-col gap-4 overflow-hidden">
+      <Card padding="sm" className="arrive rang-1 flex flex-col gap-4 overflow-hidden">
         <div className="flex items-center justify-between gap-4 text-lg font-bold">
           <h2 aria-live="polite">{STEPS.find(({ id }) => id === step)?.label}</h2>
           <span className="font-heading tabular-nums">{run.progress} %</span>
@@ -34,7 +34,7 @@ export function RunningScreen({ run }: { run: AnalyseRun }) {
           <FoundWords words={labelWords(run.found, offer)} />
         </div>
       </Card>
-      <Button variant="outline" className="self-center" loading={run.isStopping} onClick={stop}>
+      <Button variant="outline" className="arrive rang-2 self-center" loading={run.isStopping} onClick={stop}>
         {!run.isStopping && <Square aria-hidden="true" />}
         Arrêter l&apos;analyse
       </Button>

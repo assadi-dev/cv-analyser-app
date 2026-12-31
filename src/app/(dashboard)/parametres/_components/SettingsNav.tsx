@@ -13,7 +13,7 @@ export function SettingsNav({ current, onChange, unsaved }: SettingsNavProps) {
   return (
     <nav
       aria-label="Rubriques des paramètres"
-      className="flex flex-wrap gap-1 rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
+      className="arrive rang-1 flex flex-wrap gap-1 rounded-[18px] bg-secondary p-1 lg:sticky lg:top-20 lg:flex-col"
     >
       {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
         <button

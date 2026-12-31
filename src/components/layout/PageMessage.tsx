@@ -20,7 +20,7 @@ interface PageMessageProps {
 /** Takes the place of a whole page: says what is missing, and how to get out. */
 export function PageMessage({ icon: Icon, title, children, actions, alert = false, heading: Heading = "h1", className }: PageMessageProps) {
   return (
-    <Card className={cn("mx-auto mt-4 w-full max-w-2xl md:mt-12", className)}>
+    <Card className={cn("arrive mx-auto mt-4 w-full max-w-2xl md:mt-12", className)}>
       <Empty className="px-0 py-10 md:py-14" role={alert ? "alert" : undefined}>
         <EmptyHeader className="max-w-md">
           <EmptyMedia

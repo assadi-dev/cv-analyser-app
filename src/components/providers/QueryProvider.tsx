@@ -10,6 +10,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 60_000,
+            // Kept until the page is reloaded, as signing out does: a page seen once never shows its skeleton again.
+            gcTime: Infinity,
             retry: 1,
           },
         },

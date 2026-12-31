@@ -18,9 +18,9 @@ const CONTRACT: DistributionWords = {
 export function DistributionCards({ stats }: { stats: ApplicationStats }) {
   return (
     <>
-      <DistributionCard icon={MapPin} title="Zone géographique" data={stats.locations} words={LOCATION} className="lg:col-span-2" />
-      <DistributionCard icon={Globe} title="Job board" data={stats.platforms} words={JOB_BOARD} className="lg:col-span-2" />
-      <DistributionCard icon={FilePenLine} title="Type de contrat" data={stats.contracts} words={CONTRACT} className="md:col-span-full lg:col-span-2" />
+      <DistributionCard icon={MapPin} title="Zone géographique" data={stats.locations} words={LOCATION} className="arrive rang-4 lg:col-span-2" />
+      <DistributionCard icon={Globe} title="Job board" data={stats.platforms} words={JOB_BOARD} className="arrive rang-5 lg:col-span-2" />
+      <DistributionCard icon={FilePenLine} title="Type de contrat" data={stats.contracts} words={CONTRACT} className="arrive rang-5 md:col-span-full lg:col-span-2" />
     </>
   )
 }

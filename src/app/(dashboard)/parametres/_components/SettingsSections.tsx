@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import ViewSwitch from "@/components/motion/ViewSwitch"
 import type { User } from "@/types"
 import { useAiSettings } from "@/hooks/useAiSettings"
 import { useProfilForm } from "../_hooks/useProfilForm"
@@ -30,25 +31,33 @@ export function SettingsSections({ section, profil, allowLocal, onUnsavedChange 
     onUnsavedChange({ profile: profilForm.isDirty, ai: aiSettings.isDirty })
   }, [onUnsavedChange, profilForm.isDirty, aiSettings.isDirty])
 
-  switch (section) {
-    case "profile":
-      return <ProfilForm state={profilForm} />
-    case "cvs":
-      return <CvsSection />
-    case "ai":
-      return (
-        <>
-          <AiServiceSettingsForm state={aiSettings} allowLocal={allowLocal} />
-          <AnalysisSettingsCard profil={profil} />
-        </>
-      )
-    case "applications":
-      return <JobBoardsCard />
-    case "effects":
-      return <EffectsSection />
-    case "account":
-      return <AccountSection email={profil.email} canChangeEmail={profil.auth_provider === "email"} />
-    case "about":
-      return <AboutSection />
+  function renderSection() {
+    switch (section) {
+      case "profile":
+        return <ProfilForm state={profilForm} />
+      case "cvs":
+        return <CvsSection />
+      case "ai":
+        return (
+          <>
+            <AiServiceSettingsForm state={aiSettings} allowLocal={allowLocal} />
+            <AnalysisSettingsCard profil={profil} />
+          </>
+        )
+      case "applications":
+        return <JobBoardsCard />
+      case "effects":
+        return <EffectsSection />
+      case "account":
+        return <AccountSection email={profil.email} canChangeEmail={profil.auth_provider === "email"} />
+      case "about":
+        return <AboutSection />
+    }
   }
+
+  return (
+    <ViewSwitch view={section} className="flex flex-col gap-5">
+      {renderSection()}
+    </ViewSwitch>
+  )
 }

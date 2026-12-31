@@ -4,6 +4,7 @@ import { useState } from "react"
 import { RotateCcw, ServerOff } from "lucide-react"
 import { PageHeader } from "@/components/layout/PageHeader"
 import { PageMessage } from "@/components/layout/PageMessage"
+import LoadingSwap from "@/components/motion/LoadingSwap"
 import { Button } from "@/components/ui/Button"
 import { useParametresSection } from "../_hooks/useParametresSection"
 import { useProfil } from "@/hooks/useProfil"
@@ -28,7 +29,7 @@ export function ParametresClient({ allowLocal }: { allowLocal: boolean }) {
       <PageHeader title="Paramètres" />
       <div className="grid items-start gap-5 *:min-w-0 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8">
         <SettingsNav current={section} onChange={(next) => void setSection(next)} unsaved={unsaved} />
-        <div className="flex flex-col gap-5">
+        <LoadingSwap isLoading={!profil && !isError} skeleton={<SettingsSkeleton />} className="arrive rang-2">
           {profil ? (
             <SettingsSections section={section} profil={profil} allowLocal={allowLocal} onUnsavedChange={setUnsaved} />
           ) : isError ? (
@@ -47,10 +48,8 @@ export function ParametresClient({ allowLocal }: { allowLocal: boolean }) {
             >
               Le serveur n&apos;a pas répondu. Vos réglages restent enregistrés.
             </PageMessage>
-          ) : (
-            <SettingsSkeleton />
-          )}
-        </div>
+          ) : null}
+        </LoadingSwap>
       </div>
     </>
   )

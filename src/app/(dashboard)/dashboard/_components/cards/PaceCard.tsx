@@ -33,9 +33,11 @@ export function PaceCard({ stats, goal, className }: PaceCardProps) {
               <span className="sr-only">{spoken}</span>
               <span aria-hidden="true" className="relative flex-1 before:absolute before:inset-x-[-0.375rem] before:bottom-0 before:border-b">
                 <span
-                  className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-9 rounded-t-md bg-primary transition-[height] duration-500"
+                  className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-9 transition-[height] duration-ample ease-douce"
                   style={{ height: percent(height) }}
                 >
+                  {/* Apart, so that the figure does not stretch with the bar. */}
+                  <span className="absolute inset-0 origin-bottom animate-pousse-y rounded-t-md bg-primary" />
                   <b className="absolute inset-x-0 bottom-full pb-1 text-center tabular-nums">{count}</b>
                 </span>
               </span>
